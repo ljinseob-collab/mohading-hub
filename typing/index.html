@@ -962,7 +962,7 @@
     </div>
     <div class="hud-card">
       <span class="hud-label">완료 문장</span>
-      <span class="hud-val" id="doneVal">0 / 12</span>
+      <span class="hud-val" id="doneVal">0/12</span>
     </div>
     <div class="hud-card">
       <span class="hud-label">최고 타수</span>
@@ -1851,7 +1851,7 @@
     setRankView(mode === "sentence" ? "quote" : "rain");
   });
   rankCloseBtn.addEventListener("click", () => { rankModal.hidden = true; });
-  rankRefreshBtn.addEventListener("click", () => loadRank(rankView));
+  rankRefreshBtn.addEventListener("click", () => loadRank("rain"));
   rankTabRain.addEventListener("click", () => setRankView("rain"));
   rankTabQuote.addEventListener("click", () => setRankView("quote"));
   quoteRankRefreshBtn.addEventListener("click", () => loadRank("quote"));
