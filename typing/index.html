@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>모하딩 레트로 타자 — 산성비·짧은 글 타자 연습 | mohading.com</title>
-<meta name="description" content="하늘에서 떨어지는 단어를 바닥에 닿기 전에 입력하는 산성비 타자 게임과, 속담·짧은 글을 그대로 따라 치는 연습. 회원가입 없이 무료로 즐기고, 게임이 끝나면 닉네임으로 실시간 TOP 100 순위표에 점수를 올릴 수 있습니다.">
+<meta name="description" content="하늘에서 떨어지는 단어를 바닥에 닿기 전에 입력하는 산성비 타자 게임과, 속담·짧은 글 12문장을 이어 치는 연습. 회원가입 없이 무료로 즐기고, 산성비 점수와 짧은 글 12문장 평균 타수·정확도를 닉네임으로 실시간 TOP 100 순위표에 올릴 수 있습니다.">
 <link rel="canonical" href="https://mohading.com/typing/">
 <meta property="og:title" content="모하딩 레트로 타자 — 산성비·짧은 글 연습">
-<meta property="og:description" content="떨어지는 단어를 받아치는 산성비 타자 게임과 짧은 글 따라 치기. 게임이 끝나면 닉네임으로 실시간 TOP 100 순위표에 도전할 수 있습니다.">
+<meta property="og:description" content="떨어지는 단어를 받아치는 산성비 타자 게임과 짧은 글 12문장 따라 치기. 끝나면 닉네임으로 실시간 TOP 100 순위표에 도전할 수 있습니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mohading.com/typing/">
 <meta property="og:locale" content="ko_KR">
@@ -617,8 +617,79 @@
     color: var(--muted);
   }
 
+  /* 순위 모달 상단 탭 — 🌧️ 산성비 / 📝 짧은 글 */
+  .rank-tabs {
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    margin: 0 0 6px;
+    background: #0c1622;
+    border: 1px solid var(--panel-border);
+    border-radius: 9px;
+  }
+
+  .rank-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+
+  .rank-tab.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  /* 짧은 글 12문장 결과 요약 — 평균 타수 · 평균 정확도 · 유효 점수 */
+  .quote-score {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .qs-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    min-width: 0;
+  }
+
+  .qs-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .qs-val {
+    font-family: var(--font-pixel);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .qs-val.accent { color: var(--accent); }
+  .qs-val.gold { color: var(--gold); }
+
   /* Sentence Practice Mode */
   .sentence-view {
+    position: relative;
     flex: 1;
     min-height: 0;
     display: none;
@@ -774,7 +845,8 @@
   }
 
   .app.kb-open .sentence-view {
-    padding: 8px 10px;
+    /* 위쪽 여백은 미니 HUD(3/12 · 380타 · 96%)가 앉을 자리 */
+    padding: 17px 10px 6px;
     gap: 6px;
   }
 
@@ -890,7 +962,7 @@
     </div>
     <div class="hud-card">
       <span class="hud-label">완료 문장</span>
-      <span class="hud-val" id="doneVal">0개</span>
+      <span class="hud-val" id="doneVal">0 / 12</span>
     </div>
     <div class="hud-card">
       <span class="hud-label">최고 타수</span>
@@ -903,6 +975,10 @@
     <div class="mini-hud" id="miniHud" aria-hidden="true" hidden>
       <span><b id="miniScore">0</b>점<span class="mh-sep">·</span><span class="mh-lv" id="miniLevel">Lv.1</span></span>
       <span class="mh-lives" id="miniLives">♥♥♥♥♥</span>
+    </div>
+    <!-- 짧은 글 모드 초소형 HUD — 3/12 · 380타 · 96% -->
+    <div class="mini-hud" id="miniHudQuote" aria-hidden="true" hidden>
+      <span><b id="miniQuotePos">1/12</b><span class="mh-sep">·</span><span id="miniQuoteCpm">0타</span><span class="mh-sep">·</span><span id="miniQuoteAcc">100%</span></span>
     </div>
     <!-- 산성비 모드 -->
     <div class="rain-view" id="rainView">
@@ -942,12 +1018,16 @@
     <!-- 실시간 TOP 100 순위표 -->
     <div class="rank-modal" id="rankModal" hidden>
       <div class="rank-sheet">
+        <div class="rank-tabs" role="tablist" aria-label="순위표 모드 선택">
+          <button class="rank-tab active" id="rankTabRain" type="button" role="tab" aria-selected="true">🌧️ 산성비</button>
+          <button class="rank-tab" id="rankTabQuote" type="button" role="tab" aria-selected="false">📝 짧은 글</button>
+        </div>
         <div class="rank-head">
-          <span>🏆 실시간 TOP 100</span>
+          <span id="rankModalTitle">🏆 실시간 TOP 100</span>
           <button class="rank-close" id="rankCloseBtn" type="button" aria-label="순위표 닫기">✕</button>
         </div>
         <ol class="rank-list" id="rankListModal"></ol>
-        <p class="rank-foot">게임이 끝나면 닉네임을 적어 순위에 올릴 수 있어요.</p>
+        <p class="rank-foot" id="rankModalFoot">게임이 끝나면 닉네임을 적어 순위에 올릴 수 있어요.</p>
       </div>
     </div>
 
@@ -959,6 +1039,43 @@
       </div>
       <div class="sentence-box" id="sentenceBox"></div>
       <div class="sentence-next" id="sentenceNext">다음 문장: ...</div>
+
+      <!-- 12문장 완주 결과 -->
+      <div class="overlay hidden" id="quoteOverlay">
+        <div class="ov-inner">
+          <h2 id="quoteTitle">📝 12문장 완주!</h2>
+          <p id="quoteDesc">평균 타수와 정확도로 순위를 매겨요.</p>
+          <div class="quote-score">
+            <div class="qs-cell">
+              <span class="qs-label">평균 타수</span>
+              <b class="qs-val accent" id="quoteCpmVal">0타</b>
+            </div>
+            <div class="qs-cell">
+              <span class="qs-label">평균 정확도</span>
+              <b class="qs-val" id="quoteAccVal">0%</b>
+            </div>
+            <div class="qs-cell">
+              <span class="qs-label">유효 점수</span>
+              <b class="qs-val gold" id="quoteEffVal">0</b>
+            </div>
+          </div>
+          <div class="rank-submit" id="quoteRankSubmit" hidden>
+            <div class="rank-input-row">
+              <input id="quoteNickInput" class="nick-input" type="text" maxlength="12" placeholder="닉네임 (1~12자)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+              <button class="rank-send" id="quoteRankSendBtn" type="button">순위 등록하기</button>
+            </div>
+            <div class="rank-msg" id="quoteRankMsg"></div>
+          </div>
+          <div class="rank-block" id="quoteRankBlock" hidden>
+            <div class="rank-head">
+              <span>🏆 실시간 TOP 100 · 짧은 글</span>
+              <button class="rank-refresh" id="quoteRankRefreshBtn" type="button" aria-label="순위표 새로고침">↻</button>
+            </div>
+            <ol class="rank-list" id="quoteRankList"></ol>
+          </div>
+          <button class="primary-btn" id="quoteRetryBtn" type="button">다시 도전하기</button>
+        </div>
+      </div>
     </div>
 
     <form class="input-dock" id="inputForm" autocomplete="off" novalidate>
@@ -1038,10 +1155,14 @@
   let minFallSpeed = 0;
   let bestRain = Number(localStorage.getItem("mh_typing_best_rain") || 0);
 
-  // Sentence state
-  let sIdx = 0;
+  // Sentence state — 12문장이 한 라운드(중복 없이 섞어서 출제)
+  const ROUND_LEN = 12;
+  let sOrder = [];      // 이번 라운드 문장 인덱스 12개
+  let sPos = 0;         // 라운드 안 현재 위치(0부터)
   let sStart = 0;
-  let sDone = 0;
+  let sDone = 0;        // 이번 라운드에서 끝낸 문장 수
+  let sLog = [];        // 문장별 결과 {cpm, acc}
+  let sFinished = false;
   let bestCpm = Number(localStorage.getItem("mh_typing_best_cpm") || 0);
 
   // Elements
@@ -1075,6 +1196,24 @@
   const miniScoreEl = document.getElementById("miniScore");
   const miniLevelEl = document.getElementById("miniLevel");
   const miniLivesEl = document.getElementById("miniLives");
+  const miniHudQuote = document.getElementById("miniHudQuote");
+  const miniQuotePos = document.getElementById("miniQuotePos");
+  const miniQuoteCpm = document.getElementById("miniQuoteCpm");
+  const miniQuoteAcc = document.getElementById("miniQuoteAcc");
+  const quoteOverlay = document.getElementById("quoteOverlay");
+  const quoteTitle = document.getElementById("quoteTitle");
+  const quoteDesc = document.getElementById("quoteDesc");
+  const quoteCpmVal = document.getElementById("quoteCpmVal");
+  const quoteAccVal = document.getElementById("quoteAccVal");
+  const quoteEffVal = document.getElementById("quoteEffVal");
+  const quoteRankSubmit = document.getElementById("quoteRankSubmit");
+  const quoteNickInput = document.getElementById("quoteNickInput");
+  const quoteRankSendBtn = document.getElementById("quoteRankSendBtn");
+  const quoteRankMsg = document.getElementById("quoteRankMsg");
+  const quoteRankBlock = document.getElementById("quoteRankBlock");
+  const quoteRankList = document.getElementById("quoteRankList");
+  const quoteRankRefreshBtn = document.getElementById("quoteRankRefreshBtn");
+  const quoteRetryBtn = document.getElementById("quoteRetryBtn");
   const miniHudHTML = () => {
     miniScoreEl.textContent = String(score);
     miniLevelEl.textContent = "Lv." + level;
@@ -1085,6 +1224,7 @@
   bestCpmVal.textContent = bestCpm + "타";
   // 처음 모드는 산성비 — 초소형 화면용 미니 HUD를 쓸 준비를 해둔다(키보드 올라올 때만 보임)
   miniHud.hidden = mode !== "rain";
+  miniHudQuote.hidden = mode !== "sentence";
   miniHudHTML();
 
   /* ---------------- 오늘의 주식·알파코인 연동 ----------------
@@ -1355,6 +1495,7 @@
     mode = nextMode;
     mainInput.value = "";
     miniHud.hidden = mode !== "rain";
+    miniHudQuote.hidden = mode !== "sentence";
     if (mode === "rain") {
       tabRain.classList.add("active");
       tabSentence.classList.remove("active");
@@ -1373,8 +1514,8 @@
       rainView.classList.add("hidden");
       sentenceView.classList.add("active");
       mainInput.placeholder = "위 문장을 그대로 입력해 보세요...";
-      renderSentence();
-      mainInput.focus();
+      if (sFinished || !sOrder.length) startQuoteRound();
+      else { renderSentence(); mainInput.focus(); }
     }
   }
 
@@ -1499,7 +1640,14 @@
   let rankLevel = 1;
   let rankDone = false;
   let rankBusy = false;
-  let rankTop = [];
+  let rankTop = [];          // 산성비 TOP 100
+  let rankTopQuote = [];     // 짧은 글 TOP 100
+  let rankView = "rain";     // 순위 모달에서 보고 있는 탭
+  let quoteCpm = 0;          // 방금 끝낸 12문장 라운드의 평균 타수
+  let quoteAcc = 0;
+  let quoteEff = 0;
+  let quoteDone = false;
+  let quoteBusy = false;
 
   const rankBtn = document.getElementById("rankBtn");
   const rankModal = document.getElementById("rankModal");
@@ -1512,39 +1660,78 @@
   const rankSendBtn = document.getElementById("rankSendBtn");
   const rankMsg = document.getElementById("rankMsg");
   const rankRefreshBtn = document.getElementById("rankRefreshBtn");
+  const rankTabRain = document.getElementById("rankTabRain");
+  const rankTabQuote = document.getElementById("rankTabQuote");
+  const rankModalTitle = document.getElementById("rankModalTitle");
+  const rankModalFoot = document.getElementById("rankModalFoot");
+
 
   nickInput.value = localStorage.getItem(NICK_KEY) || "";
 
-  function rankListHtml(top) {
+  const fmtNum = (v) => (typeof v === "number" ? v.toLocaleString("ko-KR") : String(v == null ? "" : v));
+
+  function rainRowsHtml(top) {
     if (!top || !top.length) {
       return '<li class="rk-empty">아직 등록된 점수가 없어요.<br>첫 1등의 자리를 노려 보세요!</li>';
     }
     const medal = ["🥇", "🥈", "🥉"];
     return top.map((r, i) => {
       const badge = i < 3 ? medal[i] : (r.rank || i + 1);
-      const score = typeof r.score === "number" ? r.score.toLocaleString("ko-KR") : r.score;
       return '<li class="rk-row' + (i < 3 ? " top" : "") + '">'
         + '<span class="rk-rank">' + badge + "</span>"
         + '<span class="rk-nick">' + escHtml(r.nick) + "</span>"
         + '<span class="rk-lv">Lv.' + (r.level || 1) + "</span>"
-        + '<span class="rk-score">' + escHtml(score) + "</span>"
+        + '<span class="rk-score">' + escHtml(fmtNum(r.score)) + "</span>"
         + "</li>";
     }).join("");
   }
 
-  function paintRank(top) {
-    rankTop = top || [];
-    const html = rankListHtml(rankTop);
-    if (rankList) rankList.innerHTML = html;
-    if (rankListModal) rankListModal.innerHTML = html;
+  // 짧은 글 순위 행: 순위 · 닉네임 · 평균 380타 · 96%
+  function quoteRowsHtml(top) {
+    if (!top || !top.length) {
+      return '<li class="rk-empty">아직 등록된 기록이 없어요.<br>12문장을 완주하고 첫 기록을 올려 보세요!</li>';
+    }
+    const medal = ["🥇", "🥈", "🥉"];
+    return top.map((r, i) => {
+      const badge = i < 3 ? medal[i] : (r.rank || i + 1);
+      return '<li class="rk-row' + (i < 3 ? " top" : "") + '">'
+        + '<span class="rk-rank">' + badge + "</span>"
+        + '<span class="rk-nick">' + escHtml(r.nick) + "</span>"
+        + '<span class="rk-lv">평균 ' + escHtml(fmtNum(r.cpm)) + "타</span>"
+        + '<span class="rk-score">' + escHtml(fmtNum(r.acc)) + "%</span>"
+        + "</li>";
+    }).join("");
   }
 
-  async function rankRequest(method, payload) {
+  function paintRain(top) {
+    rankTop = top || [];
+    if (rankList) rankList.innerHTML = rainRowsHtml(rankTop);
+    if (rankView === "rain" && rankListModal) rankListModal.innerHTML = rainRowsHtml(rankTop);
+  }
+
+  function paintQuote(top) {
+    rankTopQuote = top || [];
+    if (quoteRankList) quoteRankList.innerHTML = quoteRowsHtml(rankTopQuote);
+    if (rankView === "quote" && rankListModal) rankListModal.innerHTML = quoteRowsHtml(rankTopQuote);
+  }
+
+  // 모달에 현재 탭의 목록을 그린다
+  function paintModal() {
+    if (!rankListModal) return;
+    rankListModal.innerHTML = rankView === "quote" ? quoteRowsHtml(rankTopQuote) : rainRowsHtml(rankTop);
+    if (rankModalTitle) rankModalTitle.textContent = rankView === "quote" ? "🏆 실시간 TOP 100 · 짧은 글" : "🏆 실시간 TOP 100 · 산성비";
+    if (rankModalFoot) rankModalFoot.textContent = rankView === "quote"
+      ? "짧은 글은 12문장을 완주한 평균 타수·정확도로 순위를 매겨요."
+      : "게임이 끝나면 닉네임을 적어 순위에 올릴 수 있어요.";
+  }
+
+  async function rankRequest(method, view, payload) {
+    const q = view === "quote" ? "?mode=quote" : "";
     const order = [rankApi].concat(RANK_APIS.filter((u) => u !== rankApi));
     let lastErr = null;
-    for (const url of order) {
+    for (const base of order) {
       try {
-        const res = await fetch(url, {
+        const res = await fetch(base + q, {
           method,
           headers: payload ? { "Content-Type": "application/json" } : undefined,
           body: payload ? JSON.stringify(payload) : undefined,
@@ -1553,7 +1740,7 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         if (!data || data.ok !== true) throw new Error("API " + (data && data.error));
-        rankApi = url;
+        rankApi = base;
         return data;
       } catch (e) {
         lastErr = e;
@@ -1562,14 +1749,20 @@
     throw lastErr || new Error("rank_unreachable");
   }
 
-  async function loadRank() {
+  async function loadRank(view) {
+    view = view === "quote" ? "quote" : "rain";
     try {
-      const data = await rankRequest("GET");
-      paintRank(data.top);
+      const data = await rankRequest("GET", view);
+      if (view === "quote") paintQuote(data.top);
+      else paintRain(data.top);
     } catch (e) {
       const msg = '<li class="rk-empty">순위표를 불러오지 못했어요.<br>잠시 뒤 다시 시도해 주세요.</li>';
-      if (rankList) rankList.innerHTML = msg;
-      if (rankListModal) rankListModal.innerHTML = msg;
+      if (view === "quote") {
+        if (quoteRankList) quoteRankList.innerHTML = msg;
+      } else if (rankList) {
+        rankList.innerHTML = msg;
+      }
+      if (rankView === view && rankListModal) rankListModal.innerHTML = msg;
     }
   }
 
@@ -1590,10 +1783,10 @@
     rankSendBtn.textContent = "등록 중…";
     rankMsg.textContent = "";
     try {
-      const data = await rankRequest("POST", { nick, score: rankScore, level: rankLevel });
+      const data = await rankRequest("POST", "rain", { nick, score: rankScore, level: rankLevel });
       localStorage.setItem(NICK_KEY, nick);
       rankDone = true;
-      paintRank(data.top);
+      paintRain(data.top);
       rankMsg.textContent = data.kept
         ? "이미 더 높은 점수가 등록되어 있어요 (현재 " + data.rank + "위)"
         : "등록 완료! 현재 " + data.rank + "위";
@@ -1607,16 +1800,69 @@
     }
   }
 
+  // 짧은 글 12문장 결과 등록 — 평균 타수·정확도를 Worker(mode=quote)로 보낸다
+  async function submitQuoteRank() {
+    if (quoteBusy || quoteDone) return;
+    const nick = (quoteNickInput.value || "").replace(/\s+/g, " ").trim().slice(0, 12);
+    if (!nick) {
+      quoteRankMsg.textContent = "닉네임을 1~12자로 적어 주세요";
+      quoteNickInput.focus();
+      return;
+    }
+    if (!(quoteCpm >= 10 && quoteCpm <= 2000)) {
+      quoteRankMsg.textContent = "평균 타수가 10~2000타일 때만 올릴 수 있어요";
+      return;
+    }
+    quoteBusy = true;
+    quoteRankSendBtn.disabled = true;
+    quoteRankSendBtn.textContent = "등록 중…";
+    quoteRankMsg.textContent = "";
+    try {
+      const data = await rankRequest("POST", "quote", { mode: "quote", nick, cpm: quoteCpm, acc: quoteAcc });
+      localStorage.setItem(NICK_KEY, nick);
+      nickInput.value = nick;
+      quoteDone = true;
+      paintQuote(data.top);
+      quoteRankMsg.textContent = data.kept
+        ? "이미 더 좋은 기록이 있어요 (현재 " + data.rank + "위)"
+        : ((data.rank ? "등록 완료! 현재 " + data.rank + "위" : "등록 완료!"));
+      quoteRankSendBtn.textContent = "등록 완료";
+    } catch (e) {
+      quoteRankMsg.textContent = "등록하지 못했어요. 잠시 뒤 다시 시도해 주세요";
+      quoteRankSendBtn.disabled = false;
+      quoteRankSendBtn.textContent = "순위 등록하기";
+    } finally {
+      quoteBusy = false;
+    }
+  }
+
+  function setRankView(v) {
+    rankView = v === "quote" ? "quote" : "rain";
+    rankTabRain.classList.toggle("active", rankView === "rain");
+    rankTabQuote.classList.toggle("active", rankView === "quote");
+    rankTabRain.setAttribute("aria-selected", rankView === "rain" ? "true" : "false");
+    rankTabQuote.setAttribute("aria-selected", rankView === "quote" ? "true" : "false");
+    paintModal();
+    loadRank(rankView);
+  }
+
   rankBtn.addEventListener("click", () => {
     rankModal.hidden = false;
-    if (rankTop.length) paintRank(rankTop);
-    loadRank();
+    setRankView(mode === "sentence" ? "quote" : "rain");
   });
   rankCloseBtn.addEventListener("click", () => { rankModal.hidden = true; });
-  rankRefreshBtn.addEventListener("click", loadRank);
+  rankRefreshBtn.addEventListener("click", () => loadRank(rankView));
+  rankTabRain.addEventListener("click", () => setRankView("rain"));
+  rankTabQuote.addEventListener("click", () => setRankView("quote"));
+  quoteRankRefreshBtn.addEventListener("click", () => loadRank("quote"));
   rankSendBtn.addEventListener("click", submitRank);
+  quoteRankSendBtn.addEventListener("click", submitQuoteRank);
+  quoteRetryBtn.addEventListener("click", () => { startQuoteRound(); });
   nickInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); submitRank(); }
+  });
+  quoteNickInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); submitQuoteRank(); }
   });
 
   function gameOver() {
@@ -1641,8 +1887,8 @@
       : "0점은 순위에 올릴 수 없어요";
     rankSubmit.hidden = false;
     rankBlock.hidden = false;
-    if (rankTop.length) paintRank(rankTop);
-    loadRank();
+    if (rankTop.length) paintRain(rankTop);
+    loadRank("rain");
 
     startBtn.textContent = "다시 도전하기";
     rainOverlay.classList.remove("hidden");
@@ -1757,14 +2003,51 @@
     return total;
   }
 
+  /* ---------------- 짧은 글 12문장 라운드 --------------
+     12문장을 중복 없이 섞어 한 라운드로 내고, 완주하면 평균 타수·평균 정확도·유효 점수를 낸다.
+     유효 점수 = round(평균 타수 × 평균 정확도 / 100) — 순위표(Worker)와 같은 기준으로 꼼수 방지. */
+  function shuffleIdx(n) {
+    const a = Array.from({ length: n }, (_, i) => i);
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function buildQuoteRound() {
+    sOrder = shuffleIdx(SENTENCES.length).slice(0, Math.min(ROUND_LEN, SENTENCES.length));
+    sPos = 0;
+    sLog = [];
+    sDone = 0;
+    sFinished = false;
+    sStart = 0;
+    doneVal.textContent = "0/" + sOrder.length;
+  }
+
+  function startQuoteRound() {
+    buildQuoteRound();
+    mainInput.value = "";
+    quoteOverlay.classList.add("hidden");
+    quoteRankSubmit.hidden = true;
+    quoteRankBlock.hidden = true;
+    quoteRankMsg.textContent = "";
+    cpmVal.textContent = "0타";
+    accVal.textContent = "100%";
+    renderSentence();
+    mainInput.focus();
+  }
+
   function renderSentence() {
-    const item = SENTENCES[sIdx % SENTENCES.length];
-    const nextItem = SENTENCES[(sIdx + 1) % SENTENCES.length];
+    if (!sOrder.length) buildQuoteRound();
+    const item = SENTENCES[sOrder[sPos]];
+    const nextIdx = sOrder[sPos + 1];
+    const nextItem = nextIdx === undefined ? null : SENTENCES[nextIdx];
     const typed = mainInput.value;
 
     sentenceTag.textContent = "주제 · " + item.tag;
-    sentenceProgress.textContent = `${(sIdx % SENTENCES.length) + 1} / ${SENTENCES.length}`;
-    sentenceNext.textContent = "다음 문장: " + nextItem.text;
+    sentenceProgress.textContent = `${sPos + 1} / ${sOrder.length}`;
+    sentenceNext.textContent = nextItem ? "다음 문장: " + nextItem.text : "마지막 문장입니다 — 완주하면 결과가 나와요!";
 
     let html = "";
     let matchCount = 0;
@@ -1787,6 +2070,9 @@
       sStart = 0;
       cpmVal.textContent = "0타";
       accVal.textContent = "100%";
+      miniQuotePos.textContent = (sPos + 1) + "/" + sOrder.length;
+      miniQuoteCpm.textContent = "0타";
+      miniQuoteAcc.textContent = "100%";
       return;
     }
 
@@ -1797,15 +2083,28 @@
 
     cpmVal.textContent = cpm + "타";
     accVal.textContent = acc + "%";
+    miniQuotePos.textContent = (sPos + 1) + "/" + sOrder.length;
+    miniQuoteCpm.textContent = cpm + "타";
+    miniQuoteAcc.textContent = acc + "%";
   }
 
   function finishSentence() {
-    const item = SENTENCES[sIdx % SENTENCES.length];
+    if (sFinished) return;
+    if (!sOrder.length) return;
+    const item = SENTENCES[sOrder[sPos]];
     const typed = mainInput.value;
     if (!typed) return;
 
     const elapsedMin = Math.max(0.02, (performance.now() - (sStart || performance.now())) / 60000);
     const cpm = Math.round(countJamo(typed) / elapsedMin);
+
+    // 문장 정확도 — 목표 문장 글자 중 제대로 침 글자 비율(길게 더 쳐도 가산하지 않음)
+    let match = 0;
+    for (let i = 0; i < item.text.length; i++) {
+      if (typed[i] === item.text[i]) match++;
+    }
+    const acc = Math.round((match / Math.max(1, item.text.length)) * 100);
+
     if (typed === item.text && cpm > bestCpm) {
       bestCpm = cpm;
       bestCpmVal.textContent = bestCpm + "타";
@@ -1813,12 +2112,55 @@
     }
 
     beep(660, 0.08, "sine", 0.04);
+    sLog.push({ cpm, acc });
     sDone++;
-    doneVal.textContent = sDone + "개";
-    sIdx = (sIdx + 1) % SENTENCES.length;
+    doneVal.textContent = sDone + "/" + sOrder.length;
+    sPos++;
     sStart = 0;
     mainInput.value = "";
+
+    if (sPos >= sOrder.length) { finishQuoteRound(); return; }
     renderSentence();
+  }
+
+  function finishQuoteRound() {
+    sFinished = true;
+    const n = Math.max(1, sLog.length);
+    const avgCpm = Math.round(sLog.reduce((a, b) => a + b.cpm, 0) / n);
+    const avgAcc = Math.round(sLog.reduce((a, b) => a + b.acc, 0) / n);
+    const eff = Math.round((avgCpm * avgAcc) / 100);
+
+    quoteCpm = avgCpm;
+    quoteAcc = avgAcc;
+    quoteEff = eff;
+    quoteDone = false;
+    quoteBusy = false;
+
+    quoteCpmVal.textContent = avgCpm + "타";
+    quoteAccVal.textContent = avgAcc + "%";
+    quoteEffVal.textContent = String(eff);
+    quoteTitle.textContent = "📝 " + sLog.length + "문장 완주!";
+    quoteDesc.textContent = "평균 " + avgCpm + "타 · 정확도 " + avgAcc + "% — 유효 점수 " + eff + "점으로 순위를 매겨요.";
+
+    const canPost = avgCpm >= 10 && avgCpm <= 2000;
+    quoteRankSendBtn.disabled = !canPost;
+    quoteRankSendBtn.textContent = "순위 등록하기";
+    quoteRankMsg.textContent = canPost
+      ? (localStorage.getItem(NICK_KEY) ? "" : "닉네임을 적고 기록을 올려 보세요")
+      : "평균 타수가 10타가 안 되어 순위에 올릴 수 없어요";
+    if (quoteNickInput && !quoteNickInput.value) quoteNickInput.value = localStorage.getItem(NICK_KEY) || "";
+    // HUD도 이번 라운드의 평균으로 바꿔 둔다
+    cpmVal.textContent = avgCpm + "타";
+    accVal.textContent = avgAcc + "%";
+    quoteRankSubmit.hidden = false;
+    quoteRankBlock.hidden = false;
+    if (rankTopQuote.length) paintQuote(rankTopQuote);
+    else if (quoteRankList) quoteRankList.innerHTML = '<li class="rk-empty">순위표를 불러오는 중…</li>';
+    loadRank("quote");
+
+    beep(880, 0.14, "sine", 0.05);
+    quoteOverlay.classList.remove("hidden");
+    quoteOverlay.scrollTop = 0;
   }
 
   mainInput.addEventListener("input", () => {
