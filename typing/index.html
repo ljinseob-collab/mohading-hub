@@ -983,6 +983,7 @@
     const list = (json && json.stocks) || [];
     if (!list.length) return false;
     const names = [];
+    stockPicks.length = 0;
     stockTop3(list).forEach((s) => {
       if (korWord(s.n)) names.push(s.n);
       stockPicks.push({ name: s.n, code: s.c, chg: typeof s.chg === "number" ? s.chg : null });
@@ -1051,6 +1052,7 @@
     const list = ((json && json.tokens) || []).filter((t) => t && alphaTicker(t.symbol));
     if (!list.length) return false;
     const picks = [];
+    coinPicks.length = 0;
     const add = (t) => {
       picks.push(t.symbol);
       if (typeof t.change24h === "number") chgOf.set(t.symbol, t.change24h);
@@ -1069,6 +1071,57 @@
     return uniq.length > 0;
   }
 
+
+  /* 실시간 조회는 2.7MB(stocks)·0.7MB(alpha)라 느린 회선에서는 한 번에 못 받을 수 있다.
+     그래서 (1) 지난번에 받은 덱을 localStorage에 저장해 두고 바로 쓰고,
+     (2) 오늘 데이터는 45초까지 기다리며 한 번 더 시도한다. */
+  const DECK_CACHE_KEY = "mh_typing_deck_v1";
+  let loadedFromCache = false;
+  let okStock = false;
+  let okAlpha = false;
+
+  function saveDeckCache() {
+    try {
+      const words = wordDeck.slice(WORDS.length);
+      const chg = {};
+      words.forEach((n) => { if (chgOf.has(n)) chg[n] = chgOf.get(n); });
+      tickerDeck.forEach((t) => { if (chgOf.has(t)) chg[t] = chgOf.get(t); });
+      localStorage.setItem(DECK_CACHE_KEY, JSON.stringify({
+        t: Date.now(), words, tickers: tickerDeck, stockPicks, coinPicks, chg
+      }));
+    } catch (_) {}
+  }
+
+  function loadDeckCache() {
+    try {
+      const raw = localStorage.getItem(DECK_CACHE_KEY);
+      if (!raw) return false;
+      const o = JSON.parse(raw);
+      if (!o || !Array.isArray(o.words) || !o.words.length) return false;
+      const words = o.words.filter(korWord);
+      if (!words.length) return false;
+      wordDeck = WORDS.concat(words);
+      const tick = (o.tickers || []).filter(alphaTicker);
+      if (tick.length) tickerDeck = tick;
+      const chg = o.chg || {};
+      Object.keys(chg).forEach((k) => {
+        if (typeof chg[k] === "number") chgOf.set(k, chg[k]);
+      });
+      stockPicks.length = 0;
+      (o.stockPicks || []).forEach((p) => { if (p && p.name) stockPicks.push(p); });
+      coinPicks.length = 0;
+      (o.coinPicks || []).forEach((p) => { if (p && p.symbol) coinPicks.push(p); });
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function deckNoteText(saved) {
+    const stockCount = Math.max(0, wordDeck.length - WORDS.length);
+    const coinCount = tickerDeck === ITEM_TICKERS ? 0 : tickerDeck.length;
+    return `오늘 단어 · 한글 종목 <b>${stockCount}</b>개 · 알파코인 아이템 <b>${coinCount}</b>개`
+      + (saved ? " · 저장본" : "");
+  }
+
   function fetchJson(url, ms) {
     const ctrl = typeof AbortController === "function" ? new AbortController() : null;
     const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, ms);
@@ -1080,24 +1133,45 @@
       .finally(() => clearTimeout(timer));
   }
 
-  async function loadMarketDecks() {
-    const [st, al] = await Promise.allSettled([
-      fetchJson(STOCK_FEED, 15000),
-      fetchJson(ALPHA_FEED, 15000)
-    ]);
-    const okStock = st.status === "fulfilled" && buildStockDeck(st.value);
-    const okAlpha = al.status === "fulfilled" && buildAlphaDeck(al.value);
-    const stockCount = Math.max(0, wordDeck.length - WORDS.length);
-    const coinCount = tickerDeck === ITEM_TICKERS ? 0 : tickerDeck.length;
-    const note = document.getElementById("deckNote");
-    if (note) {
-      note.innerHTML = (okStock || okAlpha)
-        ? `오늘 단어 · 한글 종목 <b>${stockCount}</b>개 · 알파코인 아이템 <b>${coinCount}</b>개`
-        : "지금은 실시간 데이터를 못 받아 기본 단어로 플레이합니다";
+  async function fetchJsonRetry(url, ms, tries) {
+    let lastErr;
+    for (let i = 0; i < tries; i++) {
+      try { return await fetchJson(url, ms); }
+      catch (e) {
+        lastErr = e;
+        await new Promise((r) => setTimeout(r, 1500));
+      }
     }
+    throw lastErr;
+  }
+
+  function paintDeckNote() {
+    const note = document.getElementById("deckNote");
+    if (!note) return;
+    if (okStock || okAlpha) note.innerHTML = deckNoteText(false);
+    else if (loadedFromCache) note.innerHTML = deckNoteText(true);
+    else note.textContent = "지금은 실시간 데이터를 못 받아 기본 단어로 플레이합니다";
+  }
+
+  async function loadMarketDecks() {
+    loadedFromCache = loadDeckCache();
+    paintDeckNote();   // 저장본이 있으면 기다리지 않고 바로 보여 준다
+    const [st, al] = await Promise.allSettled([
+      fetchJsonRetry(STOCK_FEED, 45000, 2),
+      fetchJsonRetry(ALPHA_FEED, 45000, 2)
+    ]);
+    okStock = st.status === "fulfilled" && buildStockDeck(st.value);
+    okAlpha = al.status === "fulfilled" && buildAlphaDeck(al.value);
+    if (okStock || okAlpha) {
+      loadedFromCache = false;
+      saveDeckCache();
+    }
+    paintDeckNote();
     // 검증용(화면에는 안 보임): 실제로 어떤 덱이 잡혔는지 확인하는 창구
     window.mhTypingDecks = () => ({
-      okStock, okAlpha, stockCount, coinCount,
+      okStock, okAlpha, loadedFromCache,
+      stockCount: Math.max(0, wordDeck.length - WORDS.length),
+      coinCount: tickerDeck === ITEM_TICKERS ? 0 : tickerDeck.length,
       wordSample: wordDeck.slice(WORDS.length, WORDS.length + 8),
       tickers: tickerDeck.slice(), stockPicks, coinPicks
     });
