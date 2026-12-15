@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>모하딩 레트로 타자 — 산성비·짧은 글 타자 연습 | mohading.com</title>
+<meta name="description" content="하늘에서 떨어지는 단어를 바닥에 닿기 전에 입력하는 산성비 타자 게임과, 속담·투자 한 줄을 그대로 따라 치는 짧은 글 연습. 회원가입 없이 무료로 타수를 재는 작은 화면입니다.">
+<link rel="canonical" href="https://mohading.com/typing/">
+<meta property="og:title" content="모하딩 레트로 타자 — 산성비·짧은 글 연습">
+<meta property="og:description" content="떨어지는 단어를 받아치는 산성비 타자 게임과 짧은 글 따라 치기. 최고 점수와 타수는 브라우저에 저장됩니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mohading.com/typing/">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#0b131e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b131e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%2338ef7d'%3E%ED%83%80%3C/text%3E%3C/svg%3E">
+
+<!-- 웹 폰트: 픽셀(Galmuri11) + 본문(Pretendard) -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8762790342501585" crossorigin="anonymous"></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-15WVY98YQD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-15WVY98YQD');
+</script>
+<!-- Cloudflare Web Analytics -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d3dffadf98474ff8826a63c6c28564a6"}'></script>
+<!-- End Cloudflare Web Analytics -->
+<style>
+  :root {
+    --bg: #0b131e;
+    --panel: #111d2d;
+    --panel-border: #233852;
+    --screen-bg: #081217;
+    --screen-grid: rgba(56, 239, 125, 0.05);
+    --text: #e6f4f1;
+    --muted: #84a0b8;
+    --accent: #38ef7d;
+    --accent-dim: rgba(56, 239, 125, 0.16);
+    --gold: #ffd166;
+    --cyan: #4cc9f0;
+    --danger: #ff5c7c;
+    --font-pixel: 'Galmuri11', 'Pretendard', 'Malgun Gothic', monospace;
+    --font-ui: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    --font-num: 'Galmuri11', 'Press Start 2P', monospace;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    overflow: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1b4332, #0f2922);
+    border: 1px solid var(--accent);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-pixel);
+    font-size: 16px;
+    color: var(--accent);
+    flex-shrink: 0;
+    box-shadow: 0 0 10px rgba(56, 239, 125, 0.2);
+  }
+
+  .brand-title {
+    margin: 0;
+    font-family: var(--font-pixel);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .home-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 8px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    color: var(--accent);
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    flex-shrink: 0;
+    touch-action: manipulation;
+  }
+
+  .home-link:hover { background: #16263a; border-color: var(--accent); }
+  .home-link i { font-style: normal; font-size: 13px; }
+
+  .controls-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .mode-tabs {
+    display: flex;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .tab-btn.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  .icon-btn {
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: 9px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 15px;
+  }
+
+  /* HUD bar */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .hud-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .hud-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .hud-val {
+    font-family: var(--font-pixel);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-val.accent { color: var(--accent); }
+  .hud-val.gold { color: var(--gold); }
+  .hud-val.danger { color: var(--danger); }
+
+  /* Main Stage */
+  .stage {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    background: var(--screen-bg);
+    border: 2px solid var(--panel-border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+  }
+
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, var(--screen-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--screen-grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+  }
+
+  /* Acid Rain Canvas Layer */
+  .rain-view {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rain-field {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .danger-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--danger), transparent);
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  .drop-word {
+    position: absolute;
+    transform: translateX(-50%);
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(17, 29, 45, 0.92);
+    border: 1px solid #2e4b6e;
+    color: #f0f9ff;
+    font-family: var(--font-pixel);
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    user-select: none;
+    transition: transform 0.1s;
+  }
+
+  .drop-word.item-slow {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(12, 39, 56, 0.95);
+  }
+
+  .drop-word.item-bomb {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(52, 38, 12, 0.95);
+  }
+
+  .drop-word.item-heal {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(13, 46, 30, 0.95);
+  }
+
+  .pop-fx {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    pointer-events: none;
+    animation: popUp 0.55s ease-out forwards;
+  }
+
+  @keyframes popUp {
+    0% { opacity: 1; transform: translate(-50%, -30%) scale(0.95); }
+    100% { opacity: 0; transform: translate(-50%, -130%) scale(1.15); }
+  }
+
+  /* Overlay (Start / GameOver) */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 15, 22, 0.86);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    gap: 12px;
+    z-index: 10;
+  }
+
+  .overlay.hidden { display: none; }
+
+  .overlay h2 {
+    margin: 0;
+    font-family: var(--font-pixel);
+    font-size: 22px;
+    color: var(--accent);
+  }
+
+  .overlay p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    max-width: 340px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .legend span {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+  }
+
+  .primary-btn {
+    border: none;
+    background: var(--accent);
+    color: #052012;
+    font-family: var(--font-pixel);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 11px 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(56, 239, 125, 0.3);
+  }
+
+  .primary-btn:active { transform: scale(0.97); }
+
+  /* Sentence Practice Mode */
+  .sentence-view {
+    flex: 1;
+    min-height: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    padding: 18px 16px;
+    gap: 14px;
+    z-index: 1;
+    overflow-y: auto;
+  }
+
+  .sentence-view.active { display: flex; }
+  .rain-view.hidden { display: none; }
+
+  .sentence-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .sentence-box {
+    background: rgba(17, 29, 45, 0.9);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 16px 14px;
+    font-family: var(--font-pixel);
+    font-size: 18px;
+    line-height: 1.65;
+    letter-spacing: 0.2px;
+    word-break: keep-all;
+  }
+
+  .ch-ok { color: var(--accent); }
+  .ch-err { color: var(--danger); text-decoration: underline; }
+  .ch-todo { color: #cbd5e1; }
+
+  .sentence-next {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Input Dock */
+  .input-dock {
+    display: flex;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--panel);
+    border-top: 1px solid var(--panel-border);
+    flex-shrink: 0;
+    z-index: 5;
+  }
+
+  .type-input {
+    flex: 1;
+    min-width: 0;
+    background: #071018;
+    border: 1px solid #2b4463;
+    border-radius: 10px;
+    color: var(--text);
+    font-family: var(--font-pixel);
+    font-size: 16px;
+    padding: 10px 12px;
+    outline: none;
+  }
+
+  .type-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(56, 239, 125, 0.15);
+  }
+
+  .send-btn {
+    border: none;
+    background: #1f3652;
+    color: var(--text);
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .send-btn:active { background: #2c4c73; }
+
+  /* Compact mode when mobile keyboard is open (short viewport) */
+  .app.kb-open {
+    padding: 4px 8px;
+    gap: 4px;
+  }
+
+  .app.kb-open .topbar {
+    display: none;
+  }
+
+  /* 모바일 키보드가 올라오면 홈 링크도 숨겨 게임 영역을 가리지 않게 한다 */
+  .app.kb-open .home-link {
+    display: none;
+  }
+
+  .app.kb-open .hud {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 4px 10px;
+    gap: 8px;
+  }
+
+  .app.kb-open .hud[style*="display:none"],
+  .app.kb-open .hud[style*="display: none"] {
+    display: none !important;
+  }
+
+  .app.kb-open .hud-card {
+    background: transparent;
+    border: none;
+    padding: 0;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .app.kb-open .hud-label {
+    font-size: 10px;
+  }
+
+  .app.kb-open .hud-val {
+    font-size: 12px;
+  }
+
+  .app.kb-open .stage {
+    border-radius: 10px;
+    border-width: 1px;
+  }
+
+  .app.kb-open .sentence-view {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .app.kb-open .sentence-box {
+    padding: 10px 12px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .app.kb-open .sentence-next {
+    display: none;
+  }
+
+  .app.kb-open .input-dock {
+    padding: 5px 8px;
+  }
+
+  .app.kb-open .type-input {
+    padding: 7px 10px;
+    font-size: 15px;
+  }
+
+  @media (max-width: 430px) {
+    .brand-title { font-size: 14px; }
+    .home-link { padding: 0 8px; }
+    .home-link span { display: none; }
+  }
+
+  @media (min-width: 720px) {
+    .app { padding: 18px 24px; gap: 12px; }
+    .brand-title { font-size: 18px; }
+    .home-link { height: 34px; font-size: 13px; }
+    .hud-val { font-size: 16px; }
+    .drop-word { font-size: 17px; padding: 6px 12px; }
+    .sentence-box { font-size: 22px; padding: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="home-link" href="https://mohading.com/" title="모하딩 홈으로" aria-label="모하딩 홈으로 돌아가기"><i aria-hidden="true">←</i><span>모하딩</span></a>
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">타</div>
+      <h1 class="brand-title">모하딩 레트로 타자</h1>
+    </div>
+    <div class="controls-right">
+      <div class="mode-tabs">
+        <button class="tab-btn active" id="tabRain" type="button">🌧️ 산성비</button>
+        <button class="tab-btn" id="tabSentence" type="button">⌨️ 짧은 글</button>
+      </div>
+      <button class="icon-btn" id="soundBtn" type="button" title="효과음 켜기/끄기">🔊</button>
+    </div>
+  </header>
+
+  <p class="sr-only">모하딩 레트로 타자는 두 가지 방식으로 타자를 연습하는 무료 웹 게임입니다. 산성비 모드에서는 하늘에서 떨어지는 단어를 바닥에 닿기 전에 입력하고 Enter를 누르며, 짧은 글 모드에서는 속담·투자·직장인 한 줄을 그대로 따라 치면서 타수와 정확도를 잽니다. 점수와 최고 기록은 이 브라우저에만 저장됩니다.</p>
+
+  <section class="hud" id="hudRain">
+    <div class="hud-card">
+      <span class="hud-label">점수</span>
+      <span class="hud-val accent" id="scoreVal">0</span>
+    </div>
+    <div class="hud-card">
+      <span class="hud-label">단계</span>
+      <span class="hud-val" id="levelVal">Lv.1</span>
+    </div>
+    <div class="hud-card">
+      <span class="hud-label">남은 목숨</span>
+      <span class="hud-val danger" id="livesVal">♥♥♥♥♥</span>
+    </div>
+    <div class="hud-card">
+      <span class="hud-label">최고 점수</span>
+      <span class="hud-val gold" id="bestRainVal">0</span>
+    </div>
+  </section>
+
+  <section class="hud" id="hudSentence" style="display:none;">
+    <div class="hud-card">
+      <span class="hud-label">현재 타수</span>
+      <span class="hud-val accent" id="cpmVal">0타</span>
+    </div>
+    <div class="hud-card">
+      <span class="hud-label">정확도</span>
+      <span class="hud-val" id="accVal">100%</span>
+    </div>
+    <div class="hud-card">
+      <span class="hud-label">완료 문장</span>
+      <span class="hud-val" id="doneVal">0개</span>
+    </div>
+    <div class="hud-card">
+      <span class="hud-label">최고 타수</span>
+      <span class="hud-val gold" id="bestCpmVal">0타</span>
+    </div>
+  </section>
+
+  <main class="stage">
+    <!-- 산성비 모드 -->
+    <div class="rain-view" id="rainView">
+      <div class="rain-field" id="rainField">
+        <div class="danger-line"></div>
+      </div>
+      <div class="overlay" id="rainOverlay">
+        <h2 id="overlayTitle">🌧️ 산성비 타자 게임</h2>
+        <p id="overlayDesc">하늘에서 단어가 바닥에 닿기 전에 입력하고 Enter를 누르세요! 특수 색깔 단어를 맞히면 아이템이 발동해요.</p>
+        <div class="legend">
+          <span style="color:#4cc9f0;">파랑: 속도 느려짐</span>
+          <span style="color:#ffd166;">노랑: 화면 전체 싹쓸이</span>
+          <span style="color:#38ef7d;">초록: 목숨 +1</span>
+        </div>
+        <button class="primary-btn" id="startBtn" type="button">게임 시작하기</button>
+      </div>
+    </div>
+
+    <!-- 짧은 글 연습 모드 -->
+    <div class="sentence-view" id="sentenceView">
+      <div class="sentence-meta">
+        <span id="sentenceTag">오늘의 한 줄</span>
+        <span id="sentenceProgress">1 / 12</span>
+      </div>
+      <div class="sentence-box" id="sentenceBox"></div>
+      <div class="sentence-next" id="sentenceNext">다음 문장: ...</div>
+    </div>
+
+    <form class="input-dock" id="inputForm" autocomplete="off">
+      <input
+        type="text"
+        id="mainInput"
+        class="type-input"
+        placeholder="단어를 입력하고 Enter..."
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+      />
+      <button class="send-btn" type="submit">입력</button>
+    </form>
+  </main>
+</div>
+
+<script>
+(() => {
+  const WORDS = [
+    "사과", "바나나", "고양이", "강아지", "무지개", "별빛", "바다", "하늘", "구름", "소나기",
+    "비행기", "자전거", "컴퓨터", "키보드", "마우스", "모니터", "커피", "아메리카노", "케이크", "초콜릿",
+    "주말", "여행", "캠핑", "등산", "영화관", "팝콘", "도서관", "노트북", "스마트폰", "이어폰",
+    "삼성전자", "코스피", "배당금", "매물대", "적정주가", "상한가", "돌파", "지지선", "저항선", "거래량",
+    "비트코인", "알파코인", "이더리움", "스퀴즈", "유동성", "익절", "분할매수", "복리", "월급날", "칼퇴근",
+    "김치찌개", "삼겹살", "떡볶이", "라면", "치킨", "피자", "붕어빵", "호떡", "아이스크림", "수박",
+    "봄바람", "여름밤", "가을하늘", "첫눈", "해돋이", "불꽃놀이", "추억", "행운", "성공", "도전",
+    "피클", "자동화", "블로그", "방문자", "구독자", "조회수", "검색어", "알고리즘", "속도전", "정확도"
+  ];
+
+  const SENTENCES = [
+    { tag: "속담", text: "가는 말이 고와야 오는 말이 곱다." },
+    { tag: "속담", text: "천 리 길도 한 걸음부터 시작된다." },
+    { tag: "투자", text: "공포에 사서 환희에 파는 것이 기본이다." },
+    { tag: "투자", text: "잃지 않는 투자가 결국 가장 빠른 길이다." },
+    { tag: "직장인", text: "오늘 할 일을 내일로 미루면 주말이 사라진다." },
+    { tag: "직장인", text: "월급은 스쳐 지나가도 기록은 남는다." },
+    { tag: "격언", text: "꾸준함은 언제나 재능을 이긴다." },
+    { tag: "격언", text: "작은 습관 하나가 하루의 흐름을 바꾼다." },
+    { tag: "투자", text: "분할 매수와 손절 기준은 미리 정해두자." },
+    { tag: "일상", text: "따뜻한 커피 한 잔이면 오전은 버틸 수 있다." },
+    { tag: "속담", text: "시작이 반이라는 말은 지금도 유효하다." },
+    { tag: "일상", text: "내 손에 맞는 도구를 찾으면 일이 절반으로 준다." }
+  ];
+
+  // State
+  let mode = "rain";
+  let soundOn = true;
+  let audioCtx = null;
+
+  // Rain state
+  let playing = false;
+  let score = 0;
+  let level = 1;
+  let lives = 5;
+  let drops = [];
+  let spawnTimer = 0;
+  let lastTs = 0;
+  let rafId = null;
+  let slowUntil = 0;
+  let bestRain = Number(localStorage.getItem("mh_typing_best_rain") || 0);
+
+  // Sentence state
+  let sIdx = 0;
+  let sStart = 0;
+  let sDone = 0;
+  let bestCpm = Number(localStorage.getItem("mh_typing_best_cpm") || 0);
+
+  // Elements
+  const tabRain = document.getElementById("tabRain");
+  const tabSentence = document.getElementById("tabSentence");
+  const soundBtn = document.getElementById("soundBtn");
+  const hudRain = document.getElementById("hudRain");
+  const hudSentence = document.getElementById("hudSentence");
+  const rainView = document.getElementById("rainView");
+  const sentenceView = document.getElementById("sentenceView");
+  const rainField = document.getElementById("rainField");
+  const rainOverlay = document.getElementById("rainOverlay");
+  const overlayTitle = document.getElementById("overlayTitle");
+  const overlayDesc = document.getElementById("overlayDesc");
+  const startBtn = document.getElementById("startBtn");
+  const scoreVal = document.getElementById("scoreVal");
+  const levelVal = document.getElementById("levelVal");
+  const livesVal = document.getElementById("livesVal");
+  const bestRainVal = document.getElementById("bestRainVal");
+  const cpmVal = document.getElementById("cpmVal");
+  const accVal = document.getElementById("accVal");
+  const doneVal = document.getElementById("doneVal");
+  const bestCpmVal = document.getElementById("bestCpmVal");
+  const sentenceTag = document.getElementById("sentenceTag");
+  const sentenceProgress = document.getElementById("sentenceProgress");
+  const sentenceBox = document.getElementById("sentenceBox");
+  const sentenceNext = document.getElementById("sentenceNext");
+  const inputForm = document.getElementById("inputForm");
+  const mainInput = document.getElementById("mainInput");
+
+  bestRainVal.textContent = bestRain;
+  bestCpmVal.textContent = bestCpm + "타";
+
+  function beep(freq, dur, type = "square", gainVal = 0.04) {
+    if (!soundOn) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = gainVal;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? "🔊" : "🔇";
+  });
+
+  function switchMode(nextMode) {
+    mode = nextMode;
+    mainInput.value = "";
+    if (mode === "rain") {
+      tabRain.classList.add("active");
+      tabSentence.classList.remove("active");
+      hudRain.style.display = "grid";
+      hudSentence.style.display = "none";
+      rainView.classList.remove("hidden");
+      sentenceView.classList.remove("active");
+      mainInput.placeholder = "단어를 입력하고 Enter...";
+    } else {
+      playing = false;
+      cancelAnimationFrame(rafId);
+      tabSentence.classList.add("active");
+      tabRain.classList.remove("active");
+      hudRain.style.display = "none";
+      hudSentence.style.display = "grid";
+      rainView.classList.add("hidden");
+      sentenceView.classList.add("active");
+      mainInput.placeholder = "위 문장을 그대로 입력해 보세요...";
+      renderSentence();
+      mainInput.focus();
+    }
+  }
+
+  tabRain.addEventListener("click", () => switchMode("rain"));
+  tabSentence.addEventListener("click", () => switchMode("sentence"));
+
+  // --- Rain Game Logic ---
+  function updateRainHud() {
+    scoreVal.textContent = score;
+    level = Math.floor(score / 150) + 1;
+    levelVal.textContent = "Lv." + level;
+    livesVal.textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, 5 - lives));
+    if (score > bestRain) {
+      bestRain = score;
+      bestRainVal.textContent = bestRain;
+      localStorage.setItem("mh_typing_best_rain", String(bestRain));
+    }
+  }
+
+  function showFx(x, y, text, color = "#38ef7d") {
+    const el = document.createElement("div");
+    el.className = "pop-fx";
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    el.style.color = color;
+    el.textContent = text;
+    rainField.appendChild(el);
+    setTimeout(() => el.remove(), 550);
+  }
+
+  function clearDrops() {
+    drops.forEach(d => d.el.remove());
+    drops = [];
+  }
+
+  function spawnWord() {
+    const w = rainField.clientWidth;
+    if (w < 80) return;
+    const text = WORDS[Math.floor(Math.random() * WORDS.length)];
+    const r = Math.random();
+    let kind = "normal";
+    if (r < 0.08) kind = "slow";
+    else if (r < 0.14) kind = "bomb";
+    else if (r < 0.19 && lives < 5) kind = "heal";
+
+    const el = document.createElement("div");
+    el.className = "drop-word" + (kind !== "normal" ? " item-" + kind : "");
+    el.textContent = text;
+    rainField.appendChild(el);
+
+    const pad = Math.max(46, Math.min(84, text.length * 10 + 24));
+    const x = pad + Math.random() * Math.max(10, w - pad * 2);
+    el.style.left = x + "px";
+    el.style.top = "-32px";
+
+    const baseSpeed = 28 + (level - 1) * 7;
+    const hScale = Math.max(0.5, Math.min(1.1, rainField.clientHeight / 420));
+    const speed = baseSpeed * hScale * (0.85 + Math.random() * 0.35);
+    drops.push({ text, kind, x, y: -32, speed, el });
+  }
+
+  function startRain() {
+    clearDrops();
+    score = 0;
+    level = 1;
+    lives = 5;
+    slowUntil = 0;
+    spawnTimer = 0;
+    playing = true;
+    rainOverlay.classList.add("hidden");
+    updateRainHud();
+    mainInput.value = "";
+    mainInput.focus();
+    spawnWord();
+    lastTs = performance.now();
+    rafId = requestAnimationFrame(tickRain);
+  }
+
+  function gameOver() {
+    playing = false;
+    cancelAnimationFrame(rafId);
+    beep(180, 0.25, "sawtooth", 0.05);
+    overlayTitle.textContent = "게임 오버!";
+    overlayDesc.textContent = `최종 점수 ${score}점 (Lv.${level}) · 최고 기록 ${bestRain}점`;
+    startBtn.textContent = "다시 도전하기";
+    rainOverlay.classList.remove("hidden");
+  }
+
+  function tickRain(ts) {
+    if (!playing) return;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    const now = performance.now();
+    const slowFactor = now < slowUntil ? 0.42 : 1;
+    const h = rainField.clientHeight;
+    const hScale = Math.max(0.5, Math.min(1.1, h / 420));
+    const interval = Math.max(0.75, 2.05 - (level - 1) * 0.14);
+
+    spawnTimer += dt * slowFactor;
+    if (spawnTimer >= interval) {
+      spawnTimer = 0;
+      spawnWord();
+    }
+
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i];
+      d.y += d.speed * slowFactor * dt;
+      d.el.style.top = d.y + "px";
+      if (d.y >= h - 26) {
+        d.el.remove();
+        drops.splice(i, 1);
+        lives -= 1;
+        beep(220, 0.12, "sawtooth", 0.04);
+        updateRainHud();
+        if (lives <= 0) {
+          gameOver();
+          return;
+        }
+      }
+    }
+
+    rafId = requestAnimationFrame(tickRain);
+  }
+
+  function hitWord(val) {
+    if (!playing || !val) return false;
+    const idx = drops.findIndex(d => d.text === val);
+    if (idx === -1) {
+      beep(150, 0.06, "triangle", 0.03);
+      return false;
+    }
+
+    const d = drops[idx];
+    drops.splice(idx, 1);
+    d.el.remove();
+
+    let gained = 10 + d.text.length * 2;
+    let fxText = "+" + gained;
+    let fxColor = "#38ef7d";
+
+    if (d.kind === "slow") {
+      slowUntil = performance.now() + 5000;
+      fxText = "❄️ SLOW!";
+      fxColor = "#4cc9f0";
+      beep(660, 0.14, "sine", 0.05);
+    } else if (d.kind === "bomb") {
+      const bonus = drops.length * 10;
+      gained += bonus;
+      drops.forEach(other => {
+        showFx(other.x, other.y, "💥", "#ffd166");
+        other.el.remove();
+      });
+      drops = [];
+      fxText = "💣 싹쓸이 +" + gained;
+      fxColor = "#ffd166";
+      beep(880, 0.18, "square", 0.05);
+    } else if (d.kind === "heal") {
+      lives = Math.min(5, lives + 1);
+      fxText = "💚 +1 LIFE";
+      fxColor = "#38ef7d";
+      beep(784, 0.14, "sine", 0.05);
+    } else {
+      beep(520, 0.07, "square", 0.04);
+    }
+
+    score += gained;
+    showFx(d.x, Math.max(24, d.y), fxText, fxColor);
+    updateRainHud();
+    return true;
+  }
+
+  startBtn.addEventListener("click", startRain);
+
+  // --- Sentence Practice Logic ---
+  function countJamo(str) {
+    let total = 0;
+    for (const ch of str) {
+      const code = ch.charCodeAt(0);
+      if (code >= 0xAC00 && code <= 0xD7A3) {
+        const offset = code - 0xAC00;
+        const jong = offset % 28;
+        total += jong === 0 ? 2 : 3;
+      } else if (ch !== " ") {
+        total += 1;
+      } else {
+        total += 1;
+      }
+    }
+    return total;
+  }
+
+  function renderSentence() {
+    const item = SENTENCES[sIdx % SENTENCES.length];
+    const nextItem = SENTENCES[(sIdx + 1) % SENTENCES.length];
+    const typed = mainInput.value;
+
+    sentenceTag.textContent = "주제 · " + item.tag;
+    sentenceProgress.textContent = `${(sIdx % SENTENCES.length) + 1} / ${SENTENCES.length}`;
+    sentenceNext.textContent = "다음 문장: " + nextItem.text;
+
+    let html = "";
+    let matchCount = 0;
+    for (let i = 0; i < item.text.length; i++) {
+      const target = item.text[i];
+      if (i < typed.length) {
+        if (typed[i] === target) {
+          matchCount++;
+          html += `<span class="ch-ok">${target}</span>`;
+        } else {
+          html += `<span class="ch-err">${target}</span>`;
+        }
+      } else {
+        html += `<span class="ch-todo">${target}</span>`;
+      }
+    }
+    sentenceBox.innerHTML = html;
+
+    if (!typed.length) {
+      sStart = 0;
+      cpmVal.textContent = "0타";
+      accVal.textContent = "100%";
+      return;
+    }
+
+    if (!sStart) sStart = performance.now();
+    const elapsedMin = Math.max(0.02, (performance.now() - sStart) / 60000);
+    const cpm = Math.round(countJamo(typed) / elapsedMin);
+    const acc = Math.round((matchCount / Math.max(1, typed.length)) * 100);
+
+    cpmVal.textContent = cpm + "타";
+    accVal.textContent = acc + "%";
+  }
+
+  function finishSentence() {
+    const item = SENTENCES[sIdx % SENTENCES.length];
+    const typed = mainInput.value;
+    if (!typed) return;
+
+    const elapsedMin = Math.max(0.02, (performance.now() - (sStart || performance.now())) / 60000);
+    const cpm = Math.round(countJamo(typed) / elapsedMin);
+    if (typed === item.text && cpm > bestCpm) {
+      bestCpm = cpm;
+      bestCpmVal.textContent = bestCpm + "타";
+      localStorage.setItem("mh_typing_best_cpm", String(bestCpm));
+    }
+
+    beep(660, 0.08, "sine", 0.04);
+    sDone++;
+    doneVal.textContent = sDone + "개";
+    sIdx = (sIdx + 1) % SENTENCES.length;
+    sStart = 0;
+    mainInput.value = "";
+    renderSentence();
+  }
+
+  mainInput.addEventListener("input", () => {
+    if (mode === "sentence") {
+      renderSentence();
+    }
+  });
+
+  inputForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = mainInput.value.trim();
+    if (mode === "rain") {
+      if (!playing) return;
+      hitWord(val);
+      mainInput.value = "";
+      mainInput.focus();
+    } else {
+      finishSentence();
+      mainInput.focus();
+    }
+  });
+
+  // Mobile keyboard resize handling
+  const appEl = document.querySelector(".app");
+  let baseHeight = window.innerHeight;
+  const syncViewport = () => {
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    appEl.style.height = vh + "px";
+    const isKb = window.innerWidth < 720 && (vh < baseHeight * 0.78 || vh < 520);
+    appEl.classList.toggle("kb-open", isKb);
+  };
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncViewport);
+  }
+  window.addEventListener("resize", () => {
+    if (window.innerHeight > baseHeight) baseHeight = window.innerHeight;
+    syncViewport();
+  });
+  mainInput.addEventListener("focus", () => setTimeout(syncViewport, 120));
+  mainInput.addEventListener("blur", () => setTimeout(syncViewport, 120));
+  syncViewport();
+})();
+</script>
+</body>
+</html>
