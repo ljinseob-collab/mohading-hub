@@ -1196,7 +1196,16 @@
     else if (r < 0.19 && lives < 5) kind = "heal";
 
     // 일반 단어는 기본 단어 + 오늘의 한글 종목명, 아이템은 오늘의 알파코인 티커만
-    const text = kind === "normal" ? pickOne(wordDeck) : pickOne(tickerDeck);
+    // (화면에 같은 단어가 두 개 떠 있으면 맞히기 애매해지므로, 아직 안 떠 있는 단어를 먼저 고른다)
+    const onScreen = new Set(drops.map((d) => d.text.toUpperCase()));
+    const pickFresh = (arr) => {
+      for (let t = 0; t < 8; t++) {
+        const cand = pickOne(arr);
+        if (!onScreen.has(cand.toUpperCase())) return cand;
+      }
+      return pickOne(arr);
+    };
+    const text = kind === "normal" ? pickFresh(wordDeck) : pickFresh(tickerDeck);
     if (kind === "normal") {
       if (chgOf.has(text)) seenStocks.add(text);
     } else {
