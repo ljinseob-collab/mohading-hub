@@ -471,6 +471,42 @@
     color: var(--gold);
   }
 
+  /* ── 다크 네온 슬림 스크롤바 (순위표 모달·게임 결과 순위 목록 공용) ── */
+  .rank-sheet > .rank-list,
+  .rank-block,
+  .rank-block .rank-list {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(74, 222, 128, 0.38) rgba(15, 23, 42, 0.35);
+    /* 목록이 짧을 때와 길 때 행 폭이 흔들리지 않게 스크롤바 자리를 늘 비워 둠 */
+    scrollbar-gutter: stable;
+  }
+
+  .rank-sheet > .rank-list::-webkit-scrollbar,
+  .rank-block::-webkit-scrollbar,
+  .rank-block .rank-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .rank-sheet > .rank-list::-webkit-scrollbar-track,
+  .rank-block::-webkit-scrollbar-track,
+  .rank-block .rank-list::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.4);
+    border-radius: 999px;
+  }
+
+  .rank-sheet > .rank-list::-webkit-scrollbar-thumb,
+  .rank-block::-webkit-scrollbar-thumb,
+  .rank-block .rank-list::-webkit-scrollbar-thumb {
+    background: rgba(74, 222, 128, 0.35);
+    border-radius: 999px;
+  }
+
+  .rank-sheet > .rank-list::-webkit-scrollbar-thumb:hover,
+  .rank-block::-webkit-scrollbar-thumb:hover,
+  .rank-block .rank-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(74, 222, 128, 0.65);
+  }
+
   .rank-block {
     width: 100%;
     max-width: 400px;
@@ -497,8 +533,8 @@
   }
 
   .rank-sheet .rank-head {
-    margin: -8px -12px 2px;
-    padding: 8px 12px 4px;
+    margin: 0 -12px 2px;
+    padding: 8px 12px 6px;
   }
 
   .rank-block[hidden] { display: none; }
@@ -598,17 +634,37 @@
 
   .rank-modal[hidden] { display: none; }
 
+  /* 순위표 모달 — 위 탭·제목과 아래 안내·바로가기는 고정, 가운데 순위 목록만 스크롤 */
   .rank-sheet {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     max-width: 380px;
-    max-height: 100%;
-    overflow-y: auto;
+    max-height: min(100%, 640px);
+    overflow: hidden;
     background: var(--panel);
     border: 1px solid var(--panel-border);
     border-radius: 14px;
-    /* 아래 패딩은 모달 하단 바로가기(.game-links)가 대신 준다 — sticky가 시트 끝까지 붙게 */
+    /* 아래 패딩은 모달 하단 바로가기(.game-links)가 대신 준다 */
     padding: 8px 12px 0;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  /* 모달 위/아래 요소는 절대 줄어들지 않게 */
+  .rank-sheet > .rank-tabs,
+  .rank-sheet > .rank-head,
+  .rank-sheet > .rank-foot,
+  .rank-sheet > .game-links {
+    flex: 0 0 auto;
+  }
+
+  /* 가운데 순위 목록만 스크롤 — 스크롤바도 이 영역에만 붙는다 */
+  .rank-sheet > .rank-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   .rank-foot {
@@ -667,11 +723,8 @@
 
   .game-link:active { transform: scale(0.98); }
 
-  /* 모달 순위 리스트가 길어도 두 버튼이 모달 하단에 계속 붙어 있게 */
+  /* 모달 순위 리스트가 길어도 두 버튼은 모달 하단에 고정 */
   .rank-sheet .game-links {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
     margin: 6px -12px 0;
     padding: 7px 12px 11px;
     width: auto;
