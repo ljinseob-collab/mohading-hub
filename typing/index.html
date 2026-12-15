@@ -398,6 +398,107 @@
 
   .primary-btn:active { transform: scale(0.97); }
 
+  /* 오늘의 종목 연동 안내 · 게임 오버 결과 */
+  .start-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .start-info[hidden] { display: none; }
+
+  .deck-note {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--muted);
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: rgba(17, 29, 45, 0.7);
+    border: 1px solid var(--panel-border);
+    max-width: 360px;
+  }
+
+  .deck-note b { color: var(--accent); font-weight: 700; }
+
+  .result-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .result-block[hidden] { display: none; }
+
+  .result-label {
+    font-size: 10.5px;
+    color: var(--muted);
+    letter-spacing: -0.1px;
+  }
+
+  .result-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .r-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(17, 29, 45, 0.92);
+    border: 1px solid var(--panel-border);
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  .r-chip.coin {
+    border-color: rgba(255, 209, 102, 0.55);
+    color: var(--gold);
+    background: rgba(52, 38, 12, 0.9);
+  }
+
+  .r-chip .r-chg { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+  .r-chip .r-chg.up { color: var(--accent); }
+  .r-chip .r-chg.down { color: var(--danger); }
+
+  .r-links {
+    display: flex;
+    gap: 6px;
+  }
+
+  .r-link {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+    text-decoration: none;
+    padding: 9px 6px;
+    border-radius: 9px;
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    touch-action: manipulation;
+  }
+
+  .r-link.stock { color: #7fd7f5; border-color: #2c5f7d; }
+  .r-link.alpha { color: var(--gold); border-color: #6d5620; }
+  .r-link:active { transform: scale(0.98); }
+
   /* Sentence Practice Mode */
   .sentence-view {
     flex: 1;
@@ -658,10 +759,21 @@
       <div class="overlay" id="rainOverlay">
         <h2 id="overlayTitle">🌧️ 산성비 타자 게임</h2>
         <p id="overlayDesc">하늘에서 단어가 바닥에 닿기 전에 입력하고 Enter를 누르세요! 특수 색깔 단어를 맞히면 아이템이 발동해요.</p>
-        <div class="legend">
-          <span style="color:#4cc9f0;">파랑: 속도 느려짐</span>
-          <span style="color:#ffd166;">노랑: 화면 전체 싹쓸이</span>
-          <span style="color:#38ef7d;">초록: 목숨 +1</span>
+        <div class="start-info" id="startInfo">
+          <div class="deck-note" id="deckNote">오늘의 주식·알파코인 종목을 불러오는 중…</div>
+          <div class="legend">
+            <span style="color:#4cc9f0;">파랑: 속도 느려짐</span>
+            <span style="color:#ffd166;">노랑: 화면 전체 싹쓸이</span>
+            <span style="color:#38ef7d;">초록: 목숨 +1</span>
+          </div>
+        </div>
+        <div class="result-block" id="resultBlock" hidden>
+          <div class="result-label" id="resultLabel">이번 판에 나온 종목</div>
+          <div class="result-chips" id="resultChips"></div>
+          <div class="r-links">
+            <a class="r-link stock" href="https://stock.mohading.com/" target="_blank" rel="noopener">📈 주식 스크리너</a>
+            <a class="r-link alpha" href="https://alpha.mohading.com/" target="_blank" rel="noopener">🪙 알파코인</a>
+          </div>
         </div>
         <button class="primary-btn" id="startBtn" type="button">게임 시작하기</button>
       </div>
@@ -704,6 +816,22 @@
     "봄바람", "여름밤", "가을하늘", "첫눈", "해돋이", "불꽃놀이", "추억", "행운", "성공", "도전",
     "피클", "자동화", "블로그", "방문자", "구독자", "조회수", "검색어", "알고리즘", "속도전", "정확도"
   ];
+
+  // 특수 아이템(영문 알파코인 티커) 폴백 덱 — 실시간 데이터를 못 받았을 때만 쓴다
+  const ITEM_TICKERS = ["STRN", "EVAA", "XDP", "DNA", "AIA", "CHECK", "TRUTH", "TMX", "UP", "FIGHT"];
+
+  // 오늘의 주식·알파코인 데이터 (같은 도메인의 JSON — CORS 열려 있음)
+  const STOCK_FEED = "https://stock.mohading.com/data/stocks.json";
+  const ALPHA_FEED = "https://alpha.mohading.com/data/alpha.json";
+
+  // 덱과 결과용 정보 — 기본은 내장 덱, 데이터가 오면 갈아 끼운다
+  let wordDeck = WORDS;
+  let tickerDeck = ITEM_TICKERS;
+  const stockPicks = [];   // [{name, code, chg}]  오늘의 매수검토 TOP 3
+  const coinPicks = [];    // [{symbol, chg}]      오늘의 추천 TOP 3
+  const chgOf = new Map(); // 종목명·티커 → 등락률
+  const seenStocks = new Set();
+  const seenCoins = new Set();
 
   const SENTENCES = [
     { tag: "속담", text: "가는 말이 고와야 오는 말이 곱다." },
@@ -773,6 +901,208 @@
 
   bestRainVal.textContent = bestRain;
   bestCpmVal.textContent = bestCpm + "타";
+
+  /* ---------------- 오늘의 주식·알파코인 연동 ----------------
+     stock.mohading.com / alpha.mohading.com 의 data/*.json 을 읽어
+       - 한글 종목명(2~7자)은 일반 단어 덱에 섞고
+       - 영문 알파코인 티커(2~8자)는 특수 아이템(slow·bomb·heal)으로만 내보낸다.
+     네트워크 실패·오프라인이면 내장 기본 덱 그대로 플레이한다. */
+  const korWord = (n) => typeof n === "string" && /^[가-힣]{2,7}$/.test(n);
+  const alphaTicker = (s) => typeof s === "string" && /^[A-Z][A-Z0-9]{1,7}$/.test(s);
+  const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const numOr = (v) => (typeof v === "number" && !Number.isNaN(v)) ? v : 0;
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const escHtml = (v) => String(v).replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* --- 주식: 스크리너 기본값(5년 매물대)으로 오늘의 TOP 3와 주요 종목명 뽑기 --- */
+  function stockVp(s) {
+    if (s.vp) return s.vp["5"] || null;
+    return (s.poc === undefined && s.cum === undefined) ? null
+      : { poc: s.poc, vwap: s.vwap, cum: s.cum };
+  }
+  const stockCum = (s) => {
+    const v = stockVp(s);
+    return (v && v.cum !== undefined && v.cum !== null) ? v.cum : null;
+  };
+  function stockFin(s) {
+    const vals = (s.fin || []).map((r) => r[1]).filter((v) => v !== null && v !== undefined);
+    if (!vals.length) return null;
+    if (vals.every((v) => v > 0)) return "green";
+    if (vals[vals.length - 1] > 0) return "blue";
+    if (vals.some((v) => v > 0)) return "yellow";
+    return "red";
+  }
+  const isMine = (s) => {
+    const v = stockVp(s);
+    const cum = stockCum(s);
+    return stockFin(s) === "green" && s.pass === 1 && cum !== null && cum <= 30
+      && !!v && v.vwap > 0 && s.p <= v.vwap && s.rsi > 0 && s.rsi <= 35;
+  };
+  const isBounce = (s) => typeof s.rsi === "number" && s.rsi > 0 && s.rsi <= 35 && s.rsiDir === "up";
+  const isBottom = (s) => {
+    const c = stockCum(s);
+    return c !== null && c <= 30 && s.rsi > 0 && s.rsi <= 35;
+  };
+
+  function stockHookScore(s) {
+    const cum = stockCum(s);
+    const rsi = s.rsi || 0;
+    const v = stockVp(s);
+    const vg = (v && v.vwap) ? (s.p / v.vwap - 1) * 100 : null;
+    let sc = 0;
+    if (cum !== null) sc += clamp01((45 - cum) / 45) * 35;
+    if (rsi > 0) sc += clamp01((45 - rsi) / 20) * 25;
+    if (vg !== null) sc += clamp01(-vg / 15) * 15;
+    if (s.pass === 1) sc += 15;
+    else if (s.mult > 0) sc += clamp01((10 - s.mult) / 10) * 15;
+    const fin = stockFin(s);
+    if (fin) sc += fin === "green" ? 6 : (fin === "blue" ? 3 : 0);
+    if (s.dy > 0) sc += clamp01(s.dy / 3) * 4;
+    return Math.round(sc);
+  }
+
+  // 스크리너 상단 '오늘의 매수검토 TOP 3'과 같은 순서: 내 기준 통과 → 과매도 반등 → 매물대 하단+과매도
+  const cumRank = (s) => { const c = stockCum(s); return c === null ? 101 : c; };
+  const rsiRank = (s) => (typeof s.rsi === "number" && s.rsi > 0) ? s.rsi : 101;
+  function stockTop3(list) {
+    const pools = [isMine, isBounce, isBottom];
+    for (const fn of pools) {
+      const picked = list.filter(fn).map((s) => ({ s, score: stockHookScore(s) }));
+      if (!picked.length) continue;
+      picked.sort((a, b) => b.score - a.score
+        || (cumRank(a.s) - cumRank(b.s))
+        || (rsiRank(a.s) - rsiRank(b.s))
+        || ((b.s.mc || 0) - (a.s.mc || 0)));
+      return picked.slice(0, 3).map((p) => p.s);
+    }
+    return [];
+  }
+
+  function buildStockDeck(json) {
+    const list = (json && json.stocks) || [];
+    if (!list.length) return false;
+    const names = [];
+    stockTop3(list).forEach((s) => {
+      if (korWord(s.n)) names.push(s.n);
+      stockPicks.push({ name: s.n, code: s.c, chg: typeof s.chg === "number" ? s.chg : null });
+    });
+    list.forEach((s) => {
+      if (!s || !s.n) return;
+      if (typeof s.chg === "number") chgOf.set(s.n, s.chg);
+      const cum = stockCum(s);
+      const bottom = cum !== null && cum <= 30 && s.rsi > 0 && s.rsi <= 35;
+      if ((s.pass === 1 || bottom) && korWord(s.n)) names.push(s.n);
+    });
+    const uniq = Array.from(new Set(names));
+    if (uniq.length) wordDeck = WORDS.concat(uniq);
+    return uniq.length > 0;
+  }
+
+  /* --- 알파코인: 오늘의 추천 TOP 3(매수검토 + 통합점수) · 급등 3 · 급락 3 티커 --- */
+  function alphaEq1b(t) {
+    if (t.eqPrice1B !== null && t.eqPrice1B !== undefined) return t.eqPrice1B;
+    if (!t.totalSupply || t.totalSupply <= 0) return null;
+    return t.price * (t.totalSupply / 1e9);
+  }
+
+  function alphaSignal(t) {
+    const liq = numOr(t.liquidity);
+    const chg = numOr(t.change24h);
+    const stock = /\(\s*Ondo\b[^)]*\)/i.test(String(t.name || ""));
+    const delist = (t.announcements || []).some((a) => a && a.type === "delist");
+    const cmc = (t.ratio === null || t.ratio === undefined) ? null : t.ratio * 100;
+    const cg = (t.cgRatio === null || t.cgRatio === undefined) ? null : t.cgRatio * 100;
+    const eff = (cg !== null && (cmc === null || cg > cmc)) ? cg : cmc;
+    const eq = alphaEq1b(t);
+    const vm = (t.volMcap !== null && t.volMcap !== undefined) ? numOr(t.volMcap)
+      : (numOr(t.marketCap) > 0 ? numOr(t.volume24h) / numOr(t.marketCap) : 0);
+    if (delist || (!stock && liq < 100000)) return "careful";
+    if (chg >= 25) return "chase";
+    if (stock || liq >= 300000) {
+      const buy = (vm >= 0.3 && chg >= -5 && chg < 20)
+        || (chg >= -15 && chg < 10 && eff !== null && eff <= 30 && eq !== null && eq <= 0.2)
+        || (chg <= -15 && (stock || liq >= 500000));
+      return buy ? "buy" : "watch";
+    }
+    return "watch";
+  }
+
+  // ✨ 통합점수 = 추천점수 + 가감점(홀더·거래량·회전·유동성·신호)
+  function alphaCombo(t) {
+    let bonus = 0;
+    const hv = t.holderChangePct;
+    if (typeof hv === "number") bonus += hv >= 5 ? 6 : (hv > 0 ? 4 : 0);
+    const vv = t.volChangePct;
+    if (typeof vv === "number") bonus += vv >= 50 ? 6 : (vv > 0 ? 4 : 0);
+    const mc = numOr(t.marketCap);
+    if (mc > 0) {
+      const tr = numOr(t.volume24h) / mc;
+      if (tr >= 0.2 && tr <= 3) bonus += 4; else if (tr > 3) bonus += 2;
+    }
+    if (numOr(t.liquidity) >= 300000) bonus += 4;
+    const sig = alphaSignal(t);
+    if (sig === "buy") bonus += 6;
+    else if (sig === "chase" || sig === "careful") bonus -= 4;
+    return (t.score && typeof t.score.total === "number" ? t.score.total : 0) + bonus;
+  }
+
+  function buildAlphaDeck(json) {
+    const list = ((json && json.tokens) || []).filter((t) => t && alphaTicker(t.symbol));
+    if (!list.length) return false;
+    const picks = [];
+    const add = (t) => {
+      picks.push(t.symbol);
+      if (typeof t.change24h === "number") chgOf.set(t.symbol, t.change24h);
+    };
+    list.filter((t) => alphaSignal(t) === "buy")
+      .map((t) => ({ t, sc: alphaCombo(t) }))
+      .sort((a, b) => b.sc - a.sc)
+      .slice(0, 3)
+      .forEach(({ t }) => { add(t); coinPicks.push({ symbol: t.symbol, chg: t.change24h }); });
+    const byChg = list.filter((t) => typeof t.change24h === "number")
+      .sort((a, b) => b.change24h - a.change24h);
+    byChg.slice(0, 3).forEach(add);            // 급등 3
+    byChg.slice(-3).reverse().forEach(add);    // 급락 3
+    const uniq = Array.from(new Set(picks));
+    if (uniq.length) tickerDeck = uniq;
+    return uniq.length > 0;
+  }
+
+  function fetchJson(url, ms) {
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, ms);
+    return fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+      .then((res) => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .finally(() => clearTimeout(timer));
+  }
+
+  async function loadMarketDecks() {
+    const [st, al] = await Promise.allSettled([
+      fetchJson(STOCK_FEED, 15000),
+      fetchJson(ALPHA_FEED, 15000)
+    ]);
+    const okStock = st.status === "fulfilled" && buildStockDeck(st.value);
+    const okAlpha = al.status === "fulfilled" && buildAlphaDeck(al.value);
+    const stockCount = Math.max(0, wordDeck.length - WORDS.length);
+    const coinCount = tickerDeck === ITEM_TICKERS ? 0 : tickerDeck.length;
+    const note = document.getElementById("deckNote");
+    if (note) {
+      note.innerHTML = (okStock || okAlpha)
+        ? `오늘 단어 · 한글 종목 <b>${stockCount}</b>개 · 알파코인 아이템 <b>${coinCount}</b>개`
+        : "지금은 실시간 데이터를 못 받아 기본 단어로 플레이합니다";
+    }
+    // 검증용(화면에는 안 보임): 실제로 어떤 덱이 잡혔는지 확인하는 창구
+    window.mhTypingDecks = () => ({
+      okStock, okAlpha, stockCount, coinCount,
+      wordSample: wordDeck.slice(WORDS.length, WORDS.length + 8),
+      tickers: tickerDeck.slice(), stockPicks, coinPicks
+    });
+  }
+  loadMarketDecks();
 
   function beep(freq, dur, type = "square", gainVal = 0.04) {
     if (!soundOn) return;
@@ -859,12 +1189,19 @@
   function spawnWord() {
     const w = rainField.clientWidth;
     if (w < 80) return;
-    const text = WORDS[Math.floor(Math.random() * WORDS.length)];
     const r = Math.random();
     let kind = "normal";
     if (r < 0.08) kind = "slow";
     else if (r < 0.14) kind = "bomb";
     else if (r < 0.19 && lives < 5) kind = "heal";
+
+    // 일반 단어는 기본 단어 + 오늘의 한글 종목명, 아이템은 오늘의 알파코인 티커만
+    const text = kind === "normal" ? pickOne(wordDeck) : pickOne(tickerDeck);
+    if (kind === "normal") {
+      if (chgOf.has(text)) seenStocks.add(text);
+    } else {
+      seenCoins.add(text.toUpperCase());
+    }
 
     const el = document.createElement("div");
     el.className = "drop-word" + (kind !== "normal" ? " item-" + kind : "");
@@ -890,6 +1227,12 @@
     slowUntil = 0;
     spawnTimer = 0;
     playing = true;
+    seenStocks.clear();
+    seenCoins.clear();
+    const rblock = document.getElementById("resultBlock");
+    if (rblock) rblock.hidden = true;
+    const sinfo = document.getElementById("startInfo");
+    if (sinfo) sinfo.hidden = false;
     rainOverlay.classList.add("hidden");
     updateRainHud();
     mainInput.value = "";
@@ -899,12 +1242,53 @@
     rafId = requestAnimationFrame(tickRain);
   }
 
+  // 게임 오버 — 이번 판에 나온 종목·코인 칩과 스크리너 이동 버튼을 보여 준다
+  function renderResult() {
+    const block = document.getElementById("resultBlock");
+    const chips = document.getElementById("resultChips");
+    const label = document.getElementById("resultLabel");
+    if (!block || !chips) return;
+
+    const items = [];
+    seenCoins.forEach((sym) => items.push({
+      label: sym, chg: chgOf.has(sym) ? chgOf.get(sym) : null, coin: true
+    }));
+    seenStocks.forEach((name) => items.push({
+      label: name, chg: chgOf.has(name) ? chgOf.get(name) : null, coin: false
+    }));
+
+    const MAX = 5;
+    const picked = items.slice(0, MAX);
+    if (!picked.length) {
+      block.hidden = true;
+      return;
+    }
+
+    chips.innerHTML = picked.map((it) => {
+      const chg = typeof it.chg === "number" ? it.chg : null;
+      const cls = chg === null ? "" : (chg > 0 ? "up" : (chg < 0 ? "down" : ""));
+      const chgTxt = chg === null ? ""
+        : `<span class="r-chg ${cls}">${chg > 0 ? "+" : ""}${chg.toFixed(1)}%</span>`;
+      return `<span class="r-chip${it.coin ? " coin" : ""}">${escHtml(it.label)}${chgTxt}</span>`;
+    }).join("");
+
+    if (label) {
+      label.textContent = items.length > MAX
+        ? `이번 판에 나온 종목 ${items.length}개 중 ${MAX}개`
+        : "이번 판에 나온 종목";
+    }
+    block.hidden = false;
+  }
+
   function gameOver() {
     playing = false;
     cancelAnimationFrame(rafId);
     beep(180, 0.25, "sawtooth", 0.05);
     overlayTitle.textContent = "게임 오버!";
     overlayDesc.textContent = `최종 점수 ${score}점 (Lv.${level}) · 최고 기록 ${bestRain}점`;
+    const sinfo = document.getElementById("startInfo");
+    if (sinfo) sinfo.hidden = true;
+    renderResult();
     startBtn.textContent = "다시 도전하기";
     rainOverlay.classList.remove("hidden");
   }
@@ -948,7 +1332,9 @@
 
   function hitWord(val) {
     if (!playing || !val) return false;
-    const idx = drops.findIndex(d => d.text === val);
+    // 대소문자 무관 — 소문자로 strn 을 쳐도 STRN 이 맞는다
+    const target = val.toUpperCase();
+    const idx = drops.findIndex(d => d.text.toUpperCase() === target);
     if (idx === -1) {
       beep(150, 0.06, "triangle", 0.03);
       return false;
