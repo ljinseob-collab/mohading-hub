@@ -2,12 +2,12 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>모하딩 레트로 타자 — 산성비·짧은 글 타자 연습 | mohading.com</title>
-<meta name="description" content="하늘에서 떨어지는 단어를 바닥에 닿기 전에 입력하는 산성비 타자 게임과, 속담·짧은 글을 그대로 따라 치는 연습. 회원가입 없이 무료로 즐기고, 게임이 끝나면 닉네임으로 실시간 TOP 10 순위표에 점수를 올릴 수 있습니다.">
+<meta name="description" content="하늘에서 떨어지는 단어를 바닥에 닿기 전에 입력하는 산성비 타자 게임과, 속담·짧은 글을 그대로 따라 치는 연습. 회원가입 없이 무료로 즐기고, 게임이 끝나면 닉네임으로 실시간 TOP 100 순위표에 점수를 올릴 수 있습니다.">
 <link rel="canonical" href="https://mohading.com/typing/">
 <meta property="og:title" content="모하딩 레트로 타자 — 산성비·짧은 글 연습">
-<meta property="og:description" content="떨어지는 단어를 받아치는 산성비 타자 게임과 짧은 글 따라 치기. 게임이 끝나면 닉네임으로 실시간 TOP 10 순위표에 도전할 수 있습니다.">
+<meta property="og:description" content="떨어지는 단어를 받아치는 산성비 타자 게임과 짧은 글 따라 치기. 게임이 끝나면 닉네임으로 실시간 TOP 100 순위표에 도전할 수 있습니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mohading.com/typing/">
 <meta property="og:locale" content="ko_KR">
@@ -416,7 +416,7 @@
 
   .start-info[hidden] { display: none; }
 
-  /* 실시간 TOP 10 순위표 */
+  /* 실시간 TOP 100 순위표 */
   .rank-submit {
     display: flex;
     flex-direction: column;
@@ -478,6 +478,27 @@
     border: 1px solid var(--panel-border);
     border-radius: 12px;
     padding: 5px 8px 4px;
+    /* TOP 100까지 들어가도 게임 오버 화면은 한 화면을 넘지 않게 — 목록만 안에서 스크롤 */
+    max-height: min(34vh, 230px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  /* 스크롤해도 새로고침 버튼이 붙어 있게 */
+  .rank-block .rank-head,
+  .rank-sheet .rank-head {
+    position: sticky;
+    top: -5px;
+    z-index: 1;
+    background: #0c1622;
+    margin: -5px -8px 2px;
+    padding: 5px 8px 4px;
+  }
+
+  .rank-sheet .rank-head {
+    margin: -8px -12px 2px;
+    padding: 8px 12px 4px;
   }
 
   .rank-block[hidden] { display: none; }
@@ -691,8 +712,8 @@
 
   /* Compact mode when mobile keyboard is open (short viewport) */
   .app.kb-open {
-    padding: 4px 8px;
-    gap: 4px;
+    padding: 3px;
+    gap: 3px;
   }
 
   .app.kb-open .topbar {
@@ -704,52 +725,62 @@
     display: none;
   }
 
+  /* 키보드가 올라오면 바깥 HUD 바는 완전히 숨겨(높이 0px) 게임판 자리를 전부 내준다 */
   .app.kb-open .hud {
-    display: flex !important;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
-    border-radius: 8px;
-    padding: 4px 10px;
-    gap: 8px;
-  }
-
-  .app.kb-open .hud[style*="display:none"],
-  .app.kb-open .hud[style*="display: none"] {
     display: none !important;
   }
 
-  .app.kb-open .hud-card {
-    background: transparent;
-    border: none;
-    padding: 0;
-    flex-direction: row;
-    align-items: baseline;
-    gap: 4px;
+  /* 초소형 화면용 미니 HUD — 게임판 안쪽 위 한 줄(점수·Lv 왼쪽, 목숨 오른쪽).
+     게임판 DOM에서 가장 먼저 그려지므로 떨어지는 단어가 이 위를 지나간다(단어를 가리지 않음). */
+  .mini-hud {
+    display: none;
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    right: 8px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    font-family: var(--font-pixel);
+    font-size: 10.5px;
+    line-height: 1.2;
+    color: var(--muted);
+    white-space: nowrap;
+    opacity: 0.92;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8);
   }
 
-  .app.kb-open .hud-label {
-    font-size: 10px;
-  }
+  .mini-hud[hidden] { display: none !important; }
 
-  .app.kb-open .hud-val {
-    font-size: 12px;
-  }
+  .app.kb-open .mini-hud:not([hidden]) { display: flex; }
+
+  .mini-hud b { font-weight: 700; color: var(--accent); }
+  .mini-hud .mh-sep { opacity: 0.45; margin: 0 2px; }
+  .mini-hud .mh-lv { color: #cbd5e1; }
+  .mini-hud .mh-lives { color: var(--danger); letter-spacing: 1px; font-size: 10px; }
 
   .app.kb-open .stage {
-    border-radius: 10px;
-    border-width: 1px;
+    border-radius: 8px;
+    border-width: 0;
+    box-shadow: inset 0 0 0 1px var(--panel-border), inset 0 0 40px rgba(0, 0, 0, 0.55);
+  }
+
+  /* 초소형 게임판에서는 단어를 조금 작게 — 세로로 겹치지 않게 */
+  .app.kb-open .drop-word {
+    font-size: 13px;
+    padding: 3px 8px;
+    border-radius: 6px;
   }
 
   .app.kb-open .sentence-view {
-    padding: 10px 12px;
-    gap: 8px;
+    padding: 8px 10px;
+    gap: 6px;
   }
 
   .app.kb-open .sentence-box {
     padding: 10px 12px;
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.5;
   }
 
@@ -758,12 +789,22 @@
   }
 
   .app.kb-open .input-dock {
-    padding: 5px 8px;
+    padding: 2px 3px;
+    gap: 6px;
   }
 
   .app.kb-open .type-input {
-    padding: 7px 10px;
-    font-size: 15px;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  .app.kb-open .send-btn {
+    height: 38px;
+    padding: 0 12px;
+    font-size: 12px;
+    border-radius: 8px;
   }
 
   @media (max-height: 730px) {
@@ -772,6 +813,7 @@
     .overlay p { font-size: 12px; }
     .rk-row { padding: 1px 4px; font-size: 11.5px; line-height: 1.35; }
     .rank-msg { min-height: 12px; font-size: 10.5px; }
+    .rank-block { max-height: min(30vh, 170px); }
   }
 
   @media (max-width: 520px) {
@@ -812,11 +854,11 @@
       <button class="tab-btn active" id="tabRain" type="button">🌧️ 산성비</button>
       <button class="tab-btn" id="tabSentence" type="button">📝 짧은 글</button>
     </div>
-    <button class="icon-btn" id="rankBtn" type="button" title="실시간 순위표" aria-label="실시간 TOP 10 순위표 보기">🏆</button>
+    <button class="icon-btn" id="rankBtn" type="button" title="실시간 순위표" aria-label="실시간 TOP 100 순위표 보기">🏆</button>
     <button class="icon-btn" id="soundBtn" type="button" title="효과음 켜기/끄기" aria-label="효과음 켜기/끄기">🔊</button>
   </header>
 
-  <p class="sr-only">모하딩 레트로 타자는 두 가지 방식으로 타자를 연습하는 무료 웹 게임입니다. 산성비 모드에서는 하늘에서 떨어지는 단어를 바닥에 닿기 전에 입력하고 Enter를 누르며, 짧은 글 모드에서는 속담·직장인 한 줄을 그대로 따라 치면서 타수와 정확도를 잽니다. 점수와 최고 기록은 이 브라우저에 저장되고, 게임이 끝나면 닉네임을 적어 실시간 TOP 10 순위표에 올릴 수 있습니다.</p>
+  <p class="sr-only">모하딩 레트로 타자는 두 가지 방식으로 타자를 연습하는 무료 웹 게임입니다. 산성비 모드에서는 하늘에서 떨어지는 단어를 바닥에 닿기 전에 입력하고 Enter를 누르며, 짧은 글 모드에서는 속담·직장인 한 줄을 그대로 따라 치면서 타수와 정확도를 잽니다. 점수와 최고 기록은 이 브라우저에 저장되고, 게임이 끝나면 닉네임을 적어 실시간 TOP 100 순위표에 올릴 수 있습니다.</p>
 
   <section class="hud" id="hudRain">
     <div class="hud-card">
@@ -857,6 +899,11 @@
   </section>
 
   <main class="stage">
+    <!-- 초소형 화면(키보드 올라옴)용 미니 HUD — 게임판 안쪽 위 한 줄, 바깥 높이는 0px -->
+    <div class="mini-hud" id="miniHud" aria-hidden="true" hidden>
+      <span><b id="miniScore">0</b>점<span class="mh-sep">·</span><span class="mh-lv" id="miniLevel">Lv.1</span></span>
+      <span class="mh-lives" id="miniLives">♥♥♥♥♥</span>
+    </div>
     <!-- 산성비 모드 -->
     <div class="rain-view" id="rainView">
       <div class="rain-field" id="rainField">
@@ -882,7 +929,7 @@
           </div>
           <div class="rank-block" id="rankBlock" hidden>
             <div class="rank-head">
-              <span>🏆 실시간 TOP 10</span>
+              <span>🏆 실시간 TOP 100</span>
               <button class="rank-refresh" id="rankRefreshBtn" type="button" aria-label="순위표 새로고침">↻</button>
             </div>
             <ol class="rank-list" id="rankList"></ol>
@@ -892,11 +939,11 @@
       </div>
     </div>
 
-    <!-- 실시간 TOP 10 순위표 -->
+    <!-- 실시간 TOP 100 순위표 -->
     <div class="rank-modal" id="rankModal" hidden>
       <div class="rank-sheet">
         <div class="rank-head">
-          <span>🏆 실시간 TOP 10</span>
+          <span>🏆 실시간 TOP 100</span>
           <button class="rank-close" id="rankCloseBtn" type="button" aria-label="순위표 닫기">✕</button>
         </div>
         <ol class="rank-list" id="rankListModal"></ol>
@@ -914,15 +961,20 @@
       <div class="sentence-next" id="sentenceNext">다음 문장: ...</div>
     </div>
 
-    <form class="input-dock" id="inputForm" autocomplete="off">
+    <form class="input-dock" id="inputForm" autocomplete="off" novalidate>
       <input
         type="text"
         id="mainInput"
+        name="typing_word_q"
         class="type-input"
         placeholder="단어를 입력하고 Enter..."
-        autocapitalize="off"
+        autocomplete="off"
         autocorrect="off"
+        autocapitalize="off"
         spellcheck="false"
+        enterkeyhint="go"
+        inputmode="text"
+        aria-label="단어 입력"
       />
       <button class="send-btn" type="submit">입력</button>
     </form>
@@ -983,6 +1035,7 @@
   let lastTs = 0;
   let rafId = null;
   let slowUntil = 0;
+  let minFallSpeed = 0;
   let bestRain = Number(localStorage.getItem("mh_typing_best_rain") || 0);
 
   // Sentence state
@@ -1018,9 +1071,21 @@
   const sentenceNext = document.getElementById("sentenceNext");
   const inputForm = document.getElementById("inputForm");
   const mainInput = document.getElementById("mainInput");
+  const miniHud = document.getElementById("miniHud");
+  const miniScoreEl = document.getElementById("miniScore");
+  const miniLevelEl = document.getElementById("miniLevel");
+  const miniLivesEl = document.getElementById("miniLives");
+  const miniHudHTML = () => {
+    miniScoreEl.textContent = String(score);
+    miniLevelEl.textContent = "Lv." + level;
+    miniLivesEl.textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, 5 - lives));
+  };
 
   bestRainVal.textContent = bestRain;
   bestCpmVal.textContent = bestCpm + "타";
+  // 처음 모드는 산성비 — 초소형 화면용 미니 HUD를 쓸 준비를 해둔다(키보드 올라올 때만 보임)
+  miniHud.hidden = mode !== "rain";
+  miniHudHTML();
 
   /* ---------------- 오늘의 주식·알파코인 연동 ----------------
      stock.mohading.com / alpha.mohading.com 의 data/*.json 을 읽어
@@ -1289,6 +1354,7 @@
   function switchMode(nextMode) {
     mode = nextMode;
     mainInput.value = "";
+    miniHud.hidden = mode !== "rain";
     if (mode === "rain") {
       tabRain.classList.add("active");
       tabSentence.classList.remove("active");
@@ -1321,6 +1387,7 @@
     level = Math.floor(score / 150) + 1;
     levelVal.textContent = "Lv." + level;
     livesVal.textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, 5 - lives));
+    miniHudHTML();
     if (score > bestRain) {
       bestRain = score;
       bestRainVal.textContent = bestRain;
@@ -1342,6 +1409,14 @@
   function clearDrops() {
     drops.forEach(d => d.el.remove());
     drops = [];
+  }
+
+  /* 게임판 높이에 맞춘 낙하 속도 배율
+     — 표준(420px) 기준 1.0, 키보드 올라온 초소형 게임판(약 160~250px)에서도 0.30 밑으로 떨어져
+       단어가 너무 빨라지지 않게 하고, 아주 낮으면 위 tickRain에서 최소 속도(26px/s)를 따로 보장해
+       떨어지는 시간이 지나치게 길어지지 않게 한다. */
+  function fallScale(h) {
+    return Math.max(0.3, Math.min(1.1, h / 420));
   }
 
   function spawnWord() {
@@ -1384,8 +1459,8 @@
     el.style.top = "-32px";
 
     const baseSpeed = 28 + (level - 1) * 7;
-    const hScale = Math.max(0.5, Math.min(1.1, rainField.clientHeight / 420));
-    const speed = baseSpeed * hScale * (0.85 + Math.random() * 0.35);
+    const hScale = fallScale(rainField.clientHeight);
+    const speed = Math.max(minFallSpeed, baseSpeed * hScale) * (0.85 + Math.random() * 0.35);
     drops.push({ text, kind, x, y: -32, speed, el, wEst });
   }
 
@@ -1411,7 +1486,7 @@
     rafId = requestAnimationFrame(tickRain);
   }
 
-  /* ---------------- 실시간 TOP 10 순위표 -------------
+  /* ---------------- 실시간 TOP 100 순위표 -------------
      Cloudflare Worker + KV API에서 닉네임·점수를 읽고 올린다.
      첫 주소(workers.dev)가 막히면 같은 Worker의 mohading.com 경로로 한 번 더 시도한다. */
   const RANK_APIS = [
@@ -1582,8 +1657,10 @@
     const now = performance.now();
     const slowFactor = now < slowUntil ? 0.42 : 1;
     const h = rainField.clientHeight;
-    const hScale = Math.max(0.5, Math.min(1.1, h / 420));
-    const interval = Math.max(0.75, 2.05 - (level - 1) * 0.14);
+    // 키보드가 올라와 게임판이 아주 낮아져도 낙하 속도가 제각각이 되지 않게 같은 배율을 쓴다
+    const hScale = fallScale(h);
+    minFallSpeed = h < 280 ? 26 : 0;
+    const interval = Math.max(0.75, 2.05 - (level - 1) * 0.14) * (h < 280 ? 1.2 : 1);
 
     spawnTimer += dt * slowFactor;
     if (spawnTimer >= interval) {

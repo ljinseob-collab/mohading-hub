@@ -1,11 +1,12 @@
 /**
- * 모하딩 레트로 타자 — 실시간 TOP 10 순위표 API (Cloudflare Worker + KV)
+ * 모하딩 레트로 타자 — 실시간 TOP 100 순위표 API (Cloudflare Worker + KV)
  *
  *   GET  /api/typing-rank   → { ok, top: [{rank, nick, score, level}], at }
- *   POST /api/typing-rank   → body { nick, score, level } 를 검증·저장하고 갱신된 TOP 10 반환
+ *   POST /api/typing-rank   → body { nick, score, level } 를 검증·저장하고 갱신된 TOP 100 반환
  *
  * KV 바인딩 이름: RANKS (namespace: typing-rank-kv)
- * 저장 형태: 단일 키 "top10" = [{ n: 닉네임, s: 점수, l: 단계, t: 등록시각 }]  (최대 50개 유지)
+ * 저장 형태: 단일 키 "top10" = [{ n: 닉네임, s: 점수, l: 단계, t: 등록시각 }]  (최대 100개 유지)
+ *   → 키 이름은 처음 만든 값("top10")을 그대로 쓴다. 이름을 바꾸면 기존 기록이 사라진다.
  * 같은 닉네임은 가장 높은 점수 하나만 남긴다(도배 방지). 닉네임 1~12자, 점수 0~99999 정수, 단계 1~99 정수.
  */
 
@@ -17,7 +18,8 @@ const CORS = {
   "Cache-Control": "no-store",
 };
 const KEY = "top10";
-const KEEP = 50;
+const KEEP = 100;   // 서버에 보관하는 최대 인원
+const SHOW = 100;   // 응답으로 내보내는 순위 수
 
 const HDR = Object.assign({ "Content-Type": "application/json; charset=utf-8" }, CORS);
 const out = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: HDR });
@@ -32,6 +34,7 @@ const cleanNick = (v) => Array.from(
 
 const byScore = (a, b) => (b.s - a.s) || (a.t - b.t);
 const shape = (e, i) => ({ rank: i + 1, nick: e.n, score: e.s, level: e.l || 1 });
+const board = (list) => list.slice(0, SHOW).map(shape);
 
 async function readTop(env) {
   try {
@@ -56,7 +59,7 @@ export default {
 
     if (req.method === "GET") {
       const top = (await readTop(env)).slice().sort(byScore);
-      return out({ ok: true, top: top.slice(0, 10).map(shape), at: Date.now() });
+      return out({ ok: true, top: board(top), at: Date.now() });
     }
     if (req.method !== "POST") return out({ ok: false, error: "method_not_allowed" }, 405);
 
@@ -80,7 +83,7 @@ export default {
         return out({
           ok: true, kept: true,
           rank: sorted.findIndex((e) => e.n === n) + 1,
-          top: sorted.slice(0, 10).map(shape),
+          top: board(sorted),
         });
       }
       list[i] = { n, s, l, t: now };
@@ -90,6 +93,6 @@ export default {
 
     const top = await saveTop(env, list);
     const rank = top.findIndex((e) => e.n === n) + 1;
-    return out({ ok: true, rank: rank > 0 ? rank : null, top: top.slice(0, 10).map(shape) });
+    return out({ ok: true, rank: rank > 0 ? rank : null, top: board(top) });
   },
 };
