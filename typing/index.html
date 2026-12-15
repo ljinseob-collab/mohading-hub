@@ -1145,17 +1145,18 @@
     throw lastErr;
   }
 
-  function paintDeckNote() {
+  function paintDeckNote(pending) {
     const note = document.getElementById("deckNote");
     if (!note) return;
     if (okStock || okAlpha) note.innerHTML = deckNoteText(false);
     else if (loadedFromCache) note.innerHTML = deckNoteText(true);
+    else if (pending) note.textContent = "오늘의 주식·알파코인 종목을 불러오는 중…";
     else note.textContent = "지금은 실시간 데이터를 못 받아 기본 단어로 플레이합니다";
   }
 
   async function loadMarketDecks() {
     loadedFromCache = loadDeckCache();
-    paintDeckNote();   // 저장본이 있으면 기다리지 않고 바로 보여 준다
+    paintDeckNote(true);   // 저장본이 있으면 기다리지 않고 바로 보여 준다
     const [st, al] = await Promise.allSettled([
       fetchJsonRetry(STOCK_FEED, 45000, 2),
       fetchJsonRetry(ALPHA_FEED, 45000, 2)
@@ -1166,7 +1167,7 @@
       loadedFromCache = false;
       saveDeckCache();
     }
-    paintDeckNote();
+    paintDeckNote(false);
     // 검증용(화면에는 안 보임): 실제로 어떤 덱이 잡혔는지 확인하는 창구
     window.mhTypingDecks = () => ({
       okStock, okAlpha, loadedFromCache,
