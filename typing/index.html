@@ -47,7 +47,7 @@
     --cyan: #4cc9f0;
     --danger: #ff5c7c;
     --font-pixel: 'Galmuri11', 'Pretendard', 'Malgun Gothic', monospace;
-    --font-ui: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    --font-ui: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
     --font-num: 'Galmuri11', 'Press Start 2P', monospace;
   }
 
@@ -89,9 +89,9 @@
   .topbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
     flex-shrink: 0;
+    flex-wrap: wrap;
   }
 
   .brand {
@@ -99,6 +99,7 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
+    flex: 1 1 auto;
   }
 
   .brand-badge {
@@ -149,12 +150,7 @@
   .home-link:hover { background: #16263a; border-color: var(--accent); }
   .home-link i { font-style: normal; font-size: 13px; }
 
-  .controls-right {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-  }
+  .topbar .icon-btn { flex-shrink: 0; }
 
   .mode-tabs {
     display: flex;
@@ -163,6 +159,7 @@
     border-radius: 10px;
     padding: 3px;
     gap: 3px;
+    flex-shrink: 0;
   }
 
   .tab-btn {
@@ -571,6 +568,16 @@
     font-size: 15px;
   }
 
+  @media (max-width: 520px) {
+    .home-link { order: 1; }
+    .brand { order: 2; }
+    .topbar .icon-btn { order: 3; }
+    .mode-tabs { order: 4; flex: 1 1 100%; }
+    .mode-tabs .tab-btn { flex: 1; }
+    .brand-title { font-size: 15px; }
+    .hud-val { font-size: 12px; }
+    .hud-label { font-size: 9.5px; }
+  }
   @media (max-width: 430px) {
     .brand-title { font-size: 14px; }
     .home-link { padding: 0 8px; }
@@ -595,13 +602,11 @@
       <div class="brand-badge" aria-hidden="true">타</div>
       <h1 class="brand-title">모하딩 레트로 타자</h1>
     </div>
-    <div class="controls-right">
-      <div class="mode-tabs">
-        <button class="tab-btn active" id="tabRain" type="button">🌧️ 산성비</button>
-        <button class="tab-btn" id="tabSentence" type="button">⌨️ 짧은 글</button>
-      </div>
-      <button class="icon-btn" id="soundBtn" type="button" title="효과음 켜기/끄기">🔊</button>
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tabRain" type="button">🌧️ 산성비</button>
+      <button class="tab-btn" id="tabSentence" type="button">📝 짧은 글</button>
     </div>
+    <button class="icon-btn" id="soundBtn" type="button" title="효과음 켜기/끄기" aria-label="효과음 켜기/끄기">🔊</button>
   </header>
 
   <p class="sr-only">모하딩 레트로 타자는 두 가지 방식으로 타자를 연습하는 무료 웹 게임입니다. 산성비 모드에서는 하늘에서 떨어지는 단어를 바닥에 닿기 전에 입력하고 Enter를 누르며, 짧은 글 모드에서는 속담·투자·직장인 한 줄을 그대로 따라 치면서 타수와 정확도를 잽니다. 점수와 최고 기록은 이 브라우저에만 저장됩니다.</p>
