@@ -606,7 +606,8 @@
     background: var(--panel);
     border: 1px solid var(--panel-border);
     border-radius: 14px;
-    padding: 8px 12px 11px;
+    /* 아래 패딩은 모달 하단 바로가기(.game-links)가 대신 준다 — sticky가 시트 끝까지 붙게 */
+    padding: 8px 12px 0;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
   }
 
@@ -615,6 +616,73 @@
     font-size: 11px;
     line-height: 1.4;
     color: var(--muted);
+  }
+
+  /* 결과·순위표 아래 — 주식·알파코인 스크리너 바로가기 (compact 2열) */
+  .game-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .game-links[hidden] { display: none; }
+
+  .game-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 7px 6px;
+    border-radius: 9px;
+    background: rgba(17, 29, 45, 0.92);
+    border: 1px solid var(--panel-border);
+    color: var(--muted);
+    font-family: var(--font-pixel);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.2px;
+    text-decoration: none;
+    white-space: nowrap;
+    touch-action: manipulation;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .game-link b {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .game-link:hover,
+  .game-link:focus-visible {
+    border-color: rgba(56, 239, 125, 0.5);
+    background: var(--accent-dim);
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .game-link:active { transform: scale(0.98); }
+
+  /* 모달 순위 리스트가 길어도 두 버튼이 모달 하단에 계속 붙어 있게 */
+  .rank-sheet .game-links {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 6px -12px 0;
+    padding: 7px 12px 11px;
+    width: auto;
+    max-width: none;
+    background: var(--panel);
+    border-top: 1px solid rgba(35, 56, 82, 0.85);
+    box-shadow: 0 -8px 14px rgba(5, 10, 15, 0.55);
+  }
+
+  @media (max-height: 730px) {
+    .game-link { padding: 6px 5px; font-size: 11px; }
   }
 
   /* 순위 모달 상단 탭 — 🌧️ 산성비 / 📝 짧은 글 */
@@ -1010,6 +1078,10 @@
             </div>
             <ol class="rank-list" id="rankList"></ol>
           </div>
+          <nav class="game-links" id="rainGameLinks" aria-label="모하딩 다른 도구 바로가기" hidden>
+            <a class="game-link" href="https://stock.mohading.com" target="_blank" rel="noopener"><b aria-hidden="true">📈</b>주식 스크리너</a>
+            <a class="game-link" href="https://alpha.mohading.com" target="_blank" rel="noopener"><b aria-hidden="true">🪙</b>알파코인</a>
+          </nav>
           <button class="primary-btn" id="startBtn" type="button">게임 시작하기</button>
         </div>
       </div>
@@ -1028,6 +1100,10 @@
         </div>
         <ol class="rank-list" id="rankListModal"></ol>
         <p class="rank-foot" id="rankModalFoot">게임이 끝나면 닉네임을 적어 순위에 올릴 수 있어요.</p>
+        <nav class="game-links" aria-label="모하딩 다른 도구 바로가기">
+          <a class="game-link" href="https://stock.mohading.com" target="_blank" rel="noopener"><b aria-hidden="true">📈</b>주식 스크리너</a>
+          <a class="game-link" href="https://alpha.mohading.com" target="_blank" rel="noopener"><b aria-hidden="true">🪙</b>알파코인</a>
+        </nav>
       </div>
     </div>
 
@@ -1073,6 +1149,10 @@
             </div>
             <ol class="rank-list" id="quoteRankList"></ol>
           </div>
+          <nav class="game-links" aria-label="모하딩 다른 도구 바로가기">
+            <a class="game-link" href="https://stock.mohading.com" target="_blank" rel="noopener"><b aria-hidden="true">📈</b>주식 스크리너</a>
+            <a class="game-link" href="https://alpha.mohading.com" target="_blank" rel="noopener"><b aria-hidden="true">🪙</b>알파코인</a>
+          </nav>
           <button class="primary-btn" id="quoteRetryBtn" type="button">다시 도전하기</button>
         </div>
       </div>
@@ -1615,6 +1695,7 @@
     playing = true;
     rankSubmit.hidden = true;
     rankBlock.hidden = true;
+    if (rainGameLinks) rainGameLinks.hidden = true;
     rankMsg.textContent = "";
     const sinfo = document.getElementById("startInfo");
     if (sinfo) sinfo.hidden = false;
@@ -1654,6 +1735,7 @@
   const rankCloseBtn = document.getElementById("rankCloseBtn");
   const rankListModal = document.getElementById("rankListModal");
   const rankBlock = document.getElementById("rankBlock");
+  const rainGameLinks = document.getElementById("rainGameLinks");
   const rankList = document.getElementById("rankList");
   const rankSubmit = document.getElementById("rankSubmit");
   const nickInput = document.getElementById("nickInput");
@@ -1887,6 +1969,7 @@
       : "0점은 순위에 올릴 수 없어요";
     rankSubmit.hidden = false;
     rankBlock.hidden = false;
+    if (rainGameLinks) rainGameLinks.hidden = false;
     if (rankTop.length) paintRain(rankTop);
     loadRank("rain");
 
