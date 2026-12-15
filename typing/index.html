@@ -1208,15 +1208,23 @@
     el.textContent = text;
     rainField.appendChild(el);
 
+    // 종목명이 길어져 위에서 겹치지 않도록, 방금 떨어지기 시작한 단어와 가로로 겹치면 자리를 다시 고른다
     const pad = Math.max(46, Math.min(84, text.length * 10 + 24));
-    const x = pad + Math.random() * Math.max(10, w - pad * 2);
+    const wEst = Math.min(w - 8, text.length * 15 + 24);
+    let x = pad + Math.random() * Math.max(10, w - pad * 2);
+    for (let t = 0; t < 12; t++) {
+      const clash = drops.some((d) => d.y < 64
+        && Math.abs(d.x - x) < (wEst + (d.wEst || 40)) / 2 + 4);
+      if (!clash) break;
+      x = pad + Math.random() * Math.max(10, w - pad * 2);
+    }
     el.style.left = x + "px";
     el.style.top = "-32px";
 
     const baseSpeed = 28 + (level - 1) * 7;
     const hScale = Math.max(0.5, Math.min(1.1, rainField.clientHeight / 420));
     const speed = baseSpeed * hScale * (0.85 + Math.random() * 0.35);
-    drops.push({ text, kind, x, y: -32, speed, el });
+    drops.push({ text, kind, x, y: -32, speed, el, wEst });
   }
 
   function startRain() {
