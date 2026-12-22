@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>원금 회수 우선·상승 구간 선제 분할 익절 원칙 — 알파코인 스크리너 해설 | 모하딩</title>
+<meta name="description" content="알파코인 스크리너의 분할 매수 3단계, 원금 회수 +100%(2배), 시총 마일스톤 3단계 40/30/30 분할 익절 기준과 실제 운영 경험에서 나온 원칙·주의점을 설명합니다.">
+<link rel="canonical" href="https://mohading.com/guides/alpha-split-profit-taking.html">
+<meta property="og:title" content="원금 회수 우선·상승 구간 선제 분할 익절 원칙">
+<meta property="og:description" content="고점 대비 떨어진 수익을 좇지 말고, 오르는 구간에 미리 덜어낸다. 스크리너의 매도 기준과 계산 예시.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mohading.com/guides/alpha-split-profit-taking.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#f5f6f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a800'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23121820'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8762790342501585" crossorigin="anonymous"></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-15WVY98YQD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-15WVY98YQD');
+</script>
+<!-- Cloudflare Web Analytics -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d3dffadf98474ff8826a63c6c28564a6"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="logo" href="../">모하딩 <span>mohading.com</span></a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <a href="../alpha-guide.html">알파코인</a>
+      <a href="../stock-guide.html">주식</a>
+      <a href="../lunch-guide.html">점심</a>
+      <a href="../typing/">타자</a>
+      <a href="index.html">해설</a>
+      <a href="../glossary.html">용어</a>
+      <a href="../about.html">소개</a>
+      <a class="ext" href="https://mohading.tistory.com/" target="_blank" rel="noopener">블로그 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap article">
+
+  <nav class="breadcrumb" aria-label="위치"><a href="../index.html">홈</a> › <a href="index.html">해설 모음</a> › 알파코인 스크리너 · 분할 익절</nav>
+
+  <section class="hero guide-hero">
+    <span class="eyebrow">알파코인 스크리너 해설 04 · 매수·매도 원칙</span>
+    <h1>원금 회수 우선·<br>상승 구간 선제 분할 익절 원칙</h1>
+    <p class="lead">알파코인은 변동이 크고 유동성이 얇습니다. 그래서 스크리너는 “언제 사고 언제 팔지”를 <b>미리 가격으로 적어 두는</b> 쪽을 기본값으로 합니다. 이 글은 화면의 분할 매수 3단계, 원금 회수 +100%, 시총 마일스톤 3단계가 어떤 원칙에서 나왔는지 설명합니다.</p>
+    <div class="btn-row">
+      <a class="btn" href="https://alpha.mohading.com/" target="_blank" rel="noopener">알파코인 스크리너 열기 ↗</a>
+      <a class="btn ghost" href="../alpha-guide.html">스크리너 기본 가이드</a>
+    </div>
+    <div class="guide-nav" aria-label="알파코인 해설 바로가기">
+      <a href="alpha-circulating-fdv.html">유통비율·FDV</a>
+      <a href="alpha-squeeze-funding-oi.html">숏스퀴즈·펀딩·OI</a>
+      <a href="alpha-zombie-filter-rebrand.html">좀비 감점·재상장</a>
+      <a href="alpha-split-profit-taking.html">원금 회수·분할 익절</a>
+    </div>
+  </section>
+
+  <div class="keypoints">
+    <b class="kp-title">핵심 요약</b>
+    <ul>
+      <li><b>원금 회수 +100%(2배)</b> — 가격이 매수가의 2배가 되면 절반을 팔아 <b>원금 100%를 먼저 회수</b>하고, 남은 물량은 수익금으로만 굴립니다.</li>
+      <li><b>시총 마일스톤 3단계</b> — 현재 시가총액에서 출발해 라운드 넘버 시총에 닿으면 <b>40% · 30% · 30%</b>씩 나눠 덜어냅니다. 최소 배수는 +40% · +120% · +250%입니다.</li>
+      <li><b>분할 매수 3단계</b> — 급등 구간이 아니면 현재가 부근 <b>40%</b>, −15% 눌림 <b>35%</b>, −30% 눌림 <b>25%</b>. 이미 +25% 이상 급등한 구간이면 현재가를 건너뛰고 −15%·−25%·−35% 눌림 가격만 보여 줍니다.</li>
+      <li><b>왜 상승 구간에 미리 파나</b> — 고점 대비 −30%·−50% 같은 기준은 “고점에서 떨어진 수익”만 보게 됩니다. 오르는 길에 미리 덜어내는 쪽을 기본으로 합니다.</li>
+      <li>이 원칙은 수익을 보장하지 않습니다. <b>손실은 작게 끊고(소액 분산), 이익은 규칙대로 실현</b>하는 것이 목적입니다.</li>
+    </ul>
+  </div>
+
+  <ol class="toc">
+    <b>이 글의 순서</b>
+    <li><a href="#s1">이 원칙은 어디서 나왔나</a></li>
+    <li><a href="#s2">분할 매수 3단계</a></li>
+    <li><a href="#s3">매도 ① 원금 회수 +100%</a></li>
+    <li><a href="#s4">매도 ② 시총 마일스톤 3단계</a></li>
+    <li><a href="#s5">계산 예시</a></li>
+    <li><a href="#s6">매수 전에 정해 둘 것 — 리스크 경고</a></li>
+    <li><a href="#s7">흔한 실수</a></li>
+    <li><a href="#faq">자주 묻는 질문</a></li>
+  </ol>
+
+  <section class="block" id="s1">
+    <h2><span class="num">01</span>이 원칙은 어디서 나왔나</h2>
+    <p>운영자는 2026년 11월 처음 알파코인을 시작할 때 <b>15일 남짓 사고팔기를 반복</b>했습니다. 결과는 원금이 수수료로 조금씩 깎이는 쪽이었습니다. 그래서 방법을 바꿔 <b>소액씩 여러 코인을 나눠 사서 오래 들고, 오르면 원금부터 회수</b>하는 쪽으로 갔습니다.</p>
+    <p>실제 기록도 있습니다. EVAA는 매수 단가 대비 크게 올랐을 때 <b>11건으로 나눠 전량 매도</b>해 약 +1,632%(원금 약 $200 → 매도액 약 $3,464, 당시 BNB $552.03 기준)를 실현했습니다. 반대로 CORL·H·STRIKE·GAIN·COAI는 하락마다 추매하거나 바닥이라 생각하고 샀다가 −78%에서 −99%까지 손실을 봤습니다. “운이 좋게 높은 가격에 팔 수 있었다”는 경험과 “하락에 물타기는 원금을 크게 잃었다”는 경험이 이 원칙의 재료입니다.</p>
+    <div class="note"><b>과거 성적은 미래의 보장이 아닙니다.</b> 위 EVAA 수치는 2026-12-01에 실제로 정리한 한 건의 기록일 뿐이고, 다시 반복된다는 뜻이 아닙니다. 스크리너는 “언제 얼마나 덜어낼지”의 계산을 보여 줄 뿐 수익을 약속하지 않습니다.</div>
+  </section>
+
+  <section class="block" id="s2">
+    <h2><span class="num">02</span>분할 매수 3단계</h2>
+    <p>상세 창의 <b>🟢 매수검토</b> 신호 아래에는 분할 매수 가격이 3단계로 나옵니다. 알파코인은 유동성이 얇아 한 번에 사면 슬리피지로 불리하게 체결되기 쉬워, 나눠 사는 것을 기본으로 합니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>상황</th><th class="num">1차</th><th class="num">2차</th><th class="num">3차</th></tr></thead>
+        <tbody>
+          <tr><td><b>일반 구간</b> (24시간 변동 +25% 미만)</td><td class="num">현재가 부근 · <b>40%</b></td><td class="num">−15% 눌림 · <b>35%</b></td><td class="num">−30% 눌림 · <b>25%</b></td></tr>
+          <tr><td><b>급등 구간</b> (24시간 +25% 이상)</td><td class="num">−15% 눌림</td><td class="num">−25% 눌림</td><td class="num">−35% 눌림</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>급등 구간에서는 현재가에 비중을 주지 않습니다. 이미 많이 오른 자리에서 따라 사지 않고, 눌림이 올 때만 분할로 들어가겠다는 뜻입니다. 같은 이유로 24시간 +25% 이상은 신호 자체가 <b>🔥 추격금지</b>로 표시됩니다.</p>
+  </section>
+
+  <section class="block" id="s3">
+    <h2><span class="num">03</span>매도 ① 원금 회수 +100%</h2>
+    <p>가격이 매수가의 <b>2배(+100%)</b>가 되면, 그때 <b>보유 수량의 절반</b>을 팔면 원금 100%가 회수됩니다. 남은 절반은 이미 벌어들인 수익금으로 들고 있는 셈이라, 이후 가격이 내려가도 본전 이하로 가지 않습니다. 스크리너 상세 창에는 <b>“원금 회수 +100% (2배) — 2배에서 원금 100% 회수 → 수익금만 보유”</b>라고 적혀 있습니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>구분</th><th class="num">예시(가상)</th><th>뜻</th></tr></thead>
+        <tbody>
+          <tr><td>매수</td><td class="num">$100 · $0.10에 1,000개</td><td>원금 $100</td></tr>
+          <tr><td>2배(+100%)</td><td class="num">$0.20</td><td>평가액 $200</td></tr>
+          <tr><td>절반 매도</td><td class="num">500개 × $0.20 = $100</td><td><b>원금 100% 회수</b> 완료</td></tr>
+          <tr><td>남은 물량</td><td class="num">500개 × $0.20 = $100</td><td>이후 가격 움직임은 “수익금으로만” 견딥니다</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>“2배에서 다 팔지 왜 절반만 파나”라는 질문이 나옵니다. 다 팔면 더 올랐을 때를 놓칠 수 있고, 안 팔면 다시 원금 아래로 돌아갈 수 있습니다. 절반만 팔아 원금을 확보하는 것이 그 사이의 타협점입니다. 물론 운영자가 실제로 2배에서 모두 정리하고 싶다면 그 선택은 본인 몫입니다.</p>
+  </section>
+
+  <section class="block" id="s4">
+    <h2><span class="num">04</span>매도 ② 시총 마일스톤 3단계</h2>
+    <p>가격만 보면 발행량이 많은 코인과 적은 코인의 배수를 비교하기 어렵습니다. 그래서 <b>시가총액이 어떤 라운드 넘버에 닿으면</b> 그때 나눠 판다는 기준을 함께 계산합니다.</p>
+    <ul>
+      <li><b>목표 시총 후보</b> — $50만, $100만, $150만, $200만, $300만, $500만, $1,000만, $1,500만, $2,000만, $3,000만, $5,000만, $1억 … 처럼 라운드 넘버를 미리 정해 둡니다.</li>
+      <li><b>최소 배수</b> — 현재 시총의 <b>1.4배(+40%) · 2.2배(+120%) · 3.5배(+250%)</b>보다 큰 것 중 가장 가까운 라운드 넘버를 1~3단계로 고릅니다.</li>
+      <li><b>익절 비중</b> — 1단계 <b>40%</b>, 2단계 <b>30%</b>, 3단계 <b>30%</b>.</li>
+      <li><b>시총이 확인되지 않는 코인</b> — 목표 시총을 계산할 수 없을 때는 가격 배수 <b>+50% · +100% · +200%</b>로 대체합니다.</li>
+    </ul>
+    <p>목표가 환산은 <b>“유통량이 그대로라고 가정”</b>하고 계산합니다. 실제로는 언락으로 유통량이 늘면 같은 시총에서도 개당 가격은 더 낮아집니다. 화면에도 이 가정을 함께 적어 둡니다.</p>
+  </section>
+
+  <section class="block" id="s5">
+    <h2><span class="num">05</span>계산 예시</h2>
+    <p>이해를 위한 <b>가상의 예시</b>입니다(실제 코인 수치가 아닙니다). 현재 시가총액이 <b>$800만</b>인 코인이 있다고 해 봅시다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>단계</th><th class="num">최소 목표</th><th class="num">선택된 시총</th><th class="num">예상 수익률</th><th class="num">익절 비중</th></tr></thead>
+        <tbody>
+          <tr><td>1단계</td><td class="num">$800만 × 1.4 = $1,120만</td><td class="num">$1,500만</td><td class="num">+87.5%</td><td class="num">40%</td></tr>
+          <tr><td>2단계</td><td class="num">$800만 × 2.2 = $1,760만</td><td class="num">$2,000만</td><td class="num">+150%</td><td class="num">30%</td></tr>
+          <tr><td>3단계</td><td class="num">$800만 × 3.5 = $2,800만</td><td class="num">$3,000만</td><td class="num">+275%</td><td class="num">30%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>현재가가 $0.01이라면, 유통량이 그대로라는 가정 아래 1단계 $0.01875(+87.5%), 2단계 $0.025(+150%), 3단계 $0.0375(+275%)가 됩니다. 다만 <b>원금 회수(+100%, 2배)가 1단계보다 늦을 수도</b> 있습니다(이 예시에서는 $0.02로, 1단계와 2단계 사이). 두 기준은 서로 다른 축이므로, 본인이 쓰는 순서를 미리 정해 두고 표를 참고하세요.</p>
+    <div class="note blue"><b>같이 쓰는 방법.</b> 원금 회수를 먼저 하든 시총 마일스톤을 먼저 하든, “미리 정한 가격에 미리 정한 비율만 판다”는 점은 같습니다. 두 기준을 섞어 쓸 때도 최종 비중의 합이 100%를 넘지 않게 정해야 합니다.</div>
+  </section>
+
+  <section class="block" id="s6">
+    <h2><span class="num">06</span>매수 전에 정해 둘 것 — 리스크 경고</h2>
+    <p>상세 창의 매도 계획 아래에는 <b>리스크 경고</b>가 붙습니다. 매수 전에 이 경고와 신호를 먼저 봅니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>경고</th><th>조건</th><th>의미</th></tr></thead>
+        <tbody>
+          <tr><td><b>저유통·고FDV</b></td><td>유통비율 25% 이하이면서 FDV $1억 이상 또는 FDV÷시총 4배 이상</td><td>언락·매물 압력 주의, 장기 보유 비권장</td></tr>
+          <tr><td><b>유동성 얇음</b></td><td>유동성 $30만 미만 또는 유동성÷시총 3% 미만</td><td>슬리피지 주의, 소액 분할 필수</td></tr>
+          <tr><td><b>제거 예고</b></td><td>바이낸스 제거(상장폐지) 예고 공지</td><td>거래 중단·가격 급락 위험 — 신호와 상관없이 ⛔ 주의</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>진입 신호는 <b>⛔ 주의 &gt; 🔥 추격금지 &gt; 🟢 매수검토 &gt; 🟡 관망</b> 순으로 우선합니다. 유동성이 $10만 미만이거나 제거 예고가 있으면 무조건 주의, 24시간 +25% 이상이면 추격금지입니다. 매수검토는 그 아래 조건에서 나옵니다.</p>
+  </section>
+
+  <section class="block" id="s7">
+    <h2><span class="num">07</span>흔한 실수</h2>
+    <ul>
+      <li><b>하락에 물타기</b> — 운영자가 CORL·H·STRIKE 등에서 겪은 가장 큰 손실 원인입니다. 분할 매수는 “신호가 뜬 뒤 미리 정한 눌림”에만 쓰고, 신호가 무너진 뒤의 추매와는 다릅니다.</li>
+      <li><b>고점 대비 −30%·−50% 기준으로 따라가며 팔기</b> — 고점에서 떨어진 만큼만 남아 “고점 대비 떨어진 수익”만 보게 됩니다. 오르는 구간에 미리 덜어내는 쪽을 기본으로 합니다.</li>
+      <li><b>한 번에 다 팔기·다 사기</b> — 유동성이 얇은 알파코인은 한 번에 큰 주문을 넣으면 체결 가격이 나빠집니다.</li>
+      <li><b>목표가만 보고 손절을 안 정하기</b> — 진입 전에 “어디서 틀렸다고 볼지”를 먼저 정합니다.</li>
+      <li><b>수익 종목의 기록을 잊기</b> — 왜 샀고 언제 팔았는지 남겨야 다음 기준을 고칠 수 있습니다.</li>
+    </ul>
+  </section>
+
+  <section class="block" id="faq">
+    <h2><span class="num">08</span>자주 묻는 질문</h2>
+    <details class="faq" open>
+      <summary>2배에서 절반을 팔면 정말 원금이 다 돌아오나요?</summary>
+      <div class="a"><p>네. 매수가의 2배에서 보유 수량의 절반을 팔면 매도 금액이 원금과 같아집니다. 다만 거래 수수료·슬리피지·세금이 있으면 실제 회수액은 조금 줄어듭니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>시총 마일스톤은 왜 라운드 넘버로 잡나요?</summary>
+      <div class="a"><p>개당 가격은 발행량에 따라 의미가 달라지지만, 시가총액은 코인끼리 비교하기 쉽습니다. 사람들이 목표로 삼기 쉬운 라운드 넘버($1,000만·$2,000만 등)에 닿는 자리를 단계로 잡았습니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>급등 구간(+25% 이상)에는 왜 매수 가격이 다른가요?</summary>
+      <div class="a"><p>이미 많이 오른 자리에서 따라 사지 않도록 현재가 비중을 빼고, −15%·−25%·−35% 눌림 가격만 보여 줍니다. 같은 이유로 신호도 🔥 추격금지로 표시됩니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>이 기준대로 하면 수익이 나나요?</summary>
+      <div class="a"><p>보장할 수 없습니다. 이 기준은 손실을 감당 가능한 크기로 묶고 이익을 규칙대로 실현하기 위한 장치입니다. 알파코인은 상장폐지·거래 정지·급락이 잦고, 유동성이 얇습니다. 성과 검증 탭에서 신호별 과거 기록을 확인하고 소액으로만 판단하세요.</p></div>
+    </details>
+    <details class="faq">
+      <summary>분할 매도한 뒤 남은 물량은 어떻게 하나요?</summary>
+      <div class="a"><p>정해 둔 규칙에 따라 다음 단계(2단계·3단계 시총 또는 남은 목표)에서 덜어내거나, 손절 기준을 본전 부근으로 올려 두고 흐름을 봅니다. 어떤 방식이든 매수 전에 정해 두는 것이 핵심입니다.</p></div>
+    </details>
+  </section>
+
+  <section class="block">
+    <div class="btn-row">
+      <a class="btn" href="https://alpha.mohading.com/" target="_blank" rel="noopener">알파코인 스크리너에서 계획 보기 ↗</a>
+      <a class="btn ghost" href="../alpha-guide.html">알파코인 가이드</a>
+      <a class="btn ghost" href="../disclaimer.html">투자 유의사항</a>
+      <a class="btn ghost" href="index.html">해설 모음</a>
+    </div>
+  </section>
+
+
+  <nav class="related" aria-label="관련 해설">
+    <h2>📚 이어서 읽으면 좋은 해설</h2>
+    <ul>
+      <li><a href="alpha-circulating-fdv.html">유통비율과 1B 환산 가격(FDV) 쉽게 계산하는 법</a> — 저유통·고FDV 경고가 왜 뜨는지 이해하는 기본</li>
+      <li><a href="alpha-squeeze-funding-oi.html">숏스퀴즈 신호(펀딩비·미결제약정 OI) 이해와 주의점</a> — 가격이 급하게 오를 때 어떤 힘이 작용하는지</li>
+      <li><a href="stock-backtest-guide.html">성과 검증 탭 승률·평균 수익률 제대로 해석하기</a> — 수익률 숫자를 실제 결과와 구분해서 읽는 법</li>
+    </ul>
+  </nav>
+
+  <p class="updated">최종 정리: 2026년 12월 23일</p>
+
+<div class="warn"><b>투자 유의.</b> 이 글은 모하딩 사이트에서 숫자를 어떻게 계산해 보여 주는지 설명한 참고 자료이며, 어떤 종목·코인도 추천하지 않습니다. 점수와 배지는 거래소·증권사의 공식 평가가 아닙니다. 투자 판단과 결과에 대한 책임은 투자자 본인에게 있습니다.</div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">모하딩 — 매일 쓰려고 만든 작은 도구들</p>
+    <nav aria-label="푸터 메뉴">
+      <a href="../">홈</a>
+      <a href="../alpha-guide.html">알파코인 스크리너</a>
+      <a href="../stock-guide.html">주식 스크리너</a>
+      <a href="../lunch-guide.html">점심 추천</a>
+      <a href="../typing/">레트로 타자</a>
+      <a href="index.html">해설 모음</a>
+      <a href="../glossary.html">용어 사전</a>
+      <a href="../about.html">소개</a>
+      <a href="../privacy.html">개인정보처리방침</a>
+      <a href="../disclaimer.html">투자 유의사항</a>
+      <a href="mailto:ljinseob@gmail.com">문의</a>
+    </nav>
+    <p class="copy">© 2026 mohading.com · 이 사이트의 내용은 투자 권유가 아닙니다.</p>
+  </div>
+</footer>
+
+</body>
+</html>

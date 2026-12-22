@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>숏스퀴즈 신호(펀딩비·미결제약정 OI) 이해와 주의점 — 알파코인 스크리너 해설 | 모하딩</title>
+<meta name="description" content="알파코인 스크리너의 ⚡ 선물 숏 스퀴즈 징후가 무엇인지, 펀딩비와 미결제약정(OI) 계산·8시간 환산·조건 A/B와 OI 10만 달러 기준을 주의점과 함께 설명합니다.">
+<link rel="canonical" href="https://mohading.com/guides/alpha-squeeze-funding-oi.html">
+<meta property="og:title" content="숏스퀴즈 신호(펀딩비·미결제약정 OI) 이해와 주의점">
+<meta property="og:description" content="펀딩비가 마이너스인데 OI가 늘거나 버티면 숏 청산이 위쪽 압력이 될 수 있습니다. 신호일 뿐 예측이 아닙니다.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mohading.com/guides/alpha-squeeze-funding-oi.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#f5f6f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a800'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23121820'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8762790342501585" crossorigin="anonymous"></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-15WVY98YQD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-15WVY98YQD');
+</script>
+<!-- Cloudflare Web Analytics -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d3dffadf98474ff8826a63c6c28564a6"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="logo" href="../">모하딩 <span>mohading.com</span></a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <a href="../alpha-guide.html">알파코인</a>
+      <a href="../stock-guide.html">주식</a>
+      <a href="../lunch-guide.html">점심</a>
+      <a href="../typing/">타자</a>
+      <a href="index.html">해설</a>
+      <a href="../glossary.html">용어</a>
+      <a href="../about.html">소개</a>
+      <a class="ext" href="https://mohading.tistory.com/" target="_blank" rel="noopener">블로그 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap article">
+
+  <nav class="breadcrumb" aria-label="위치"><a href="../index.html">홈</a> › <a href="index.html">해설 모음</a> › 알파코인 스크리너 · 숏스퀴즈</nav>
+
+  <section class="hero guide-hero">
+    <span class="eyebrow">알파코인 스크리너 해설 02 · 펀딩비·OI</span>
+    <h1>숏스퀴즈 신호(펀딩비·OI)<br>이해와 주의점</h1>
+    <p class="lead">알파코인 상당수는 Gate·Bitget·OKX 같은 거래소의 <b>선물(무기한)</b>에도 상장돼 있습니다. 숏(매도 포지션)이 <b>펀딩비를 물면서도</b> 미결제약정이 늘거나 버티면, 숏 청산이 위쪽 압력이 될 수 있습니다. 스크리너의 <b>⚡ 스퀴즈</b> 표시가 이 상태를 어떻게 잡는지 설명합니다.</p>
+    <div class="btn-row">
+      <a class="btn" href="https://alpha.mohading.com/" target="_blank" rel="noopener">알파코인 스크리너 열기 ↗</a>
+      <a class="btn ghost" href="../alpha-guide.html">스크리너 기본 가이드</a>
+    </div>
+    <div class="guide-nav" aria-label="알파코인 해설 바로가기">
+      <a href="alpha-circulating-fdv.html">유통비율·FDV</a>
+      <a href="alpha-squeeze-funding-oi.html">숏스퀴즈·펀딩·OI</a>
+      <a href="alpha-zombie-filter-rebrand.html">좀비 감점·재상장</a>
+      <a href="alpha-split-profit-taking.html">원금 회수·분할 익절</a>
+    </div>
+  </section>
+
+  <div class="keypoints">
+    <b class="kp-title">핵심 요약</b>
+    <ul>
+      <li><b>펀딩비</b>는 무기한 선물에서 롱과 숏이 서로 주고받는 비용입니다. <b>마이너스 펀딩비 = 숏이 롱에게 지불</b>합니다. 숏 쏠림이 강할수록 마이너스 폭이 커집니다.</li>
+      <li><b>OI(미결제약정)</b>는 아직 청산되지 않은 선물 포지션의 총량입니다. 가격이 아니라 <b>포지션이 얼마나 쌓였는지</b>를 봅니다.</li>
+      <li><b>⚡ 스퀴즈</b>는 ① 펀딩 8시간 −0.01% 이하 + OI 24시간 +10% 이상, 또는 ② 펀딩 8시간 −0.05% 이하 + OI 24시간 0% 이상일 때 표시합니다.</li>
+      <li>거래소마다 펀딩 주기가 달라 <b>8시간 기준으로 환산</b>해 비교하고, <b>OI $10만 미만</b>은 노이즈로 보고 뺍니다.</li>
+      <li>이것은 “오른다”는 예측이 아니라 <b>숏 청산이 위쪽 압력이 될 수 있는 자리</b> 표시입니다. 유동성이 얇은 알파코인에서 신호 몇 개로 가격이 크게 흔들릴 수 있습니다.</li>
+    </ul>
+  </div>
+
+  <ol class="toc">
+    <b>이 글의 순서</b>
+    <li><a href="#s1">선물·펀딩비·OI를 1분 만에</a></li>
+    <li><a href="#s2">숏스퀴즈는 왜 생기나</a></li>
+    <li><a href="#s3">스크리너의 ⚡ 스퀴즈 조건</a></li>
+    <li><a href="#s4">화면에서 어떻게 보이나</a></li>
+    <li><a href="#s5">숫자 계산 예시</a></li>
+    <li><a href="#s6">신호를 믿기 전에 알아야 할 것들</a></li>
+    <li><a href="#faq">자주 묻는 질문</a></li>
+  </ol>
+
+  <section class="block" id="s1">
+    <h2><span class="num">01</span>선물·펀딩비·OI를 1분 만에</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>용어</th><th>뜻</th><th>숫자가 커지면</th></tr></thead>
+        <tbody>
+          <tr><td><b>무기한 선물(Perp)</b></td><td>만기 없이 계속 들고 있는 선물 계약. 롱은 오를 때, 숏은 내릴 때 이익을 봅니다.</td><td>—</td></tr>
+          <tr><td><b>펀딩비</b></td><td>롱과 숏이 일정 시간마다 서로 주고받는 비용. 양수면 <b>롱이 숏에게</b>, 음수면 <b>숏이 롱에게</b> 냅니다.</td><td>양수 쪽은 롱 쏠림, 음수 쪽은 숏 쏠림이 강하다는 뜻입니다.</td></tr>
+          <tr><td><b>OI(미결제약정)</b></td><td>아직 청산되지 않은 선물 포지션의 총 규모(달러).</td><td>새 포지션이 들어오거나 유지되고 있다는 뜻입니다.</td></tr>
+          <tr><td><b>청산(Liquidation)</b></td><td>증거금이 부족해 증권사·거래소가 포지션을 강제로 닫는 것. 숏이 청산되면 <b>강제 매수</b>가 나옵니다.</td><td>가격이 반대로 밀릴 때 연쇄 청산이 생깁니다.</td></tr>
+          <tr><td><b>숏스퀴즈</b></td><td>숏 포지션이 강제로 청산되며 사는 물량이 쏟아져 가격이 급하게 오르는 현상.</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>말로 풀면 이렇습니다. 어느 코인에 숏이 몰려 있으면, 숏은 <b>내릴 것이라 믿고 빌려서 판</b> 상태입니다. 그런데 가격이 조금만 올라도 숏은 손실을 줄이려고 다시 사서 갚아야 하고(강제 매수), 그 매수가 가격을 더 올려 다른 숏을 청산시키는 연쇄가 생길 수 있습니다. 펀딩비가 마이너스인데도 OI가 줄지 않는다는 것은 <b>숏이 비용을 내면서도 버티고 있다</b>는 신호로 읽습니다.</p>
+  </section>
+
+  <section class="block" id="s2">
+    <h2><span class="num">02</span>숏스퀴즈는 왜 생기나</h2>
+    <p>숏이 손실을 낼 때 <b>가격 상승으로 손실이 커지는</b> 구조입니다. 숏이 청산되면 거래소는 그 포지션을 닫기 위해 시장에서 <b>사야</b> 합니다. 그래서 “숏이 많은데 가격이 버티기 시작하면” 위쪽으로 급하게 움직일 수 있습니다.</p>
+    <p>반대로 숏이 펀딩비를 내면서도 버틴다는 것은 “그만큼 하락을 확신하는 돈이 있다”는 뜻이기도 합니다. 그래서 숏스퀴즈 신호는 <b>방향 예측이 아니라 압력의 크기</b>로 봐야 합니다. 큰 매수세가 없으면 숏 청산만으로는 오래 못 가고, 오히려 마이너스 펀딩비가 계속되며 가격이 천천히 내려가는 경우도 많습니다.</p>
+    <div class="note"><b>OI 변화는 두 가지로 읽습니다.</b> 가격 상승 + OI 증가는 새 롱이 들어오는 중, 가격 상승 + OI 감소는 숏이 청산되며 줄어드는 중으로 해석하는 경우가 많습니다. 스크리너는 <b>가격의 방향이 아니라</b> OI의 24시간 변화율과 펀딩비만으로 신호를 만듭니다.</div>
+  </section>
+
+  <section class="block" id="s3">
+    <h2><span class="num">03</span>스크리너의 ⚡ 스퀴즈 조건</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>조건</th><th>펀딩비(8시간 환산)</th><th>OI 24시간 변화</th><th>읽는 법</th></tr></thead>
+        <tbody>
+          <tr><td><b>A</b></td><td class="num">−0.01% 이하</td><td class="num">+10% 이상</td><td>숏이 펀딩비를 물면서 포지션이 급증 — 숏 쏠림이 커지는 중</td></tr>
+          <tr><td><b>B</b></td><td class="num">−0.05% 이하</td><td class="num">0% 이상</td><td>펀딩비가 극단적으로 마이너스인데 포지션이 줄지 않고 버팀</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>8시간 환산</b> — 거래소마다 펀딩 주기가 1시간·4시간·8시간으로 달라, 모두 8시간 기준으로 환산해 비교합니다.</li>
+      <li><b>OI $10만 미만 제외</b> — 포지션이 몇 개만 있어도 수치가 튀기 때문에, 신호가 아니라 노이즈로 보고 뺍니다.</li>
+      <li><b>대표 거래소</b> — 여러 거래소에 있으면 조건을 만족한 거래소 중 <b>OI가 가장 큰 곳</b>을 대표로 표시하고, 상세 창에는 거래소별 펀딩비를 함께 적습니다.</li>
+      <li><b>데이터 출처</b> — Gate·Bitget·OKX 선물 공개 API입니다. 바이낸스 선물 API는 미국 IP를 HTTP 451로 막아서 이 세 거래소로 연동했습니다(2026-12-12 기준 활성 380종목 중 145종목이 선물 상장).</li>
+      <li><b>갱신</b> — 펀딩·OI는 6시간마다 새로 계산합니다. OI 24시간 변화율은 쌓아 둔 기록과 비교하므로, 수집을 막 시작한 코인은 처음 하루쯤 값이 비어 있을 수 있습니다.</li>
+    </ul>
+  </section>
+
+  <section class="block" id="s4">
+    <h2><span class="num">04</span>화면에서 어떻게 보이나</h2>
+    <ul>
+      <li><b>필터</b> — <b>⚡ 스퀴즈 N</b>을 누르면 조건을 만족한 코인만 남습니다.</li>
+      <li><b>배지</b> — 목록·모바일 카드의 <b>⚡ 스퀴즈</b> 배지에 마우스를 올리면 거래소·펀딩비·OI 24시간·OI 규모가 보입니다.</li>
+      <li><b>상세 창</b> — 맨 위 <b>⚡ 선물 숏 스퀴즈 징후</b> 박스에서 조건 A/B 중 어느 쪽인지, 어느 거래소인지 확인합니다. 조건에 못 미친 코인도 선물에 상장돼 있으면 실제 펀딩·OI와 함께 “기준에는 들지 않는다”는 안내를 보여 줍니다.</li>
+      <li><b>성과 검증 탭</b> — <b>⚡ 스퀴즈 포착</b> 행에 회차마다 잡힘(1)/안 잡힘(0)을 남겨 집계합니다. 수집을 시작한 2026-12-12 회차부터 쌓이고, +1일 수익률이 나오기 전에는 “N건 · 수집 시작”으로 표시됩니다.</li>
+    </ul>
+  </section>
+
+  <section class="block" id="s5">
+    <h2><span class="num">05</span>숫자 계산 예시</h2>
+    <p>이해를 돕기 위한 <b>가상의 예시</b>입니다(실제 코인·거래소 수치가 아닙니다).</p>
+    <ul>
+      <li>어떤 코인의 1시간 펀딩비가 <b>−0.002%</b>라면, 8시간으로 환산하면 −0.002% × 8 = <b>−0.016%</b>입니다. 조건 A(−0.01% 이하)에 해당합니다. 하루(3회)로 보면 대략 −0.048%를 숏이 부담하는 셈입니다.</li>
+      <li>다른 코인의 4시간 펀딩비가 <b>−0.03%</b>라면, 8시간 환산은 −0.03% × 2 = <b>−0.06%</b>입니다. 조건 B(−0.05% 이하)에 해당합니다.</li>
+      <li>거래소별로 보면, Gate에서 OI $40만·펀딩 −0.02%로 조건 A를 만족하고 OKX에서 OI $120만·펀딩 −0.012%로 역시 조건 A를 만족하면, <b>OI가 큰 OKX가 대표</b>로 표시됩니다.</li>
+      <li>반대로 OI가 <b>$8만</b>뿐이면 펀딩이 아무리 마이너스여도 신호에서 뺍니다.</li>
+    </ul>
+  </section>
+
+  <section class="block" id="s6">
+    <h2><span class="num">06</span>신호를 믿기 전에 알아야 할 것들</h2>
+    <ul>
+      <li><b>신호는 자리 표시입니다.</b> 숏 청산이 위쪽 압력이 될 수 있는 상태를 보여 줄 뿐, 오를지 내릴지는 알 수 없습니다.</li>
+      <li><b>펀딩비는 계속 마이너스일 수 있습니다.</b> 숏이 비용을 내면서 며칠~몇 주 버티는 경우도 있습니다.</li>
+      <li><b>OI는 헤지 수요일 수도 있습니다.</b> 현물을 들고 선물 숏으로 위험을 줄이는 포지션은 청산 압력이 아닙니다.</li>
+      <li><b>거래소 간 차이</b> — OI·펀딩은 거래소마다 다릅니다. 대표 거래소 하나만 보고 전체 선물 시장을 판단하지 마세요.</li>
+      <li><b>얇은 유동성</b> — 알파코인은 호가가 얇아 신호 몇 개로도 가격이 크게 흔들리고, 반대로 청산을 유도하는 변동이 나기도 합니다.</li>
+      <li><b>제거 예고·유동성 경고와 함께 봅니다.</b> 스퀴즈가 떠도 유동성 $10만 미만이거나 상장폐지 예고가 있으면 <b>⛔ 주의</b>가 우선입니다.</li>
+      <li><b>선물 거래 자체의 위험</b> — 이 사이트는 선물 주문을 하지 않습니다. 숏스퀴즈는 현물 코인 화면에서 참고하는 지표일 뿐입니다.</li>
+    </ul>
+    <div class="note blue"><b>같이 보면 좋은 것.</b> ⚡ 스퀴즈가 뜬 코인도 상세 창의 <b>🟢 매수검토/🟡 관망/🔥 추격금지/⛔ 주의</b> 신호와 분할 매수·매도 기준을 함께 봅니다. 이미 24시간 +25% 이상 올랐다면 스퀴즈와 상관없이 ‘추격금지’입니다.</div>
+  </section>
+
+  <section class="block" id="faq">
+    <h2><span class="num">07</span>자주 묻는 질문</h2>
+    <details class="faq" open>
+      <summary>펀딩비 마이너스는 무조건 숏스퀴즈인가요?</summary>
+      <div class="a"><p>아닙니다. 펀딩비가 마이너스라는 것은 숏 쏠림을 뜻할 뿐이고, 스크리너는 여기에 OI가 늘거나 버티는 조건을 더해 ⚡ 스퀴즈로 표시합니다. OI가 빠르게 줄고 있으면 숏이 이미 청산 중일 수 있어 신호에서 뺍니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>왜 바이낸스 선물 데이터가 없나요?</summary>
+      <div class="a"><p>바이낸스 선물 API가 미국 IP를 HTTP 451로 막아서, 수집 환경에서 접근할 수 없었습니다. 대신 Gate·Bitget·OKX 선물 공개 API에서 펀딩비와 OI를 받아 비교합니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>⚡ 스퀴즈가 뜨면 사야 하나요?</summary>
+      <div class="a"><p>아닙니다. 신호는 숏 청산이 위쪽 압력이 될 수 있는 자리를 표시할 뿐입니다. 진입은 매수검토 신호·분할 매수 기준·유동성·제거 예고를 함께 보고, 원금 회수·분할 익절 계획을 먼저 세운 뒤 소액으로 판단합니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>성과 검증에 ⚡ 스퀴즈 승률은 언제 나오나요?</summary>
+      <div class="a"><p>2026-12-12 회차부터 기록을 쌓기 시작했습니다. +1일 수익률이 나오는 회차가 쌓이면 표본 n과 함께 승률·평균이 표시됩니다. 그 전에는 “수집 시작” 상태입니다.</p></div>
+    </details>
+  </section>
+
+  <section class="block">
+    <div class="btn-row">
+      <a class="btn" href="https://alpha.mohading.com/" target="_blank" rel="noopener">알파코인 스크리너에서 ⚡ 보기 ↗</a>
+      <a class="btn ghost" href="../alpha-guide.html">알파코인 가이드</a>
+      <a class="btn ghost" href="../disclaimer.html">투자 유의사항</a>
+      <a class="btn ghost" href="index.html">해설 모음</a>
+    </div>
+  </section>
+
+
+  <nav class="related" aria-label="관련 해설">
+    <h2>📚 이어서 읽으면 좋은 해설</h2>
+    <ul>
+      <li><a href="alpha-circulating-fdv.html">유통비율과 1B 환산 가격(FDV) 쉽게 계산하는 법</a> — 선물 신호를 보기 전에 먼저 확인하는 유통·가격 기준</li>
+      <li><a href="alpha-zombie-filter-rebrand.html">1년+ 저거래량 좀비코인 감점과 재상장·리브랜딩 보정</a> — 오래된 코인이 신상처럼 보이는 착시를 거르는 법</li>
+      <li><a href="alpha-split-profit-taking.html">원금 회수 우선·상승 구간 선제 분할 익절 원칙</a> — 스퀴즈로 가격이 튈 때 무엇을 할지 미리 정하기</li>
+    </ul>
+  </nav>
+
+  <p class="updated">최종 정리: 2026년 12월 23일</p>
+
+<div class="warn"><b>투자 유의.</b> 이 글은 모하딩 사이트에서 숫자를 어떻게 계산해 보여 주는지 설명한 참고 자료이며, 어떤 종목·코인도 추천하지 않습니다. 점수와 배지는 거래소·증권사의 공식 평가가 아닙니다. 투자 판단과 결과에 대한 책임은 투자자 본인에게 있습니다.</div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">모하딩 — 매일 쓰려고 만든 작은 도구들</p>
+    <nav aria-label="푸터 메뉴">
+      <a href="../">홈</a>
+      <a href="../alpha-guide.html">알파코인 스크리너</a>
+      <a href="../stock-guide.html">주식 스크리너</a>
+      <a href="../lunch-guide.html">점심 추천</a>
+      <a href="../typing/">레트로 타자</a>
+      <a href="index.html">해설 모음</a>
+      <a href="../glossary.html">용어 사전</a>
+      <a href="../about.html">소개</a>
+      <a href="../privacy.html">개인정보처리방침</a>
+      <a href="../disclaimer.html">투자 유의사항</a>
+      <a href="mailto:ljinseob@gmail.com">문의</a>
+    </nav>
+    <p class="copy">© 2026 mohading.com · 이 사이트의 내용은 투자 권유가 아닙니다.</p>
+  </div>
+</footer>
+
+</body>
+</html>

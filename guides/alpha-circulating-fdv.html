@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>유통비율과 1B 환산 가격(FDV) 쉽게 계산하는 법 — 알파코인 스크리너 해설 | 모하딩</title>
+<meta name="description" content="바이낸스 알파코인 스크리너의 유통비율 25%·1B 환산 가격 $0.20 기준을 계산 예시로 풀고, FDV·시가총액·유통량 괴리 감점과 저유통 고FDV 리스크를 설명합니다.">
+<link rel="canonical" href="https://mohading.com/guides/alpha-circulating-fdv.html">
+<meta property="og:title" content="유통비율과 1B 환산 가격(FDV) 쉽게 계산하는 법">
+<meta property="og:description" content="발행량이 다른 코인의 가격을 같은 잣대로 비교하는 법. 1B 환산가는 FDV를 10억으로 나눈 값입니다.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mohading.com/guides/alpha-circulating-fdv.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#f5f6f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a800'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23121820'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8762790342501585" crossorigin="anonymous"></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-15WVY98YQD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-15WVY98YQD');
+</script>
+<!-- Cloudflare Web Analytics -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d3dffadf98474ff8826a63c6c28564a6"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="logo" href="../">모하딩 <span>mohading.com</span></a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <a href="../alpha-guide.html">알파코인</a>
+      <a href="../stock-guide.html">주식</a>
+      <a href="../lunch-guide.html">점심</a>
+      <a href="../typing/">타자</a>
+      <a href="index.html">해설</a>
+      <a href="../glossary.html">용어</a>
+      <a href="../about.html">소개</a>
+      <a class="ext" href="https://mohading.tistory.com/" target="_blank" rel="noopener">블로그 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap article">
+
+  <nav class="breadcrumb" aria-label="위치"><a href="../index.html">홈</a> › <a href="index.html">해설 모음</a> › 알파코인 스크리너 · 유통비율과 FDV</nav>
+
+  <section class="hero guide-hero">
+    <span class="eyebrow">알파코인 스크리너 해설 01 · 유통비율·FDV</span>
+    <h1>유통비율과 1B 환산 가격(FDV)<br>쉽게 계산하는 법</h1>
+    <p class="lead">발행량이 1억 개인 코인과 1,000억 개인 코인의 개당 가격은 비교가 되지 않습니다. 모하딩 알파코인 스크리너가 <b>유통비율</b>과 <b>1B 환산 가격</b>으로 코인을 같은 잣대에 세우는 방법을, 숫자 예시와 함께 풀어 썼습니다.</p>
+    <div class="btn-row">
+      <a class="btn" href="https://alpha.mohading.com/" target="_blank" rel="noopener">알파코인 스크리너 열기 ↗</a>
+      <a class="btn ghost" href="../alpha-guide.html">스크리너 기본 가이드</a>
+    </div>
+    <div class="guide-nav" aria-label="알파코인 해설 바로가기">
+      <a href="alpha-circulating-fdv.html">유통비율·FDV</a>
+      <a href="alpha-squeeze-funding-oi.html">숏스퀴즈·펀딩·OI</a>
+      <a href="alpha-zombie-filter-rebrand.html">좀비 감점·재상장</a>
+      <a href="alpha-split-profit-taking.html">원금 회수·분할 익절</a>
+    </div>
+  </section>
+
+  <div class="keypoints">
+    <b class="kp-title">핵심 요약</b>
+    <ul>
+      <li><b>유통비율 = 유통량 ÷ 총발행량</b>. 아직 시장에 풀리지 않은 물량이 얼마나 되는지를 비율로 봅니다.</li>
+      <li><b>1B 환산 가격 = 실제 가격 × 총발행량 ÷ 10억</b>. 총발행량 10억 개짜리로 맞췄을 때의 가격이고, <b>FDV(완전 희석 시가총액) ÷ 10억</b>과 같습니다.</li>
+      <li>스크리너의 <b>핵심 기준</b>은 유통비율 <b>25% 이하</b> + 1B 환산 가격 <b>$0.20 이하</b>. 여유를 둔 ‘그 언저리’ 프리셋은 30%·$0.25입니다.</li>
+      <li>1B 환산가 $0.20은 <b>FDV $2억</b>과 같은 말입니다. 개당 가격이 5센트여도 총발행량이 1,000억 개면 1B 환산가는 $5.00이 되어 걸러집니다.</li>
+      <li>유통비율이 낮다는 것은 장점이자 위험입니다. <b>나중에 풀릴 물량(언락)이 많다</b>는 뜻이기도 합니다.</li>
+    </ul>
+  </div>
+
+  <ol class="toc">
+    <b>이 글의 순서</b>
+    <li><a href="#s1">네 가지 숫자부터 정리</a></li>
+    <li><a href="#s2">1B 환산 가격 직접 계산해 보기</a></li>
+    <li><a href="#s3">유통비율 25% 기준의 의미</a></li>
+    <li><a href="#s4">유통량 출처가 둘이면? — 괴리 감점</a></li>
+    <li><a href="#s5">점수에서 어떻게 쓰이나</a></li>
+    <li><a href="#s6">저유통·고FDV 리스크 경고</a></li>
+    <li><a href="#faq">자주 묻는 질문</a></li>
+  </ol>
+
+  <section class="block" id="s1">
+    <h2><span class="num">01</span>네 가지 숫자부터 정리</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>용어</th><th>계산</th><th>쉽게 말하면</th></tr></thead>
+        <tbody>
+          <tr><td><b>총발행량</b><br><span class="sub">Total Supply</span></td><td>발행하기로 정해진 전체 물량</td><td>앞으로 시장에 나올 수 있는 최대 물량입니다.</td></tr>
+          <tr><td><b>유통량</b><br><span class="sub">Circulating Supply</span></td><td>지금 시장에서 돌고 있는 물량</td><td>실제로 거래·보유되고 있는 물량입니다.</td></tr>
+          <tr><td><b>유통비율</b></td><td>유통량 ÷ 총발행량 × 100</td><td>전체 중 몇 %가 풀렸는지. 5%면 95%가 아직 안 풀렸습니다.</td></tr>
+          <tr><td><b>시가총액</b></td><td>가격 × 유통량</td><td>지금 시장이 이 코인에 매기는 값입니다.</td></tr>
+          <tr><td><b>FDV</b><br><span class="sub">완전 희석 시가총액</span></td><td>가격 × 총발행량</td><td>전체 물량이 모두 풀렸다고 가정했을 때의 가치입니다.</td></tr>
+          <tr><td><b>1B 환산 가격</b></td><td>가격 × 총발행량 ÷ 10억 = FDV ÷ 10억</td><td>총발행량을 10억 개로 맞췄을 때의 개당 가격입니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>여기서 가장 중요한 관계는 <b>“1B 환산 가격 = FDV ÷ 10억”</b>입니다. 그래서 “1B 환산가 $0.20 이하”는 “FDV가 2억 달러 이하”와 같은 조건입니다. 스크리너 화면에서 1B 환산가와 함께 실제 개당 가격을 나란히 보여 주는 이유는, 개당 가격만 보면 발행량이 많은 코인이 싸 보이는 착시가 생기기 때문입니다.</p>
+  </section>
+
+  <section class="block" id="s2">
+    <h2><span class="num">02</span>1B 환산 가격 직접 계산해 보기</h2>
+    <p>아래는 설명을 위한 <b>가상의 숫자 예시</b>입니다(실제 코인이 아닙니다).</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>가상 코인</th><th class="num">총발행량</th><th class="num">실제 가격</th><th class="num">FDV</th><th class="num">1B 환산 가격</th><th>$0.20 기준</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td class="num">1억 개(0.1B)</td><td class="num">$1.00</td><td class="num">$1억</td><td class="num">$0.10</td><td>🟢 통과</td></tr>
+          <tr><td>B</td><td class="num">1,000억 개(100B)</td><td class="num">$0.05</td><td class="num">$50억</td><td class="num">$5.00</td><td>🔴 미통과</td></tr>
+          <tr><td>C</td><td class="num">10억 개(1B)</td><td class="num">$0.18</td><td class="num">$1.8억</td><td class="num">$0.18</td><td>🟢 통과</td></tr>
+          <tr><td>D</td><td class="num">5억 개(0.5B)</td><td class="num">$0.30</td><td class="num">$1.5억</td><td class="num">$0.15</td><td>🟢 통과</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>A</b> — 개당 $1.00이라 비싸 보이지만, 총발행량이 1억 개뿐이라 10억 개로 맞추면 $0.10입니다. 기준을 통과합니다.</li>
+      <li><b>B</b> — 개당 $0.05로 가장 싸 보이지만, 총발행량이 1,000억 개라 1B 환산가는 $5.00입니다. 걸러집니다.</li>
+      <li><b>D</b> — 개당 $0.30으로 $0.20을 넘지만, 총발행량이 5억 개라 1B 환산가는 $0.15로 통과합니다. <b>실제 가격과 1B 환산 가격을 둘 다 보여 주는 이유</b>가 여기 있습니다.</li>
+    </ul>
+    <p>계산은 간단합니다. <code>1B 환산가 = 가격 × (총발행량 ÷ 1,000,000,000)</code>. 총발행량이 10억 개보다 적으면 1B 환산가가 실제 가격보다 낮아지고, 많으면 높아집니다.</p>
+  </section>
+
+  <section class="block" id="s3">
+    <h2><span class="num">03</span>유통비율 25% 기준의 의미</h2>
+    <p>같은 FDV $1.5억이라도 유통비율이 10%면 지금 시장에서 거래되는 시가총액은 $1,500만이고, 80%면 $1.2억입니다. <b>유통비율이 낮을수록 지금 가격을 받쳐 주는 실제 물량이 적고, 나중에 풀릴 물량이 많다</b>는 뜻입니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>프리셋</th><th>유통비율</th><th>1B 환산 가격</th><th>쓰는 때</th></tr></thead>
+        <tbody>
+          <tr><td><b>핵심 기준</b></td><td class="num">25% 이하</td><td class="num">$0.20 이하</td><td>매일 기본으로 보는 화면</td></tr>
+          <tr><td><b>그 언저리</b></td><td class="num">30% 이하</td><td class="num">$0.25 이하</td><td>핵심 기준에 너무 적게 걸릴 때</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>“유통이 적을수록 좋다”고만 보면 안 됩니다. 유통비율 5%는 <b>아직 95%가 남아 있다</b>는 뜻이기도 합니다. 팀·초기 투자자 물량이 언락(잠금 해제)되는 날, 에어드랍·인센티브가 풀리는 날에는 공급이 갑자기 늘어 가격을 누를 수 있습니다. 그래서 스크리너는 유통비율과 함께 <b>상장 경과일(신규성), 거래량, 유동성, 제거 예고 공지</b>를 같이 봅니다.</p>
+    <div class="note"><b>화면에 보이는 유통비율은</b> 바이낸스(CMC)가 신고한 값입니다. 다만 매수 신호를 판정할 때는 CoinGecko 유통량과 비교해 <b>둘 중 큰 값</b>을 씁니다. 더 보수적인 쪽을 보려는 것입니다.</div>
+  </section>
+
+  <section class="block" id="s4">
+    <h2><span class="num">04</span>유통량 출처가 둘이면? — 괴리 감점</h2>
+    <p>같은 코인인데 바이낸스(CMC)가 보는 유통량과 CoinGecko가 보는 유통량이 다를 수 있습니다. 유통량이 실제보다 적게 보이면 저유통 점수를 과하게 받게 되므로, 두 값이 크게 벌어질 때 <b>괴리율</b>을 계산해 저유통 점수를 깎습니다.</p>
+    <div class="note blue"><b>괴리율 = (CoinGecko 유통량 − 바이낸스(CMC) 유통량) ÷ CoinGecko 유통량</b> — CoinGecko가 더 클 때만 계산합니다.</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>상황</th><th>처리</th><th>예</th></tr></thead>
+        <tbody>
+          <tr><td>바이낸스(CMC) ≥ CoinGecko</td><td><b>감점 0점</b>, ⚠️ 배지 없음. 큰 쪽이 바이낸스라 과소평가 위험이 없습니다.</td><td>바이낸스 31.1% vs CoinGecko 7.2% → 차이가 커도 감점 없음</td></tr>
+          <tr><td>차이 5% 이내</td><td>같은 값으로 보고 저유통 점수를 100% 반영</td><td>—</td></tr>
+          <tr><td>5% 초과</td><td>저유통 점수 = 원점수 × (1 − 괴리율)</td><td>바이낸스 5% vs CoinGecko 44.5% → 괴리율 약 89%, 35점 → 4점 안팎</td></tr>
+          <tr><td>25% 이상</td><td>목록·모바일 카드에 <b>⚠️ 유통량 괴리</b> 배지, 상세 창 ‘유통량 출처 비교’에 내역</td><td>—</td></tr>
+          <tr><td>비교 불가</td><td>CoinGecko에 없거나 컨트랙트·심볼이 정확히 맞지 않으면 비교하지 않고 100% 반영</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>이 감점은 “유통이 실제보다 적게 보이는 코인을 좋은 점수로 추천하지 않겠다”는 장치입니다. 반대로 바이낸스 쪽이 더 큰 경우까지 깎으면 보수적인 쪽을 벌주는 꼴이 되므로, 2026-12-13부터는 <b>CoinGecko가 더 클 때만</b> 깎습니다.</p>
+  </section>
+
+  <section class="block" id="s5">
+    <h2><span class="num">05</span>점수에서 어떻게 쓰이나</h2>
+    <p>목록의 추천점수는 100점 기본점에 가점·감점을 더한 값입니다. 이 글의 주제인 유통·가격 관련 항목은 이렇게 배분돼 있습니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>항목</th><th class="num">배점</th><th>계산 방식</th></tr></thead>
+        <tbody>
+          <tr><td><b>저유통</b></td><td class="num">35</td><td>유통비율 5% 이하면 만점. 30%에 가까워질수록 크게 낮아집니다. CoinGecko가 더 크게 볼 때는 그 차이(괴리율)만큼 더 깎습니다.</td></tr>
+          <tr><td><b>저가격·가성비</b></td><td class="num">30</td><td>1B 환산 가격을 로그 스케일로 보고, 시가총액과 FDV의 차이(앞으로 풀릴 물량 부담)를 함께 반영합니다.</td></tr>
+          <tr><td><b>신규성</b></td><td class="num">35</td><td>최초 상장일 기준 경과일. 30일 이내면 만점, 90·180·365·730일로 갈수록 감점.</td></tr>
+          <tr><td><b>거점·감점</b></td><td class="num">±</td><td>수급·에어드랍·TGE·백커 가점, 1년+ 저거래량 좀비 감점, 진입 신호 가점·감점.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>즉 점수는 “유통이 적고, 1B 환산가가 싸고, 상장한 지 얼마 안 됐다”는 세 축을 기본으로 합니다. 여기에 이벤트와 수급이 더해집니다. 점수가 높다는 것은 <b>내가 정한 조건에 가깝다</b>는 뜻이지 수익을 보장하지 않습니다.</p>
+  </section>
+
+  <section class="block" id="s6">
+    <h2><span class="num">06</span>저유통·고FDV 리스크 경고</h2>
+    <p>스크리너는 상세 창의 매수·매도 계획 아래에 리스크 경고를 붙입니다. 유통비율이 낮은 코인은 아래 조건에 걸리면 <b>“저유통·고FDV — 언락/매물 압력 주의, 장기 보유 비권장”</b>이 표시됩니다.</p>
+    <ul>
+      <li>유통비율 <b>25% 이하</b>이면서,</li>
+      <li>FDV가 <b>1억 달러 이상</b>이거나, <b>FDV ÷ 시가총액이 4배 이상</b>인 경우</li>
+    </ul>
+    <p>FDV가 시가총액의 4배라는 것은 지금 거래되는 물량보다 <b>아직 안 풀린 물량이 4배 더 많다</b>는 뜻입니다. FDV $1억 이상이면 앞으로 풀릴 물량의 절대 규모도 작지 않습니다. 이 경고는 “사지 마라”가 아니라 “장기 보유보다 짧게 보고 언락 일정을 확인하라”는 신호입니다.</p>
+    <p>같은 상세 창에 <b>유동성 얇음</b>(유동성 $30만 미만 또는 유동성÷시가총액 3% 미만)과 <b>제거 예고 공지</b>도 따로 경고합니다. 유동성이 얇으면 조금만 팔아도 가격이 밀리고, 제거 예고가 있으면 거래 중단·급락 위험이 있습니다.</p>
+  </section>
+
+  <section class="block" id="faq">
+    <h2><span class="num">07</span>자주 묻는 질문</h2>
+    <details class="faq" open>
+      <summary>1B 환산 가격이 실제 가격보다 왜 높거나 낮을 수 있나요?</summary>
+      <div class="a"><p>총발행량이 10억 개보다 많으면 10억 개로 줄이는 셈이라 1B 환산가가 실제 가격보다 높아집니다. 적으면 낮아집니다. 정확히 10억 개면 둘이 같습니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>유통비율은 어디서 보는 값인가요?</summary>
+      <div class="a"><p>목록과 필터에는 바이낸스(CMC) 신고 유통량 기준 유통비율이 보이고, 상세 창 ‘유통량 출처 비교’에서 CoinGecko 값과 괴리율·감점 내역을 함께 봅니다. 매수 신호 판정은 두 값 중 큰 쪽을 씁니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>FDV가 낮은데도 언락이 걱정되나요?</summary>
+      <div class="a"><p>FDV가 낮으면 절대 금액 부담은 작지만, 유통비율이 5%라면 그 안에서 풀리는 물량도 현재 유통량 대비 큰 비율일 수 있습니다. 언락 날짜와 물량을 반드시 함께 봅니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>유통비율 25% 이하·1B $0.20 이하인 코인이 안 보여요.</summary>
+      <div class="a"><p>기본 프리셋이 그 두 조건을 동시에 걸기 때문입니다. 화면 위 ‘전체 활성’을 누르거나 ‘조건 직접 조정’에서 상한을 바꿔 볼 수 있습니다.</p></div>
+    </details>
+  </section>
+
+  <section class="block">
+    <div class="btn-row">
+      <a class="btn" href="https://alpha.mohading.com/" target="_blank" rel="noopener">알파코인 스크리너에서 보기 ↗</a>
+      <a class="btn ghost" href="../alpha-guide.html">알파코인 가이드</a>
+      <a class="btn ghost" href="../glossary.html">용어 사전</a>
+      <a class="btn ghost" href="index.html">해설 모음</a>
+    </div>
+  </section>
+
+
+  <nav class="related" aria-label="관련 해설">
+    <h2>📚 이어서 읽으면 좋은 해설</h2>
+    <ul>
+      <li><a href="alpha-squeeze-funding-oi.html">숏스퀴즈 신호(펀딩비·미결제약정 OI) 이해와 주의점</a> — 가격이 위로 튈 수 있는 압력을 보는 선물 지표</li>
+      <li><a href="alpha-zombie-filter-rebrand.html">1년+ 저거래량 좀비코인 감점과 재상장·리브랜딩 보정</a> — 상장일과 오래된 물량을 정직하게 다시 보는 방법</li>
+      <li><a href="alpha-split-profit-taking.html">원금 회수 우선·상승 구간 선제 분할 익절 원칙</a> — 사고난 뒤 언제 얼마나 덜어낼지 정하는 기준</li>
+    </ul>
+  </nav>
+
+  <p class="updated">최종 정리: 2026년 12월 23일</p>
+
+<div class="warn"><b>투자 유의.</b> 이 글은 모하딩 사이트에서 숫자를 어떻게 계산해 보여 주는지 설명한 참고 자료이며, 어떤 종목·코인도 추천하지 않습니다. 점수와 배지는 거래소·증권사의 공식 평가가 아닙니다. 투자 판단과 결과에 대한 책임은 투자자 본인에게 있습니다.</div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">모하딩 — 매일 쓰려고 만든 작은 도구들</p>
+    <nav aria-label="푸터 메뉴">
+      <a href="../">홈</a>
+      <a href="../alpha-guide.html">알파코인 스크리너</a>
+      <a href="../stock-guide.html">주식 스크리너</a>
+      <a href="../lunch-guide.html">점심 추천</a>
+      <a href="../typing/">레트로 타자</a>
+      <a href="index.html">해설 모음</a>
+      <a href="../glossary.html">용어 사전</a>
+      <a href="../about.html">소개</a>
+      <a href="../privacy.html">개인정보처리방침</a>
+      <a href="../disclaimer.html">투자 유의사항</a>
+      <a href="mailto:ljinseob@gmail.com">문의</a>
+    </nav>
+    <p class="copy">© 2026 mohading.com · 이 사이트의 내용은 투자 권유가 아닙니다.</p>
+  </div>
+</footer>
+
+</body>
+</html>

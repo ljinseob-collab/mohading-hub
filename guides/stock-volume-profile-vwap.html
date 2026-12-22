@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>매물대(POC)와 평균단가(VWAP) 읽는 법 — 주식 스크리너 해설 | 모하딩</title>
+<meta name="description" content="1~5년 매물대가 어떻게 만들어지는지, 최대 매물대 POC와 거래량 가중평균 VWAP, 매물대 위치(누적 비율)를 가상의 숫자 예시로 쉽게 풀어 설명합니다.">
+<link rel="canonical" href="https://mohading.com/guides/stock-volume-profile-vwap.html">
+<meta property="og:title" content="매물대(POC)와 평균단가(VWAP) 읽는 법">
+<meta property="og:description" content="위에 물린 물량이 많은지 적은지, 그동안 산 사람들의 평균 매입가보다 지금 가격이 어디쯤인지 숫자로 보는 방법.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mohading.com/guides/stock-volume-profile-vwap.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#f5f6f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a800'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23121820'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8762790342501585" crossorigin="anonymous"></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-15WVY98YQD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-15WVY98YQD');
+</script>
+<!-- Cloudflare Web Analytics -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d3dffadf98474ff8826a63c6c28564a6"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="logo" href="../">모하딩 <span>mohading.com</span></a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <a href="../alpha-guide.html">알파코인</a>
+      <a href="../stock-guide.html">주식</a>
+      <a href="../lunch-guide.html">점심</a>
+      <a href="../typing/">타자</a>
+      <a href="index.html">해설</a>
+      <a href="../glossary.html">용어</a>
+      <a href="../about.html">소개</a>
+      <a class="ext" href="https://mohading.tistory.com/" target="_blank" rel="noopener">블로그 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap article">
+
+  <nav class="breadcrumb" aria-label="위치"><a href="../index.html">홈</a> › <a href="index.html">해설 모음</a> › 주식 스크리너 · 매물대와 평균단가</nav>
+
+  <section class="hero guide-hero">
+    <span class="eyebrow">주식 스크리너 해설 01 · 매물대</span>
+    <h1>매물대(POC)와<br>평균단가(VWAP) 읽는 법</h1>
+    <p class="lead">차트 모양은 사람마다 다르게 읽힙니다. 모하딩 주식 스크리너는 <b>“어느 가격대에 거래가 얼마나 쌓였는가”</b>를 숫자로 바꿔 보여 줍니다. 이 글은 그 숫자 세 가지 — <b>매물대(POC)</b>, <b>매물대 위치</b>, <b>평균단가(VWAP)</b> — 가 무엇이고, 화면에서 어떻게 읽는지 정리했습니다.</p>
+    <div class="btn-row">
+      <a class="btn blue" href="https://stock.mohading.com/" target="_blank" rel="noopener">주식 스크리너 열기 ↗</a>
+      <a class="btn ghost" href="../stock-guide.html">스크리너 기본 가이드</a>
+    </div>
+    <div class="guide-nav" aria-label="주식 해설 바로가기">
+      <a href="stock-volume-profile-vwap.html">매물대·VWAP</a>
+      <a href="stock-rsi-double-bottom.html">RSI 쌍바닥</a>
+      <a href="stock-fundamentals-disclosure.html">3년 실적·공시</a>
+      <a href="stock-backtest-guide.html">성과 검증 읽기</a>
+    </div>
+  </section>
+
+  <div class="keypoints">
+    <b class="kp-title">핵심 요약</b>
+    <ul>
+      <li><b>매물대</b>는 선택한 기간(1~5년) 동안 가격대별로 거래량을 쌓은 분포입니다. 봉우리가 두꺼운 가격대일수록 그 자리에서 많이 사고팔렸습니다.</li>
+      <li><b>POC(최대 매물대)</b>는 거래량이 가장 많았던 가격대의 중심 가격입니다. 지금 가격이 POC 위인지 아래인지로 “그 가격대에 산 사람들이 본전 위인지 아래인지”를 가늠합니다.</li>
+      <li><b>매물대 위치</b>는 현재가 이하 가격대에 쌓인 거래량 비율입니다. <b>30% 이하 🟢 바닥권 · 30~70% 🟡 중간 · 70% 초과 🔴 상단</b>으로 표시합니다.</li>
+      <li><b>평균단가(VWAP)</b>는 선택 기간 일별 종가의 거래량 가중평균입니다. 현재가가 이보다 낮으면 그 기간에 산 사람들의 평균 매입가보다 싸게 사는 셈입니다.</li>
+      <li>매물대가 얇다는 것은 <b>“위에 물린 물량이 적다”</b>는 뜻이지 <b>“바닥이다”</b>는 뜻이 아닙니다. 그래서 RSI·3년 실적·공시를 함께 봅니다.</li>
+    </ul>
+  </div>
+
+  <ol class="toc">
+    <b>이 글의 순서</b>
+    <li><a href="#s1">매물대는 어떻게 만드나</a></li>
+    <li><a href="#s2">POC — 가장 많이 거래된 자리</a></li>
+    <li><a href="#s3">매물대 위치 — 바닥권·중간·상단</a></li>
+    <li><a href="#s4">평균단가(VWAP) — 그 기간 산 사람들의 평균</a></li>
+    <li><a href="#s5">가상의 숫자로 직접 계산해 보기</a></li>
+    <li><a href="#s6">기간을 1~5년으로 바꿔 볼 때</a></li>
+    <li><a href="#s7">이 숫자만 믿으면 안 되는 이유</a></li>
+    <li><a href="#faq">자주 묻는 질문</a></li>
+  </ol>
+
+  <section class="block" id="s1">
+    <h2><span class="num">01</span>매물대는 어떻게 만드나</h2>
+    <p>매물대(Volume Profile)는 <b>“가격은 가만히 있는데 거래량은 어디에 쌓였나”</b>를 보는 도구입니다. 흔히 보는 차트는 시간이 가로축이고 가격이 세로축이지만, 매물대는 가격을 가로로 두고 그 가격대에서 거래된 양을 막대로 세웁니다.</p>
+    <p>모하딩 주식 스크리너는 이렇게 계산합니다.</p>
+    <ol class="step-list">
+      <li>선택한 기간(기본 5년, 1~4년으로 전환 가능)의 <b>일별 종가와 거래량</b>을 가져옵니다.</li>
+      <li>그 기간의 <b>최저가~최고가 구간을 20개 가격대</b>로 나눕니다.</li>
+      <li>그날의 <b>종가가 속한 가격대</b>에 그날 거래량을 더합니다.</li>
+      <li>가격대별로 쌓인 거래량을 비교해 봉우리와 위치를 뽑습니다.</li>
+    </ol>
+    <p>상장 기간이 짧은 종목은 있는 거래일 전체로 계산합니다. 국내는 코스피·코스닥 보통주 약 2,500종목, 미국은 S&amp;P 500·S&amp;P 400·NASDAQ 100을 합쳐 중복을 뺀 약 920종목이 같은 방식으로 계산됩니다.</p>
+    <p>왜 이렇게까지 하냐면, “싸 보인다”는 느낌은 기록으로 남지 않기 때문입니다. 매물대는 같은 기간·같은 방법으로 매일 다시 계산되므로, 어제와 오늘을 같은 잣대로 비교할 수 있습니다.</p>
+  </section>
+
+  <section class="block" id="s2">
+    <h2><span class="num">02</span>POC — 가장 많이 거래된 자리</h2>
+    <p><b>POC(Point of Control)</b>는 거래량이 가장 많았던 가격대의 중심 가격입니다. 쉽게 말해 “이 기간에 사람들이 가장 많이 사고팔아 물량이 두껍게 쌓인 가격”입니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>지금 가격의 위치</th><th>해석</th><th>조심할 점</th></tr></thead>
+        <tbody>
+          <tr><td><b>POC 아래</b></td><td>POC 부근에서 산 사람들이 아직 본전 아래입니다. 위쪽에 매도 압력이 남아 있을 수 있습니다.</td><td>“본전 오면 팔겠다”는 물량이 많은 자리라, 가격이 POC에 가까워질수록 뚫기 어려울 수 있습니다.</td></tr>
+          <tr><td><b>POC 위</b></td><td>POC 부근에서 산 사람들이 이익 구간에 있습니다. 그 가격대는 오히려 지지선처럼 버틸 수 있습니다.</td><td>POC 아래로 다시 내려오면 지지가 깨진 것인지 확인해야 합니다.</td></tr>
+          <tr><td><b>POC와 멀리 떨어짐</b></td><td>그 사이에 두꺼운 매물대가 드문 구간입니다.</td><td>매물이 적으면 올라갈 때 막는 힘도 적지만, 내려올 때도 빠르게 밀릴 수 있습니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>화면 목록에는 현재가가 <b>최대 매물대(POC) 대비 15% 이상 아래</b>에 있을 때 <b>-15%</b> 형태의 배지가 붙습니다. “POC보다 꽤 아래까지 내려왔다”를 한눈에 찾기 위한 표시입니다.</p>
+    <div class="note"><b>용어 주의.</b> 여기서 말하는 POC는 거래량 분포의 최대 지점입니다. 표준편차·확률과는 다른 개념이고, 기간을 5년에서 1년으로 바꾸면 같은 종목이라도 POC 가격이 달라질 수 있습니다.</div>
+  </section>
+
+  <section class="block" id="s3">
+    <h2><span class="num">03</span>매물대 위치 — 바닥권·중간·상단</h2>
+    <p>POC 하나만 보면 “가장 두꺼운 자리”만 보이고, 그보다 아래에 얼마나 많은 물량이 쌓였는지는 알 수 없습니다. 그래서 <b>매물대 위치</b>를 함께 봅니다. 정의는 <b>현재가 이하 가격대에 쌓인 기간 거래량 비율</b>(누적 백분위)입니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>매물대 위치</th><th>기준</th><th>뜻</th></tr></thead>
+        <tbody>
+          <tr><td><b>🟢 바닥권</b></td><td class="num">30% 이하</td><td>기간 거래량의 70% 이상이 지금 가격보다 위에 쌓여 있습니다. 위에 물린 물량이 많은 자리입니다.</td></tr>
+          <tr><td><b>🟡 중간</b></td><td class="num">30% ~ 70%</td><td>위아래에 매물이 고루 있습니다.</td></tr>
+          <tr><td><b>🔴 상단</b></td><td class="num">70% 초과</td><td>기간 거래량의 대부분이 지금 가격 아래에 있습니다. 그 아래에서 산 사람들이 이익 구간입니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>“바닥권”이라는 이름 때문에 가격이 더는 못 내려갈 것 같지만, 실제 의미는 반대에 가깝습니다. <b>위에 산 사람들이 본전을 못 찾았으니 오를 때마다 매도가 나올 수 있고</b>, 반대로 아래에는 받쳐 줄 매물이 적어 조금만 팔려도 가격이 빨리 내려올 수 있습니다. “바닥권”은 사실 <b>위에 물린 물량이 많은 자리</b>입니다.</p>
+    <p>그래서 스크리너의 프리셋도 매물대 하나만 쓰지 않습니다. <b>‘매물대 하단 + 과매도’</b>는 매물대 위치 30% 이하와 RSI 35 이하를 함께 보고, <b>‘내 기준 전체 통과’</b>는 3년 흑자·영업이익×10&lt;시가총액·매물대 바닥권·평균단가 이하·RSI 35 이하를 전부 겹칩니다.</p>
+  </section>
+
+  <section class="block" id="s4">
+    <h2><span class="num">04</span>평균단가(VWAP) — 그 기간 산 사람들의 평균</h2>
+    <p><b>VWAP</b>는 보통 Volume-Weighted Average Price, 거래량 가중평균 가격을 말합니다. 스크리너에서는 <b>선택한 기간 일별 종가를 그날 거래량으로 가중해 평균 낸 값</b>입니다. 단순히 기간의 중간 가격을 보는 것이 아니라, 거래가 많이 일어난 날의 가격에 더 큰 힘을 줍니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>비교</th><th>계산</th><th>읽는 법</th></tr></thead>
+        <tbody>
+          <tr><td><b>POC</b></td><td>거래량이 가장 많았던 <b>한 가격대</b>의 중심</td><td>“가장 두꺼운 매물벽이 어디냐”</td></tr>
+          <tr><td><b>VWAP</b></td><td>기간 <b>전체</b> 거래량으로 가중한 종가 평균</td><td>“그 기간에 산 사람들의 평균 매입가가 대략 얼마냐”</td></tr>
+          <tr><td><b>현재가 vs VWAP</b></td><td>현재 종가 − VWAP</td><td>현재가가 VWAP보다 낮으면 그 기간 매수자의 평균보다 싸게 사는 셈입니다</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>예를 들어 기간 VWAP가 10,000원인데 현재가가 8,800원이면, 그 기간에 산 사람들의 평균 매입가보다 12% 아래에서 사는 셈입니다. 물론 “싸게 산다”가 “오른다”는 뜻은 아닙니다. VWAP 아래에 오래 머무른다는 것은 그 기간 산 사람들이 아직 손실 구간이라는 뜻이기도 합니다.</p>
+    <p>성과 검증 탭에서도 <b>‘평균단가 이하’</b>는 “현재가 ≤ 5년 평균단가” 조건으로 따로 집계됩니다. 어떤 조건이 실제로 어떻게 움직였는지 숫자로 확인하라고 만들어 둔 표입니다.</p>
+  </section>
+
+  <section class="block" id="s5">
+    <h2><span class="num">05</span>가상의 숫자로 직접 계산해 보기</h2>
+    <p>아래 표는 설명을 위한 <b>가상의 계산 예시</b>입니다(실제 종목이 아닙니다). 어떤 기간의 가격대별 거래량이 이렇게 쌓였다고 가정해 봅시다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>가격대 중심</th><th class="num">거래량</th><th class="num">비중</th><th>누적</th></tr></thead>
+        <tbody>
+          <tr><td>8,000원</td><td class="num">100,000주</td><td class="num">8.3%</td><td class="num">8.3%</td></tr>
+          <tr><td>9,000원</td><td class="num">300,000주</td><td class="num">25.0%</td><td class="num">33.3%</td></tr>
+          <tr><td><b>10,000원 (POC)</b></td><td class="num">500,000주</td><td class="num">41.7%</td><td class="num">75.0%</td></tr>
+          <tr><td>11,000원</td><td class="num">250,000주</td><td class="num">20.8%</td><td class="num">95.8%</td></tr>
+          <tr><td>12,000원</td><td class="num">50,000주</td><td class="num">4.2%</td><td class="num">100%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>POC</b> — 거래량이 가장 많은 10,000원 가격대가 POC입니다.</li>
+      <li><b>현재가가 8,800원이면</b> 현재가 이하에 쌓인 비중은 8,000원 구간의 8.3%뿐입니다 → <b>🟢 바닥권</b>. POC 대비로는 12% 아래라 –15% 배지는 아직 붙지 않습니다.</li>
+      <li><b>현재가가 9,200원이면</b> 8,000원+9,000원 구간을 합쳐 33.3% → <b>🟡 중간</b>입니다. 같은 “9천 원대”라도 9,000원 위인지 아래인지로 뱃지가 바뀝니다.</li>
+      <li><b>VWAP</b> = (8,000×100,000 + 9,000×300,000 + 10,000×500,000 + 11,000×250,000 + 12,000×50,000) ÷ 1,200,000 = <b>9,875원</b>입니다. 단순 평균(10,000원)보다 낮게 나오는데, 거래가 가장 많았던 10,000원 아래 구간의 거래량이 적지 않기 때문입니다.</li>
+    </ul>
+    <p>이처럼 POC·매물대 위치·VWAP는 서로 다른 질문에 답합니다. “가장 두꺼운 벽은 어디인가(POC)”, “위에 물린 물량은 얼마나 되는가(매물대 위치)”, “그 기간 산 사람들의 평균은 얼마인가(VWAP)”를 나란히 놓고 보는 것이 핵심입니다.</p>
+  </section>
+
+  <section class="block" id="s6">
+    <h2><span class="num">06</span>기간을 1~5년으로 바꿔 볼 때</h2>
+    <p>화면 위의 <b>1년~5년</b> 버튼을 누르면 매물대·POC·평균단가·차트가 그 기간 기준으로 다시 계산됩니다. 기본값이 5년인 이유는 짧은 기간만 보면 최근 급등락에 휘둘리기 쉽기 때문입니다. 5년으로 보면 그 종목이 크게 오르내린 자리가 모두 담겨 “지금 가격이 긴 흐름에서 어디쯤인지”를 보기 좋습니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>보고 싶은 것</th><th>기간</th><th>이렇게 읽기</th></tr></thead>
+        <tbody>
+          <tr><td>장기 흐름 속 위치</td><td><b>5년</b></td><td>기본값. 큰 매물벽과 장기 평균단가를 봅니다.</td></tr>
+          <tr><td>최근 몇 년간의 박스권</td><td>3년</td><td>최근 추세가 바뀐 자리와 그 이후 매물을 봅니다.</td></tr>
+          <tr><td>단기 수급</td><td>1~2년</td><td>최근 급등락 구간에서 물린 물량을 봅니다. 장기 POC와 다를 수 있습니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>같은 종목이 5년 기준으로는 🟡 중간인데 1년 기준으로는 🔴 상단일 수 있습니다. 어느 하나가 맞고 틀린 것이 아니라, <b>어떤 기간의 매수자를 기준으로 보느냐</b>의 차이입니다. 성과 검증 탭의 조건은 5년 매물대 기준으로 집계됩니다.</p>
+  </section>
+
+  <section class="block" id="s7">
+    <h2><span class="num">07</span>이 숫자만 믿으면 안 되는 이유</h2>
+    <ul>
+      <li><b>매물대는 매도 압력의 위치를 알려 줄 뿐 방향을 알려 주지 않습니다.</b> 바닥권에서도 계속 내려가는 종목은 얼마든지 있습니다.</li>
+      <li><b>수정주가 기준입니다.</b> 액면분할·배당락이 반영된 가격이라 과거 실제 체결가와 다를 수 있습니다.</li>
+      <li><b>종가 기준으로 쌓습니다.</b> 장중에 찍은 고가·저가의 거래량 분포까지 정밀하게 반영한 것은 아닙니다.</li>
+      <li><b>거래량이 급감한 구간은 왜곡될 수 있습니다.</b> 거래가 거의 없는 날은 가격대별 비중에 거의 영향을 주지 않습니다.</li>
+      <li>그래서 상세 화면을 열면 <b>최근 공시 4건·뉴스 3건·3년 실적·주요 수익원</b>을 함께 보도록 붙여 두었습니다. 숫자가 좋아도 유상증자·전환사채 공시가 있으면 이야기가 달라집니다.</li>
+    </ul>
+    <div class="note blue"><b>읽는 순서 추천.</b> ① 프리셋 ‘매물대 하단 + 과매도’로 후보를 줄이고 → ② 상세에서 POC·VWAP·기간별 위치를 비교하고 → ③ 최근 공시와 3년 실적을 확인한 뒤 → ④ 성과 검증 탭에서 같은 조건이 지난 기록에서 어떻게 움직였는지 확인합니다.</div>
+  </section>
+
+  <section class="block" id="faq">
+    <h2><span class="num">08</span>자주 묻는 질문</h2>
+    <details class="faq" open>
+      <summary>매물대 위치가 30% 이하(바닥권)인데 왜 계속 떨어지나요?</summary>
+      <div class="a"><p>매물대 위치는 “위에 물린 물량이 많다”는 뜻이지 “바닥이다”는 뜻이 아닙니다. 위에 매물이 두껍고 아래에 받쳐 줄 매물이 적으면, 조금만 팔려도 가격이 빠르게 밀립니다. 그래서 RSI·실적·공시를 같이 보도록 화면을 붙여 두었습니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>POC와 VWAP가 비슷한데 왜 둘 다 보나요?</summary>
+      <div class="a"><p>둘이 가까우면 거래가 가장 많았던 가격대가 평균 매입가와 크게 다르지 않다는 뜻입니다. 반대로 POC는 높은데 VWAP가 낮다면 거래가 특정 가격대에 몰렸는데 그 아래쪽 거래량도 많았다는 뜻이라, “가장 두꺼운 벽”과 “평균 매입가”가 다른 이야기를 합니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>기간을 바꾸면 조건 통과 종목도 바뀌나요?</summary>
+      <div class="a"><p>화면의 매물대·POC·평균단가·차트는 기간 버튼에 따라 바뀝니다. 다만 성과 검증 탭의 조건은 <b>5년 매물대 기준</b>으로 기록됩니다. 표의 조건 설명(“5년 누적 30% 이하”)을 함께 확인하세요.</p></div>
+    </details>
+    <details class="faq">
+      <summary>배지가 붙는 정확한 기준이 궁금해요.</summary>
+      <div class="a"><p>매물대 위치는 현재가 이하 가격대에 쌓인 기간 거래량 비율이고, 30% 이하 🟢 바닥권 · 30~70% 🟡 중간 · 70% 초과 🔴 상단입니다. ‘최대 매물대 대비 –15%’ 배지는 현재가가 POC보다 15% 이상 아래에 있음을 뜻합니다.</p></div>
+    </details>
+  </section>
+
+  <section class="block">
+    <div class="btn-row">
+      <a class="btn blue" href="https://stock.mohading.com/" target="_blank" rel="noopener">주식 스크리너에서 직접 보기 ↗</a>
+      <a class="btn ghost" href="../stock-guide.html">주식 가이드</a>
+      <a class="btn ghost" href="../glossary.html">용어 사전</a>
+      <a class="btn ghost" href="index.html">해설 모음</a>
+    </div>
+  </section>
+
+
+  <nav class="related" aria-label="관련 해설">
+    <h2>📚 이어서 읽으면 좋은 해설</h2>
+    <ul>
+      <li><a href="stock-rsi-double-bottom.html">RSI 쌍바닥·다이버전스+MACD 타점 기준</a> — 매물대 위치를 확인한 뒤 진입 시점을 보는 두 번째 기준</li>
+      <li><a href="stock-fundamentals-disclosure.html">3년 실적·배당·공시·주요 수익원 확인하기</a> — 숫자가 싸 보여도 공시에서 걸러야 하는 것들</li>
+      <li><a href="stock-backtest-guide.html">성과 검증 탭 승률·평균 수익률 제대로 해석하기</a> — 이 조건이 실제로 어떻게 움직였는지 읽는 법</li>
+    </ul>
+  </nav>
+
+  <p class="updated">최종 정리: 2026년 12월 23일</p>
+
+<div class="warn"><b>투자 유의.</b> 이 글은 모하딩 사이트에서 숫자를 어떻게 계산해 보여 주는지 설명한 참고 자료이며, 어떤 종목·코인도 추천하지 않습니다. 점수와 배지는 거래소·증권사의 공식 평가가 아닙니다. 투자 판단과 결과에 대한 책임은 투자자 본인에게 있습니다.</div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">모하딩 — 매일 쓰려고 만든 작은 도구들</p>
+    <nav aria-label="푸터 메뉴">
+      <a href="../">홈</a>
+      <a href="../alpha-guide.html">알파코인 스크리너</a>
+      <a href="../stock-guide.html">주식 스크리너</a>
+      <a href="../lunch-guide.html">점심 추천</a>
+      <a href="../typing/">레트로 타자</a>
+      <a href="index.html">해설 모음</a>
+      <a href="../glossary.html">용어 사전</a>
+      <a href="../about.html">소개</a>
+      <a href="../privacy.html">개인정보처리방침</a>
+      <a href="../disclaimer.html">투자 유의사항</a>
+      <a href="mailto:ljinseob@gmail.com">문의</a>
+    </nav>
+    <p class="copy">© 2026 mohading.com · 이 사이트의 내용은 투자 권유가 아닙니다.</p>
+  </div>
+</footer>
+
+</body>
+</html>

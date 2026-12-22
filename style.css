@@ -163,6 +163,55 @@ details.faq .a p:last-child{margin-bottom:0}
 .site-foot .copy{font-size:12.5px;margin-top:8px}
 .site-foot p{margin:0}
 
+/* 해설·가이드 (2026-12-23) */
+.guide-hero{padding:44px 0 26px}
+.breadcrumb{font-size:12.5px;color:var(--muted);margin:14px 0 0}
+.breadcrumb a{color:var(--muted)!important}
+.breadcrumb a:hover{color:var(--accent)!important}
+.keypoints{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:12px;padding:14px 18px;margin:18px 0}
+.keypoints b.kp-title{display:block;font-size:14px;font-weight:800;color:var(--accent);margin-bottom:4px}
+.keypoints ul{margin:0;padding-left:1.1em;font-size:14.5px;color:var(--ink-2)}
+.keypoints li{margin:.3em 0}
+.keypoints li b{color:var(--ink)}
+.toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px 14px 34px;margin:18px 0;font-size:14.5px;color:var(--ink-2)}
+.toc b{display:block;margin-left:-16px;font-size:14px;color:var(--ink);margin-bottom:2px}
+.toc li{margin:.22em 0}
+.toc a{color:var(--ink-2)!important;font-weight:600}
+.toc a:hover{color:var(--accent)!important}
+.guide-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+@media (max-width:700px){.guide-grid{grid-template-columns:1fr}}
+.guide-card{display:flex;flex-direction:column;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink)!important;box-shadow:var(--shadow)}
+.guide-card:hover{border-color:var(--accent-line)}
+.guide-card .tagline{font-size:11.5px;font-weight:800;color:var(--accent);letter-spacing:.01em}
+.guide-card b{font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+.guide-card span.desc{font-size:13px;color:var(--muted);line-height:1.55}
+.guide-card .meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+.related{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:28px 0 8px}
+.related h2{font-size:17px;margin-bottom:8px}
+.related ul{margin:0;padding-left:1.15em;font-size:14.5px;color:var(--ink-2)}
+.related li{margin:.35em 0}
+.related a{font-weight:700}
+.guide-nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.guide-nav a{font-size:12.5px;font-weight:700;background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--ink-2)!important}
+.guide-nav a:hover{border-color:var(--accent-line);color:var(--accent)!important}
+.article code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--card-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;word-break:break-word}
+.step-list{counter-reset:step;list-style:none;padding-left:0;margin:12px 0}
+.step-list li{counter-increment:step;position:relative;padding-left:32px;margin:.55em 0;color:var(--ink-2)}
+.step-list li::before{content:counter(step);position:absolute;left:0;top:.15em;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);font-size:12.5px;font-weight:800;display:grid;place-items:center}
+.glossary dt{font-weight:800;font-size:16px;color:var(--ink);margin-top:16px;scroll-margin-top:80px}
+.glossary dd{margin:4px 0 0;color:var(--ink-2);font-size:14.5px}
+.glossary dd .where,a.where{display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:6px;padding:1px 7px;margin-left:4px;vertical-align:middle}
+.glossary dt a.where{font-size:11px;font-weight:700}
+.block .guide-card{display:flex}
+.block p.small,.small{font-size:13px;color:var(--muted)}
+@media (max-width:520px){
+  .guide-hero{padding:28px 0 18px}
+  .hero h1{font-size:23px}
+  .keypoints{padding:12px 14px}
+  .toc{padding:12px 14px 12px 30px;font-size:14px}
+  .keypoints ul,.related ul{font-size:14px}
+}
+
 /* 유틸 */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .updated{font-size:12.5px;color:var(--muted);margin-top:10px}

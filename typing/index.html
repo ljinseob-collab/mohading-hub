@@ -56,11 +56,11 @@
   html, body {
     margin: 0;
     padding: 0;
-    height: 100%;
+    min-height: 100%;
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-ui);
-    overflow: hidden;
+    overflow-x: hidden;
   }
 
   .app {
@@ -1033,6 +1033,61 @@
     .drop-word { font-size: 17px; padding: 6px 12px; }
     .sentence-box { font-size: 22px; padding: 22px; }
   }
+
+  /* --- 게임 아래 설명 영역 (2026-12-23) --- */
+  .typing-guide {
+    background: var(--bg);
+    border-top: 1px solid var(--panel-border);
+    padding: 36px 16px 56px;
+    color: var(--text);
+  }
+  .tg-inner { max-width: 960px; margin: 0 auto; }
+  .tg-crumb { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
+  .tg-crumb a { color: var(--accent); text-decoration: none; font-weight: 700; }
+  .typing-guide h2 {
+    margin: 0 0 10px;
+    font-family: var(--font-ui);
+    font-size: 24px;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .tg-lead { margin: 0 0 20px; font-size: 15px; line-height: 1.75; color: var(--muted); max-width: 72ch; }
+  .tg-lead b { color: var(--text); }
+  .tg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 640px) { .tg-grid { grid-template-columns: 1fr; } }
+  .tg-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    min-width: 0;
+  }
+  .tg-card h3 { margin: 0 0 8px; font-size: 16.5px; color: var(--accent); font-weight: 800; }
+  .tg-card p { margin: 0 0 8px; font-size: 14px; line-height: 1.72; color: var(--text); word-break: keep-all; }
+  .tg-card p:last-child { margin-bottom: 0; }
+  .tg-card ul { margin: 4px 0 0; padding-left: 1.15em; font-size: 14px; line-height: 1.7; color: var(--muted); }
+  .tg-card li { margin: 3px 0; }
+  .tg-card li b { color: var(--text); }
+  .tg-card .tg-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 6px 0 4px; }
+  .tg-card .tg-tbl th, .tg-card .tg-tbl td { border-bottom: 1px solid var(--panel-border); padding: 6px 6px; text-align: left; vertical-align: top; }
+  .tg-card .tg-tbl th { color: var(--accent); font-weight: 700; white-space: nowrap; }
+  .tg-tbl-wrap { overflow-x: auto; }
+  .tg-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
+  .tg-links a {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px;
+    border-radius: 9px; border: 1px solid var(--accent); color: var(--accent);
+    font-size: 13.5px; font-weight: 800; text-decoration: none; background: var(--accent-dim);
+    touch-action: manipulation;
+  }
+  .tg-links a.plain { border-color: var(--panel-border); color: var(--text); background: var(--panel); }
+  .tg-links a:hover { filter: brightness(1.1); }
+  .tg-note { margin: 16px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+  @media (max-width: 420px) {
+    .typing-guide { padding: 28px 12px 44px; }
+    .typing-guide h2 { font-size: 20px; }
+    .tg-card { padding: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -1230,6 +1285,89 @@
     </form>
   </main>
 </div>
+
+<section class="typing-guide" id="guide" aria-label="모하딩 레트로 타자 게임 설명">
+  <div class="tg-inner">
+    <p class="tg-crumb"><a href="../">← 모하딩 홈</a> · <a href="../guides/index.html">해설 모음</a> · <a href="../glossary.html">용어 사전</a></p>
+    <h2>모하딩 레트로 타자 — 게임 규칙과 타자 연습법</h2>
+    <p class="tg-lead">모하딩 레트로 타자는 <b>산성비 타자 게임</b>과 <b>짧은 글 따라 치기</b> 두 가지 방식으로 한글 타자를 연습하는 무료 웹 게임입니다. 회원가입도 결제도 없고, 최고 점수·최고 타수는 이 브라우저에만 저장됩니다. 아래에는 게임 규칙과 점수 계산, 아이템, 연습 팁을 짧게 정리했습니다.</p>
+
+    <div class="tg-grid">
+      <article class="tg-card">
+        <h3>🌧️ 산성비 — 게임 규칙</h3>
+        <p>하늘에서 한글 단어가 하나씩 떨어집니다. <b>바닥에 닿기 전에 단어를 입력하고 Enter</b>를 누르면 맞힌 단어가 사라지고 점수가 오릅니다.</p>
+        <ul>
+          <li>목숨은 <b>5개</b>로 시작합니다. 단어가 바닥에 닿으면 하나 줄고, 0개가 되면 게임이 끝납니다.</li>
+          <li>점수가 오를수록 <b>단계(Lv.)</b>가 오르고, 단어가 나오는 간격이 짧아지고 떨어지는 속도가 빨라집니다.</li>
+          <li>점수 150점마다 단계가 하나 올라갑니다. (Lv.1 → 150점에 Lv.2 …)</li>
+        </ul>
+      </article>
+
+      <article class="tg-card">
+        <h3>🧮 점수 계산</h3>
+        <p>일반 단어를 맞히면 <b>10점 + 단어 길이 × 2점</b>을 받습니다. 예를 들어 네 글자 단어는 18점입니다.</p>
+        <ul>
+          <li>파랑(속도 느려짐)·노랑(전체 싹쓸이)·초록(목숨 +1) 단어는 맞히면 아이템이 발동합니다.</li>
+          <li>노랑 아이템은 화면에 남아 있던 단어 수 × 10점을 보너스로 더 줍니다.</li>
+          <li>최고 점수는 게임 오버 화면에서 볼 수 있고, 이 브라우저에 자동 저장됩니다.</li>
+        </ul>
+      </article>
+
+      <article class="tg-card">
+        <h3>🎁 아이템 세 가지</h3>
+        <div class="tg-tbl-wrap">
+          <table class="tg-tbl">
+            <thead><tr><th>색</th><th>효과</th><th>나올 확률</th></tr></thead>
+            <tbody>
+              <tr><td style="color:#4cc9f0;font-weight:700;">파랑</td><td>5초 동안 단어 속도와 등장 속도가 약 0.42배로 느려짐</td><td>약 8%</td></tr>
+              <tr><td style="color:#ffd166;font-weight:700;">노랑</td><td>화면의 단어를 모두 지우고 남은 단어 수 × 10점 보너스</td><td>약 6%</td></tr>
+              <tr><td style="color:#38ef7d;font-weight:700;">초록</td><td>목숨 +1 (최대 5개, 목숨이 가득 차면 등장하지 않음)</td><td>약 5%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>아이템 단어도 일반 단어와 같이 입력하고 Enter를 누르면 됩니다.</p>
+      </article>
+
+      <article class="tg-card">
+        <h3>📝 짧은 글 — 12문장 연습</h3>
+        <p>상단의 <b>📝 짧은 글</b> 탭에서는 속담·투자·직장인·격언·일상 주제의 문장을 그대로 따라 칩니다. <b>12문장을 한 라운드</b>로 타수와 정확도를 잽니다.</p>
+        <ul>
+          <li><b>타수(CPM)</b> — 한글 음절은 받침이 없으면 2타, 있으면 3타, 영문·숫자·공백은 1타로 세어 <b>자모 수 ÷ 경과 시간(분)</b>을 계산합니다.</li>
+          <li><b>정확도</b> — 입력한 글자 중 목표 문장과 일치한 글자의 비율입니다. 맞은 글자는 초록, 틀린 글자는 빨강으로 표시됩니다.</li>
+          <li>문장을 정확히 다 쳤을 때 그 라운드의 타수가 <b>최고 타수</b>로 저장됩니다.</li>
+        </ul>
+      </article>
+
+      <article class="tg-card">
+        <h3>🏆 실시간 순위표</h3>
+        <p>게임이 끝나면 닉네임(1~12자)과 점수를 등록해 <b>TOP 100 순위표</b>에 오를 수 있습니다. 순위표는 🌧️ 산성비와 📝 짧은 글 두 탭으로 나뉩니다.</p>
+        <ul>
+          <li>산성비는 <b>점수 순</b>, 짧은 글은 <b>타수 × 정확도</b> 순으로 정렬합니다.</li>
+          <li>예를 들어 300타·정확도 95%는 285, 250타·정확도 98%는 245입니다. 빠르지만 틀린 쪽보다 조금 느려도 정확한 쪽이 위에 올라갑니다.</li>
+          <li>순위표에 제출한 닉네임과 점수만 순위표 서버에 저장됩니다.</li>
+        </ul>
+      </article>
+
+      <article class="tg-card">
+        <h3>⌨️ 타자 속도·정확도 올리는 팁</h3>
+        <ul>
+          <li><b>정확도 95% 이상을 유지하는 속도</b>에서 시작해 조금씩 올립니다. 오타를 고치는 시간을 더하면 무작정 빠른 타자가 손해일 수 있습니다.</li>
+          <li><b>하루 5~10분</b> — 짧은 글 12문장 한 라운드를 두 번, 산성비 한 판이면 충분합니다.</li>
+          <li>받침 있는 긴 문장은 <b>짧은 글 모드</b>로, 빠르게 찾아 치는 연습은 <b>산성비</b>로 합니다.</li>
+          <li>손가락은 홈 포지션에 두고, 자주 틀리는 글자를 적어 원인을 확인합니다.</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="tg-links">
+      <a href="../guides/typing-speed-tips.html">타자 속도·정확도 올리는 법 전체 해설 →</a>
+      <a class="plain" href="../guides/index.html">해설 모음</a>
+      <a class="plain" href="../glossary.html">용어 사전</a>
+      <a class="plain" href="../about.html">소개</a>
+    </div>
+    <p class="tg-note">이 화면은 모하딩(mohading.com)의 무료 도구입니다. 게임 단어·문장은 사이트에 내장돼 있고, 최고 점수·최고 타수는 브라우저 저장소(localStorage)에만 저장됩니다. 자세한 내용은 <a href="../privacy.html" style="color:var(--muted);">개인정보처리방침</a>을 봐 주세요. · 최종 정리: 2026년 12월 23일</p>
+  </div>
+</section>
 
 <script>
 (() => {
@@ -2335,7 +2473,7 @@
     if (window.innerHeight > baseHeight) baseHeight = window.innerHeight;
     syncViewport();
   });
-  mainInput.addEventListener("focus", () => setTimeout(syncViewport, 120));
+  mainInput.addEventListener("focus", () => { try { window.scrollTo(0, 0); } catch (e) {} setTimeout(syncViewport, 120); });
   mainInput.addEventListener("blur", () => setTimeout(syncViewport, 120));
   syncViewport();
 })();

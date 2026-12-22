@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>로스 카메론 RSI 쌍바닥·다이버전스+MACD 타점 기준 — 주식 스크리너 해설 | 모하딩</title>
+<meta name="description" content="모하딩 주식 스크리너에 구현한 RSI(14) 쌍바닥 확정·예비, 쌍봉 과열, 다이버전스+MACD 골든크로스 조건과 진입가·손절가·목표가(손익비 1:2) 계산법을 정리했습니다.">
+<link rel="canonical" href="https://mohading.com/guides/stock-rsi-double-bottom.html">
+<meta property="og:title" content="로스 카메론 RSI 쌍바닥·다이버전스+MACD 타점 기준">
+<meta property="og:description" content="볼린저 밴드 이탈 → 상승 장악형 → 두 번째 바닥 → 양봉 마감. 화면의 🎯 로스 카메론 타점 박스가 어떤 봉으로 계산되는지 설명합니다.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mohading.com/guides/stock-rsi-double-bottom.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#f5f6f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a800'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23121820'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8762790342501585" crossorigin="anonymous"></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-15WVY98YQD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-15WVY98YQD');
+</script>
+<!-- Cloudflare Web Analytics -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d3dffadf98474ff8826a63c6c28564a6"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="logo" href="../">모하딩 <span>mohading.com</span></a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <a href="../alpha-guide.html">알파코인</a>
+      <a href="../stock-guide.html">주식</a>
+      <a href="../lunch-guide.html">점심</a>
+      <a href="../typing/">타자</a>
+      <a href="index.html">해설</a>
+      <a href="../glossary.html">용어</a>
+      <a href="../about.html">소개</a>
+      <a class="ext" href="https://mohading.tistory.com/" target="_blank" rel="noopener">블로그 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap article">
+
+  <nav class="breadcrumb" aria-label="위치"><a href="../index.html">홈</a> › <a href="index.html">해설 모음</a> › 주식 스크리너 · RSI 쌍바닥</nav>
+
+  <section class="hero guide-hero">
+    <span class="eyebrow">주식 스크리너 해설 02 · RSI 쌍바닥</span>
+    <h1>로스 카메론 RSI 쌍바닥·<br>다이버전스+MACD 타점 기준</h1>
+    <p class="lead">매물대가 “어디에 물량이 쌓였나”를 본다면, RSI 쌍바닥은 <b>“과매도에서 방향이 바뀌는 자리가 잡혔나”</b>를 봅니다. 모하딩 주식 스크리너는 5년 일봉으로 이 패턴을 계산해 프리셋·배지·타점 박스로 보여 줍니다. 이 글은 그 계산 규칙과 화면을 읽는 법을 정리했습니다.</p>
+    <div class="btn-row">
+      <a class="btn blue" href="https://stock.mohading.com/" target="_blank" rel="noopener">주식 스크리너 열기 ↗</a>
+      <a class="btn ghost" href="stock-volume-profile-vwap.html">01 매물대·VWAP</a>
+    </div>
+    <div class="guide-nav" aria-label="주식 해설 바로가기">
+      <a href="stock-volume-profile-vwap.html">매물대·VWAP</a>
+      <a href="stock-rsi-double-bottom.html">RSI 쌍바닥</a>
+      <a href="stock-fundamentals-disclosure.html">3년 실적·공시</a>
+      <a href="stock-backtest-guide.html">성과 검증 읽기</a>
+    </div>
+  </section>
+
+  <div class="keypoints">
+    <b class="kp-title">핵심 요약</b>
+    <ul>
+      <li>화면 상단 프리셋 <b>🎯 RSI 쌍바닥</b>(확정·예비)과 <b>📈 다이버전스+MACD</b>가 이 기준을 씁니다. 목록 배지는 🎯 쌍바닥 확정 · 👀 쌍바닥 예비 · ⚠️ 쌍봉 과열입니다.</li>
+      <li><b>쌍바닥 확정</b>은 최근 20거래일 안에서 ① RSI≤30·볼린저 하단 이탈 → ② 8거래일 안 상승 장악형 양봉 → ③ 하단 안쪽에서 다시 눌린 두 번째 바닥(첫 바닥보다 2% 넘게 낮지 않음) → ④ 최근 3거래일 안 양봉 마감, 네 단계를 모두 갖춘 경우입니다.</li>
+      <li><b>다이버전스+MACD</b>는 최근 20거래일 두 저점에서 <b>주가는 낮아지고 RSI 저점은 높아지는</b> 모양에, 최근 5거래일 안 MACD(12,26,9) 골든크로스와 상승 장악형 양봉이 함께 나온 경우입니다.</li>
+      <li>타점은 <b>진입가 = 현재 종가, 손절가 = 상승 장악형 양봉의 저점, 목표가 = 진입가 + 2×(진입가−손절가)</b>로 손익비 1:2를 맞춥니다.</li>
+      <li>이 신호는 “오른다”는 예측이 아니라 <b>자리</b>를 표시합니다. 손절 기준과 리스크 비중(예: 시드의 2%)을 먼저 정하고 보는 것이 기본입니다.</li>
+    </ul>
+  </div>
+
+  <ol class="toc">
+    <b>이 글의 순서</b>
+    <li><a href="#s1">쓰인 지표 세 가지 — RSI·볼린저 밴드·MACD</a></li>
+    <li><a href="#s2">쌍바닥 확정 — 네 단계 규칙</a></li>
+    <li><a href="#s3">쌍바닥 예비·쌍봉·다이버전스</a></li>
+    <li><a href="#s4">진입가·손절가·목표가(손익비 1:2)</a></li>
+    <li><a href="#s5">화면에서 어디를 보나</a></li>
+    <li><a href="#s6">리스크 관리 — 시드 2%와 포지션 크기</a></li>
+    <li><a href="#s7">한계와 주의점</a></li>
+    <li><a href="#faq">자주 묻는 질문</a></li>
+  </ol>
+
+  <section class="block" id="s1">
+    <h2><span class="num">01</span>쓰인 지표 세 가지 — RSI·볼린저 밴드·MACD</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>지표</th><th>이 화면에서의 계산</th><th>무엇을 보나</th></tr></thead>
+        <tbody>
+          <tr><td><b>RSI(14)</b></td><td>일별 종가 기준 <b>와일더 방식 14일</b> 상대강도지수. 스크리너의 기존 RSI와 같은 값입니다.</td><td>30 이하를 과매도, 70 이상을 과매수로 봅니다. “최근 하락이 과했는지”를 숫자로 봅니다.</td></tr>
+          <tr><td><b>볼린저 밴드</b></td><td><b>20일 단순이동평균 ± 2σ</b>(종가 기준, 모표준편차)</td><td>종가가 하단 아래로 이탈했다가 안쪽으로 돌아오는지를 봅니다.</td></tr>
+          <tr><td><b>MACD(12,26,9)</b></td><td>12일 EMA − 26일 EMA를 MACD 선으로 보고, 그 선의 9일 EMA를 신호선으로 봅니다.</td><td>MACD 선이 신호선을 아래에서 위로 뚫으면(골든크로스) 하락 흐름이 꺾이는 후보로 봅니다.</td></tr>
+          <tr><td><b>장악형 양봉</b></td><td>직전 캔들이 음봉이고, 지금 캔들의 몸통이 직전 음봉 몸통을 감싸는 양봉</td><td>과매도 자리에서 사려는 힘이 들어온 첫 흔적입니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>로스 카메론 스타일로 알려진 RSI 쌍바닥 매매법의 뼈대는 간단합니다. <b>과매도로 밀린 자리에서 첫 반등이 나오고, 다시 눌렸을 때 첫 바닥을 지키면 들어간다</b>는 것입니다. 화면은 그 뼈대를 사람 눈이 아니라 봉의 조건으로 옮겨 적었습니다. 모든 계산에 시가·고가·저가가 필요해서, 초기 형식처럼 종가만 있는 종목은 신호를 만들지 않습니다.</p>
+  </section>
+
+  <section class="block" id="s2">
+    <h2><span class="num">02</span>쌍바닥 확정 — 네 단계 규칙</h2>
+    <p><b>최근 20거래일</b> 안에서 아래 네 단계가 차례대로 나와야 합니다.</p>
+    <ol class="step-list">
+      <li><b>첫 바닥</b> — RSI가 30 이하이면서 <b>종가가 볼린저 하단 아래</b>로 이탈한 봉</li>
+      <li><b>첫 반등</b> — 첫 바닥 뒤 <b>8거래일 안</b>에 나타난 <b>상승 장악형 양봉</b>(직전 음봉 몸통을 감싸는 양봉)</li>
+      <li><b>두 번째 바닥</b> — 장악형 양봉 뒤에 볼린저 하단 <b>안쪽</b>(종가 ≥ 하단)에서 다시 눌린 자리. 이때 저점이 첫 바닥보다 <b>2% 넘게 낮지 않아야</b> 이중 바닥으로 인정합니다.</li>
+      <li><b>마무리</b> — 두 번째 바닥 뒤 <b>최근 3거래일 안</b>에 양봉으로 마감</li>
+    </ol>
+    <div class="warn"><b>무효 조건.</b> 현재가가 첫 반등(상승 장악형 양봉)의 <b>저점 아래로 내려왔으면</b> 패턴이 깨진 것으로 보고 신호를 버립니다. ‘쌍바닥’은 첫 바닥이 지켜졌을 때만 의미가 있기 때문입니다.</div>
+    <p>왜 굳이 네 단계를 다 따지냐면, “RSI 30 이하면 다 바닥”이라는 식이면 하락하는 칼날을 계속 잡게 되기 때문입니다. 볼린저 하단 이탈(과매도) → 장악형 양봉(반등 힘) → 두 번째 바닥(지지 확인) → 양봉 마감(재확인)을 차례로 요구해, <b>과매도 뒤 실제로 방향이 바뀐 자리</b>만 남기려는 것입니다.</p>
+  </section>
+
+  <section class="block" id="s3">
+    <h2><span class="num">03</span>쌍바닥 예비·쌍봉·다이버전스</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>신호</th><th>조건</th><th>화면 표시</th></tr></thead>
+        <tbody>
+          <tr><td><b>👀 쌍바닥 예비</b></td><td>첫 바닥과 상승 장악형 양봉까지만 나온 상태. 첫 바닥이 <b>최근 10거래일 안</b>에 있어야 합니다. 현재가가 장악형 양봉 저점 아래면 무효.</td><td>목록 배지 ‘👀 쌍바닥 예비’</td></tr>
+          <tr><td><b>🎯 쌍바닥 확정</b></td><td>위 01의 네 단계를 모두 충족</td><td>목록 배지 ‘🎯 쌍바닥 확정’</td></tr>
+          <tr><td><b>⚠️ 쌍봉 과열</b></td><td>최근 20거래일 안에서 ① RSI≥70·볼린저 상단 위로 돌파 → ② 하락 장악형 음봉 → ③ 볼린저 상단 안쪽에서 만든 두 번째 고점(첫 고점보다 2% 넘게 높지 않음)</td><td>매수 신호와 반대 — 과열·차익 실현을 경계하는 표시</td></tr>
+          <tr><td><b>📈 다이버전스+MACD</b></td><td>최근 20거래일 안 두 저점에서 <b>주가 저점은 낮아지고 RSI 저점은 높아지며</b>(두 저점 사이 최소 3봉, RSI 저점이 1포인트 이상 높음), 최근 5거래일 안 <b>MACD 골든크로스</b>와 <b>상승 장악형 양봉</b>이 함께 나온 경우</td><td>목록 배지와 상세 ‘로스 카메론 타점’</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>다이버전스</b>는 “가격은 더 낮아졌는데 하락 힘(RSI)은 약해졌다”는 뜻입니다. 예를 들어 주가가 10,000원 → 9,500원으로 내려갔는데 RSI 저점은 26 → 31로 높아졌다면, 같은 하락이라도 매도 힘이 줄고 있다는 신호로 봅니다. 여기에 MACD 골든크로스와 장악형 양봉을 더해 “말로만 반등이 아니라 실제 봉으로 돌아섰는지”를 확인합니다.</p>
+  </section>
+
+  <section class="block" id="s4">
+    <h2><span class="num">04</span>진입가·손절가·목표가(손익비 1:2)</h2>
+    <p>상세 화면의 <b>🎯 로스 카메론 타점</b> 박스는 쌍바닥 확정 또는 다이버전스 신호가 뜬 종목에 아래 세 가격을 보여 줍니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>구분</th><th>계산</th><th>뜻</th></tr></thead>
+        <tbody>
+          <tr><td><b>진입가</b></td><td>현재 종가</td><td>신호가 확인된 날 종가를 기준으로 잡습니다.</td></tr>
+          <tr><td><b>손절가</b></td><td>상승 장악형 양봉의 <b>저점</b>. 그 봉의 저점을 읽을 수 없을 때만 볼린저 하단을 씁니다.</td><td>이 가격 아래로 내려가면 패턴이 무효라고 본 자리입니다.</td></tr>
+          <tr><td><b>목표가</b></td><td>진입가 + 2 × (진입가 − 손절가)</td><td>손익비 1:2. 손절폭의 두 배만큼 오르는 것을 1차 목표로 둡니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>손절가가 진입가보다 위이거나 같으면 계산이 성립하지 않으므로, 그 경우에는 <b>진입가의 3% 아래</b>를 손절가로 둡니다. 국내 종목은 원 단위(손절가는 아래로 내림), 미국 종목은 달러 소수 둘째 자리로 반올림합니다.</p>
+    <div class="note"><b>가상의 계산 예시.</b> 첫 바닥 뒤 상승 장악형 양봉의 저점이 9,300원이고, 이후 두 번째 바닥을 지키며 현재 종가가 9,800원이라면 — 진입가 9,800원, 손절가 9,300원(리스크 500원), 목표가 9,800 + 2×500 = <b>10,800원</b>입니다. 손익비는 (10,800−9,800) ÷ (9,800−9,300) = 1:2입니다.</div>
+    <p>목표가에 닿으면 무조건 팔라는 뜻은 아닙니다. 이 박스는 <b>“최소한 손익비 1:2가 나오는 자리인지”</b>를 거르는 장치이고, 실제 청산은 본인 규칙(분할 매도·이동 손절 등)으로 정합니다.</p>
+  </section>
+
+  <section class="block" id="s5">
+    <h2><span class="num">05</span>화면에서 어디를 보나</h2>
+    <ul>
+      <li><b>상단 프리셋</b> — <b>🎯 RSI 쌍바닥</b>은 확정·예비 종목을, <b>📈 다이버전스+MACD</b>는 다이버전스 신호 종목을 모아 보여 줍니다. 국내·미국 탭 모두 있습니다.</li>
+      <li><b>목록 배지</b> — 🎯 쌍바닥 확정 · 👀 쌍바닥 예비 · ⚠️ 쌍봉 과열. 기존의 ‘내 기준 전체 통과’(3년 흑자·영업익×10&lt;시총·매물대 바닥권·평균단가 이하·RSI≤35)는 그대로 따로 동작하므로, 두 기준을 겹쳐 보려면 프리셋과 검색을 같이 쓰면 됩니다.</li>
+      <li><b>상세 화면</b> — 🎯 로스 카메론 타점(진입·손절·목표) 박스와 최근 공시·3년 실적을 함께 봅니다.</li>
+      <li><b>참고 수치</b> — 2026-12-21 종가 기준으로 국내 확정 40·예비 8이었습니다. 신호 수는 장마다 매일 달라집니다.</li>
+      <li><b>성과 검증</b> — 아직 성과 검증 탭의 승률 표에는 이 카메론 신호가 들어가 있지 않습니다. 쌓인 기록으로 검증하려면 별도 작업이 필요합니다.</li>
+    </ul>
+  </section>
+
+  <section class="block" id="s6">
+    <h2><span class="num">06</span>리스크 관리 — 시드 2%와 포지션 크기</h2>
+    <p>이 매매법에서 자주 함께 언급되는 규칙이 <b>“한 번에 시드의 2%만 잃게 산다”</b>입니다. 신호가 맞았는지 틀렸는지보다, 틀렸을 때 계좌가 버티는지가 먼저라는 뜻입니다. 계산은 간단합니다.</p>
+    <ol class="step-list">
+      <li>감당할 손실 = 시드 × 2%. 예: 시드 1,000만 원이면 <b>20만 원</b>.</li>
+      <li>1주당 리스크 = 진입가 − 손절가. 예: 9,800 − 9,300 = <b>500원</b>.</li>
+      <li>살 수 있는 수량 = 20만 원 ÷ 500원 = <b>400주</b>.</li>
+      <li>주문 금액 = 400주 × 9,800원 = <b>392만 원</b>(시드의 39%).</li>
+    </ol>
+    <p>같은 시드라도 손절폭이 넓으면 수량이 줄고, 좁으면 늘어납니다. 중요한 것은 “목표가가 2배니까 많이 산다”가 아니라 <b>손절가까지 왔을 때 잃는 금액을 20만 원으로 고정</b>하는 것입니다. 손절폭이 너무 넓어 주문 금액이 부담되면, 그 자리는 건너뛰는 선택도 규칙 안에 있습니다.</p>
+    <div class="note blue"><b>한 종목에 몰지 않기.</b> 시드의 2%는 한 번의 거래 기준입니다. 같은 날 쌍바닥 신호가 여러 종목에 떴다고 전부 2%씩 사면 전체 리스크는 금세 커집니다. 총 노출도 따로 정해 두는 편이 안전합니다.</div>
+  </section>
+
+  <section class="block" id="s7">
+    <h2><span class="num">07</span>한계와 주의점</h2>
+    <ul>
+      <li><b>확정 신호도 자리가 깨질 수 있습니다.</b> 패턴은 “과매도 뒤 반등이 확인됐다”는 과거의 사실이고, 미래의 방향을 보장하지 않습니다.</li>
+      <li><b>일봉 종가 기준입니다.</b> 장중에 손절가를 찍고 다시 올라와도, 계산은 종가로 합니다. 장중 주문은 본인 기준을 따로 정해야 합니다.</li>
+      <li><b>거래량이 적은 종목은 신호가 잘 생기고 잘 깨집니다.</b> 체결이 얇으면 몇 주로도 봉 모양이 바뀝니다.</li>
+      <li><b>상장 초기 종목은 볼린저·MACD 계산에 필요한 봉이 부족할 수 있습니다.</b> 필요한 봉 수가 모이지 않으면 신호를 만들지 않습니다.</li>
+      <li><b>공시·실적 확인은 필수입니다.</b> 차트가 좋아도 유상증자·전환사채·횡령 같은 공시가 있으면 패턴의 의미가 달라집니다.</li>
+    </ul>
+  </section>
+
+  <section class="block" id="faq">
+    <h2><span class="num">08</span>자주 묻는 질문</h2>
+    <details class="faq" open>
+      <summary>쌍바닥 예비와 확정은 뭐가 다른가요?</summary>
+      <div class="a"><p>예비는 “과매도 이탈 뒤 장악형 양봉까지 나왔지만 두 번째 바닥과 양봉 마감은 아직”인 상태입니다. 기다리면 확정으로 바뀌거나, 장악형 양봉 저점 아래로 내려가면 사라집니다. 확정은 네 단계를 모두 갖춘 상태입니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>다이버전스는 왜 MACD 골든크로스까지 요구하나요?</summary>
+      <div class="a"><p>RSI 다이버전스만 보면 “하락이 약해지는 중”일 뿐 아직 하락이 끝난 것은 아닐 수 있습니다. 최근 5거래일 안에 MACD 골든크로스와 상승 장악형 양봉이 같이 나와야 “가격도 실제로 돌아섰다”고 보기 때문에 함께 확인합니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>손절가가 진입가보다 위로 나오면요?</summary>
+      <div class="a"><p>그런 경우는 계산이 성립하지 않으므로 화면에서 자동으로 진입가의 3% 아래를 손절가로 둡니다. 목표가는 그 손절가를 기준으로 손익비 1:2가 되게 다시 계산됩니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>쌍봉 과열은 어떻게 쓰나요?</summary>
+      <div class="a"><p>보유 종목을 정리할지, 추격 매수를 참을지 판단하는 경고로 봅니다. 매수 신호가 아니라 반대 방향의 표시입니다.</p></div>
+    </details>
+    <details class="faq">
+      <summary>이 신호의 승률은 성과 검증 탭에서 볼 수 있나요?</summary>
+      <div class="a"><p>아직 안 됩니다. 성과 검증 탭은 매물대·RSI·평균단가·실적·배당·과매도 반등·거래량 배수 조건을 집계하고 있고, 카메론 신호의 승률 추적은 아직 붙이지 않았습니다. 신호의 성적을 주장하지 않고, 자리와 타점만 계산해 보여 주는 단계입니다.</p></div>
+    </details>
+  </section>
+
+  <section class="block">
+    <div class="btn-row">
+      <a class="btn blue" href="https://stock.mohading.com/" target="_blank" rel="noopener">주식 스크리너에서 프리셋 보기 ↗</a>
+      <a class="btn ghost" href="../stock-guide.html">주식 가이드</a>
+      <a class="btn ghost" href="../glossary.html">용어 사전</a>
+      <a class="btn ghost" href="index.html">해설 모음</a>
+    </div>
+  </section>
+
+
+  <nav class="related" aria-label="관련 해설">
+    <h2>📚 이어서 읽으면 좋은 해설</h2>
+    <ul>
+      <li><a href="stock-volume-profile-vwap.html">매물대(POC)와 평균단가(VWAP) 읽는 법</a> — 진입 전에 위에 물린 물량과 평균 매입가를 확인하는 기본</li>
+      <li><a href="stock-backtest-guide.html">성과 검증 탭 승률·평균 수익률 제대로 해석하기</a> — 조건이 실제로 어떻게 움직였는지 숫자로 확인하는 법</li>
+      <li><a href="alpha-squeeze-funding-oi.html">숏스퀴즈 신호(펀딩비·미결제약정 OI) 이해와 주의점</a> — 알파코인 쪽 반대 방향 압력 신호 보기</li>
+    </ul>
+  </nav>
+
+  <p class="updated">최종 정리: 2026년 12월 23일</p>
+
+<div class="warn"><b>투자 유의.</b> 이 글은 모하딩 사이트에서 숫자를 어떻게 계산해 보여 주는지 설명한 참고 자료이며, 어떤 종목·코인도 추천하지 않습니다. 점수와 배지는 거래소·증권사의 공식 평가가 아닙니다. 투자 판단과 결과에 대한 책임은 투자자 본인에게 있습니다.</div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">모하딩 — 매일 쓰려고 만든 작은 도구들</p>
+    <nav aria-label="푸터 메뉴">
+      <a href="../">홈</a>
+      <a href="../alpha-guide.html">알파코인 스크리너</a>
+      <a href="../stock-guide.html">주식 스크리너</a>
+      <a href="../lunch-guide.html">점심 추천</a>
+      <a href="../typing/">레트로 타자</a>
+      <a href="index.html">해설 모음</a>
+      <a href="../glossary.html">용어 사전</a>
+      <a href="../about.html">소개</a>
+      <a href="../privacy.html">개인정보처리방침</a>
+      <a href="../disclaimer.html">투자 유의사항</a>
+      <a href="mailto:ljinseob@gmail.com">문의</a>
+    </nav>
+    <p class="copy">© 2026 mohading.com · 이 사이트의 내용은 투자 권유가 아닙니다.</p>
+  </div>
+</footer>
+
+</body>
+</html>
