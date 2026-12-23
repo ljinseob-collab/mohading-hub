@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-<title>모하딩 레트로 타자 — 산성비·짧은 글 타자 연습 | mohading.com</title>
-<meta name="description" content="하늘에서 떨어지는 단어를 바닥에 닿기 전에 입력하는 산성비 타자 게임과, 속담·짧은 글 12문장을 이어 치는 연습. 회원가입 없이 무료로 즐기고, 산성비 점수와 짧은 글 12문장 평균 타수·정확도를 닉네임으로 실시간 TOP 100 순위표에 올릴 수 있습니다.">
+<title>모하딩 레트로 타자 — 짧은 글·산성비 타자 연습 | mohading.com</title>
+<meta name="description" content="짧은 글 5문장을 따라 치며 타수·정확도를 재는 연습과, 하늘에서 떨어지는 단어를 바닥에 닿기 전에 입력하는 산성비 타자 게임. 회원가입 없이 무료로 즐기고, 산성비 점수와 짧은 글 5문장 평균 타수·정확도를 닉네임으로 실시간 TOP 100 순위표에 올릴 수 있습니다.">
 <link rel="canonical" href="https://mohading.com/typing/">
-<meta property="og:title" content="모하딩 레트로 타자 — 산성비·짧은 글 연습">
-<meta property="og:description" content="떨어지는 단어를 받아치는 산성비 타자 게임과 짧은 글 12문장 따라 치기. 끝나면 닉네임으로 실시간 TOP 100 순위표에 도전할 수 있습니다.">
+<meta property="og:title" content="모하딩 레트로 타자 — 짧은 글·산성비 연습">
+<meta property="og:description" content="짧은 글 5문장 따라 치기와 떨어지는 단어를 받아치는 산성비 타자 게임. 끝나면 닉네임으로 실시간 TOP 100 순위표에 도전할 수 있습니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mohading.com/typing/">
 <meta property="og:locale" content="ko_KR">
@@ -769,7 +769,7 @@
     color: var(--accent);
   }
 
-  /* 짧은 글 12문장 결과 요약 — 평균 타수 · 평균 정확도 · 유효 점수 */
+  /* 짧은 글 5문장 결과 요약 — 평균 타수 · 평균 정확도 · 유효 점수 */
   .quote-score {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -966,7 +966,7 @@
   }
 
   .app.kb-open .sentence-view {
-    /* 위쪽 여백은 미니 HUD(3/12 · 380타 · 96%)가 앉을 자리 */
+    /* 위쪽 여백은 미니 HUD(3/5 · 380타 · 96%)가 앉을 자리 */
     padding: 17px 10px 6px;
     gap: 6px;
   }
@@ -1099,16 +1099,16 @@
       <h1 class="brand-title">모하딩 레트로 타자</h1>
     </div>
     <div class="mode-tabs">
-      <button class="tab-btn active" id="tabRain" type="button">🌧️ 산성비</button>
-      <button class="tab-btn" id="tabSentence" type="button">📝 짧은 글</button>
+      <button class="tab-btn active" id="tabSentence" type="button">📝 짧은 글</button>
+      <button class="tab-btn" id="tabRain" type="button">🌧️ 산성비</button>
     </div>
     <button class="icon-btn" id="rankBtn" type="button" title="실시간 순위표" aria-label="실시간 TOP 100 순위표 보기">🏆</button>
     <button class="icon-btn" id="soundBtn" type="button" title="효과음 켜기/끄기" aria-label="효과음 켜기/끄기">🔊</button>
   </header>
 
-  <p class="sr-only">모하딩 레트로 타자는 두 가지 방식으로 타자를 연습하는 무료 웹 게임입니다. 산성비 모드에서는 하늘에서 떨어지는 단어를 바닥에 닿기 전에 입력하고 Enter를 누르며, 짧은 글 모드에서는 속담·직장인 한 줄을 그대로 따라 치면서 타수와 정확도를 잽니다. 점수와 최고 기록은 이 브라우저에 저장되고, 게임이 끝나면 닉네임을 적어 실시간 TOP 100 순위표에 올릴 수 있습니다.</p>
+  <p class="sr-only">모하딩 레트로 타자는 두 가지 방식으로 타자를 연습하는 무료 웹 게임입니다. 처음 열면 짧은 글 모드가 보이며 속담·직장인 한 줄 5문장을 그대로 따라 치면서 타수와 정확도를 잽니다. 산성비 모드에서는 하늘에서 떨어지는 단어를 바닥에 닿기 전에 입력하고 Enter를 누릅니다. 점수와 최고 기록은 이 브라우저에 저장되고, 게임이 끝나면 닉네임을 적어 실시간 TOP 100 순위표에 올릴 수 있습니다.</p>
 
-  <section class="hud" id="hudRain">
+  <section class="hud" id="hudRain" style="display:none;">
     <div class="hud-card">
       <span class="hud-label">점수</span>
       <span class="hud-val accent" id="scoreVal">0</span>
@@ -1127,7 +1127,7 @@
     </div>
   </section>
 
-  <section class="hud" id="hudSentence" style="display:none;">
+  <section class="hud" id="hudSentence">
     <div class="hud-card">
       <span class="hud-label">현재 타수</span>
       <span class="hud-val accent" id="cpmVal">0타</span>
@@ -1138,7 +1138,7 @@
     </div>
     <div class="hud-card">
       <span class="hud-label">완료 문장</span>
-      <span class="hud-val" id="doneVal">0/12</span>
+      <span class="hud-val" id="doneVal">0/5</span>
     </div>
     <div class="hud-card">
       <span class="hud-label">최고 타수</span>
@@ -1152,12 +1152,12 @@
       <span><b id="miniScore">0</b>점<span class="mh-sep">·</span><span class="mh-lv" id="miniLevel">Lv.1</span></span>
       <span class="mh-lives" id="miniLives">♥♥♥♥♥</span>
     </div>
-    <!-- 짧은 글 모드 초소형 HUD — 3/12 · 380타 · 96% -->
-    <div class="mini-hud" id="miniHudQuote" aria-hidden="true" hidden>
-      <span><b id="miniQuotePos">1/12</b><span class="mh-sep">·</span><span id="miniQuoteCpm">0타</span><span class="mh-sep">·</span><span id="miniQuoteAcc">100%</span></span>
+    <!-- 짧은 글 모드 초소형 HUD — 3/5 · 380타 · 96% -->
+    <div class="mini-hud" id="miniHudQuote" aria-hidden="true">
+      <span><b id="miniQuotePos">1/5</b><span class="mh-sep">·</span><span id="miniQuoteCpm">0타</span><span class="mh-sep">·</span><span id="miniQuoteAcc">100%</span></span>
     </div>
     <!-- 산성비 모드 -->
-    <div class="rain-view" id="rainView">
+    <div class="rain-view hidden" id="rainView">
       <div class="rain-field" id="rainField">
         <div class="danger-line"></div>
       </div>
@@ -1215,19 +1215,19 @@
       </div>
     </div>
 
-    <!-- 짧은 글 연습 모드 -->
-    <div class="sentence-view" id="sentenceView">
+    <!-- 짧은 글 연습 모드 (기본) -->
+    <div class="sentence-view active" id="sentenceView">
       <div class="sentence-meta">
         <span id="sentenceTag">오늘의 한 줄</span>
-        <span id="sentenceProgress">1 / 12</span>
+        <span id="sentenceProgress">1 / 5</span>
       </div>
       <div class="sentence-box" id="sentenceBox"></div>
       <div class="sentence-next" id="sentenceNext">다음 문장: ...</div>
 
-      <!-- 12문장 완주 결과 -->
+      <!-- 5문장 완주 결과 -->
       <div class="overlay hidden" id="quoteOverlay">
         <div class="ov-inner">
-          <h2 id="quoteTitle">📝 12문장 완주!</h2>
+          <h2 id="quoteTitle">📝 5문장 완주!</h2>
           <p id="quoteDesc">평균 타수와 정확도로 순위를 매겨요.</p>
           <div class="quote-score">
             <div class="qs-cell">
@@ -1272,14 +1272,14 @@
         id="mainInput"
         name="typing_word_q"
         class="type-input"
-        placeholder="단어를 입력하고 Enter..."
+        placeholder="위 문장을 그대로 입력해 보세요..."
         autocomplete="off"
         autocorrect="off"
         autocapitalize="off"
         spellcheck="false"
         enterkeyhint="go"
         inputmode="text"
-        aria-label="단어 입력"
+        aria-label="문장·단어 입력"
       />
       <button class="send-btn" type="submit">입력</button>
     </form>
@@ -1329,8 +1329,8 @@
       </article>
 
       <article class="tg-card">
-        <h3>📝 짧은 글 — 12문장 연습</h3>
-        <p>상단의 <b>📝 짧은 글</b> 탭에서는 속담·투자·직장인·격언·일상 주제의 문장을 그대로 따라 칩니다. <b>12문장을 한 라운드</b>로 타수와 정확도를 잽니다.</p>
+        <h3>📝 짧은 글 — 5문장 연습</h3>
+        <p>처음 열면 <b>📝 짧은 글</b> 탭이 기본으로 보입니다. 속담·투자·직장인·격언·일상 주제의 문장을 그대로 따라 치고, <b>5문장을 한 라운드</b>로 타수와 정확도를 잽니다.</p>
         <ul>
           <li><b>타수(CPM)</b> — 한글 음절은 받침이 없으면 2타, 있으면 3타, 영문·숫자·공백은 1타로 세어 <b>자모 수 ÷ 경과 시간(분)</b>을 계산합니다.</li>
           <li><b>정확도</b> — 입력한 글자 중 목표 문장과 일치한 글자의 비율입니다. 맞은 글자는 초록, 틀린 글자는 빨강으로 표시됩니다.</li>
@@ -1352,7 +1352,7 @@
         <h3>⌨️ 타자 속도·정확도 올리는 팁</h3>
         <ul>
           <li><b>정확도 95% 이상을 유지하는 속도</b>에서 시작해 조금씩 올립니다. 오타를 고치는 시간을 더하면 무작정 빠른 타자가 손해일 수 있습니다.</li>
-          <li><b>하루 5~10분</b> — 짧은 글 12문장 한 라운드를 두 번, 산성비 한 판이면 충분합니다.</li>
+          <li><b>하루 5~10분</b> — 짧은 글 5문장 한 라운드를 두 번, 산성비 한 판이면 충분합니다.</li>
           <li>받침 있는 긴 문장은 <b>짧은 글 모드</b>로, 빠르게 찾아 치는 연습은 <b>산성비</b>로 합니다.</li>
           <li>손가락은 홈 포지션에 두고, 자주 틀리는 글자를 적어 원인을 확인합니다.</li>
         </ul>
@@ -1408,8 +1408,8 @@
     { tag: "일상", text: "내 손에 맞는 도구를 찾으면 일이 절반으로 준다." }
   ];
 
-  // State
-  let mode = "rain";
+  // State — 처음 열면 짧은 글(문장) 모드가 기본
+  let mode = "sentence";
   let soundOn = true;
   let audioCtx = null;
 
@@ -1426,9 +1426,9 @@
   let minFallSpeed = 0;
   let bestRain = Number(localStorage.getItem("mh_typing_best_rain") || 0);
 
-  // Sentence state — 12문장이 한 라운드(중복 없이 섞어서 출제)
-  const ROUND_LEN = 12;
-  let sOrder = [];      // 이번 라운드 문장 인덱스 12개
+  // Sentence state — 5문장이 한 라운드(중복 없이 섞어서 출제)
+  const ROUND_LEN = 5;
+  let sOrder = [];      // 이번 라운드 문장 인덱스 5개
   let sPos = 0;         // 라운드 안 현재 위치(0부터)
   let sStart = 0;
   let sDone = 0;        // 이번 라운드에서 끝낸 문장 수
@@ -1493,7 +1493,7 @@
 
   bestRainVal.textContent = bestRain;
   bestCpmVal.textContent = bestCpm + "타";
-  // 처음 모드는 산성비 — 초소형 화면용 미니 HUD를 쓸 준비를 해둔다(키보드 올라올 때만 보임)
+  // 처음 모드는 짧은 글(문장) — 초소형 화면용 미니 HUD를 쓸 준비를 해둔다(키보드 올라올 때만 보임)
   miniHud.hidden = mode !== "rain";
   miniHudQuote.hidden = mode !== "sentence";
   miniHudHTML();
@@ -1762,7 +1762,7 @@
     soundBtn.textContent = soundOn ? "🔊" : "🔇";
   });
 
-  function switchMode(nextMode) {
+  function switchMode(nextMode, focusInput = true) {
     mode = nextMode;
     mainInput.value = "";
     miniHud.hidden = mode !== "rain";
@@ -1785,8 +1785,8 @@
       rainView.classList.add("hidden");
       sentenceView.classList.add("active");
       mainInput.placeholder = "위 문장을 그대로 입력해 보세요...";
-      if (sFinished || !sOrder.length) startQuoteRound();
-      else { renderSentence(); mainInput.focus(); }
+      if (sFinished || !sOrder.length) startQuoteRound(focusInput);
+      else { renderSentence(); if (focusInput) mainInput.focus(); }
     }
   }
 
@@ -1915,7 +1915,7 @@
   let rankTop = [];          // 산성비 TOP 100
   let rankTopQuote = [];     // 짧은 글 TOP 100
   let rankView = "rain";     // 순위 모달에서 보고 있는 탭
-  let quoteCpm = 0;          // 방금 끝낸 12문장 라운드의 평균 타수
+  let quoteCpm = 0;          // 방금 끝낸 5문장 라운드의 평균 타수
   let quoteAcc = 0;
   let quoteEff = 0;
   let quoteDone = false;
@@ -1962,7 +1962,7 @@
   // 짧은 글 순위 행: 순위 · 닉네임 · 평균 380타 · 96%
   function quoteRowsHtml(top) {
     if (!top || !top.length) {
-      return '<li class="rk-empty">아직 등록된 기록이 없어요.<br>12문장을 완주하고 첫 기록을 올려 보세요!</li>';
+      return '<li class="rk-empty">아직 등록된 기록이 없어요.<br>5문장을 완주하고 첫 기록을 올려 보세요!</li>';
     }
     const medal = ["🥇", "🥈", "🥉"];
     return top.map((r, i) => {
@@ -1994,7 +1994,7 @@
     rankListModal.innerHTML = rankView === "quote" ? quoteRowsHtml(rankTopQuote) : rainRowsHtml(rankTop);
     if (rankModalTitle) rankModalTitle.textContent = rankView === "quote" ? "🏆 실시간 TOP 100 · 짧은 글" : "🏆 실시간 TOP 100 · 산성비";
     if (rankModalFoot) rankModalFoot.textContent = rankView === "quote"
-      ? "짧은 글은 12문장을 완주한 평균 타수·정확도로 순위를 매겨요."
+      ? "짧은 글은 5문장을 완주한 평균 타수·정확도로 순위를 매겨요."
       : "게임이 끝나면 닉네임을 적어 순위에 올릴 수 있어요.";
   }
 
@@ -2073,7 +2073,7 @@
     }
   }
 
-  // 짧은 글 12문장 결과 등록 — 평균 타수·정확도를 Worker(mode=quote)로 보낸다
+  // 짧은 글 5문장 결과 등록 — 평균 타수·정확도를 Worker(mode=quote)로 보낸다
   async function submitQuoteRank() {
     if (quoteBusy || quoteDone) return;
     const nick = (quoteNickInput.value || "").replace(/\s+/g, " ").trim().slice(0, 12);
@@ -2277,8 +2277,8 @@
     return total;
   }
 
-  /* ---------------- 짧은 글 12문장 라운드 --------------
-     12문장을 중복 없이 섞어 한 라운드로 내고, 완주하면 평균 타수·평균 정확도·유효 점수를 낸다.
+  /* ---------------- 짧은 글 5문장 라운드 --------------
+     5문장을 중복 없이 섞어 한 라운드로 내고, 완주하면 평균 타수·평균 정확도·유효 점수를 낸다.
      유효 점수 = round(평균 타수 × 평균 정확도 / 100) — 순위표(Worker)와 같은 기준으로 꼼수 방지. */
   function shuffleIdx(n) {
     const a = Array.from({ length: n }, (_, i) => i);
@@ -2299,7 +2299,7 @@
     doneVal.textContent = "0/" + sOrder.length;
   }
 
-  function startQuoteRound() {
+  function startQuoteRound(focus = true) {
     buildQuoteRound();
     mainInput.value = "";
     quoteOverlay.classList.add("hidden");
@@ -2309,7 +2309,7 @@
     cpmVal.textContent = "0타";
     accVal.textContent = "100%";
     renderSentence();
-    mainInput.focus();
+    if (focus) mainInput.focus();
   }
 
   function renderSentence() {
@@ -2476,6 +2476,9 @@
   mainInput.addEventListener("focus", () => { try { window.scrollTo(0, 0); } catch (e) {} setTimeout(syncViewport, 120); });
   mainInput.addEventListener("blur", () => setTimeout(syncViewport, 120));
   syncViewport();
+
+  // 첫 화면은 짧은 글(문장) 모드 — 문장을 바로 보여 주되, 첫 로드에서는 입력칸 자동 포커스로 모바일 키보드가 튀어나오지 않게 한다
+  switchMode("sentence", false);
 })();
 </script>
 </body>

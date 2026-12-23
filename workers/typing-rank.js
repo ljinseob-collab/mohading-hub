@@ -6,7 +6,7 @@
  *     POST { nick, score, level } → 검증·저장 후 갱신된 TOP 100 반환
  *     검증: 닉네임 1~12자, 점수 0~99999 정수, 단계 1~99 정수
  *
- *   📝 짧은 글 (12문장 완주 기록, mode=quote)
+ *   📝 짧은 글 (5문장 완주 기록, mode=quote)
  *     GET  ?mode=quote                  → { ok, top: [{rank, nick, cpm, acc, eff}], at }   KV "top100_quote"
  *     POST { mode: "quote", nick, cpm, acc } → 검증·저장 후 갱신된 TOP 100 반환
  *     검증: 닉네임 1~12자, cpm 10~2000 정수, acc 0~100 정수
