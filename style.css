@@ -21,6 +21,7 @@
   --teal:#0b7a8c;
   --teal-soft:#e6f6f8;
   --shadow:0 1px 2px rgba(16,24,40,.05),0 10px 26px rgba(16,24,40,.06);
+  --shadow-hover:0 2px 4px rgba(16,24,40,.07),0 16px 34px rgba(16,24,40,.12);
   --radius:14px;
 }
 @media (prefers-color-scheme: dark){
@@ -46,6 +47,7 @@
     --teal:#5fd0e0;
     --teal-soft:#0e2a30;
     --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.35);
+    --shadow-hover:0 2px 4px rgba(0,0,0,.5),0 18px 38px rgba(0,0,0,.5);
   }
 }
 *{box-sizing:border-box}
@@ -90,7 +92,7 @@ li{margin:.3em 0}
 /* 카드 */
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:8px 0 10px}
 @media (max-width:760px){.cards{grid-template-columns:1fr}}
-.card{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);transition:transform .15s ease,box-shadow .15s ease}
 .card .ico{font-size:24px;line-height:1}
 .card h3{font-size:18px;font-weight:800;letter-spacing:-.02em}
 .card h3 a{color:var(--ink)!important}
@@ -108,6 +110,13 @@ li{margin:.3em 0}
 .card.blog .tag{color:var(--green);background:var(--green-soft);border-color:color-mix(in srgb,var(--green) 30%,transparent)}
 .card.typing .tag{color:var(--purple);background:var(--purple-soft);border-color:color-mix(in srgb,var(--purple) 30%,transparent)}
 .card.notice .tag{color:var(--teal);background:var(--teal-soft);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+
+/* 카드 전체 클릭 (stretched link) — 제목 링크가 ::after로 카드 전체를 덮고, 하단 보조 링크는 그 위에 둔다 */
+.card .card-link::after{content:"";position:absolute;inset:0;border-radius:var(--radius);z-index:1}
+.card .card-link:focus-visible{outline:none}
+.card .card-link:focus-visible::after{outline:2px solid var(--accent-2);outline-offset:2px}
+.card .go a{position:relative;z-index:2}
+.card:hover,.card:focus-within{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
 
 /* 본문 섹션 */
 section.block{padding:44px 0 8px}
@@ -156,10 +165,10 @@ details.faq .a p:last-child{margin-bottom:0}
 /* 도구 링크 띠 */
 .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
 @media (max-width:760px){.tools{grid-template-columns:1fr}}
-.tool{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink)!important}
+.tool{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink)!important;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
 .tool b{display:block;font-size:15px;margin-bottom:2px}
 .tool span{font-size:13px;color:var(--muted)}
-.tool:hover{border-color:var(--accent-line)}
+.tool:hover,.tool:focus-visible{border-color:var(--accent-line);transform:translateY(-2px);box-shadow:var(--shadow-hover)}
 
 /* 푸터 */
 .site-foot{margin-top:56px;border-top:1px solid var(--line);background:var(--card);padding:26px 0 34px;font-size:13.5px;color:var(--muted)}
@@ -186,8 +195,8 @@ details.faq .a p:last-child{margin-bottom:0}
 .toc a:hover{color:var(--accent)!important}
 .guide-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
 @media (max-width:700px){.guide-grid{grid-template-columns:1fr}}
-.guide-card{display:flex;flex-direction:column;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink)!important;box-shadow:var(--shadow)}
-.guide-card:hover{border-color:var(--accent-line)}
+.guide-card{display:flex;flex-direction:column;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink)!important;box-shadow:var(--shadow);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.guide-card:hover,.guide-card:focus-visible{border-color:var(--accent-line);transform:translateY(-2px);box-shadow:var(--shadow-hover)}
 .guide-card .tagline{font-size:11.5px;font-weight:800;color:var(--accent);letter-spacing:.01em}
 .guide-card b{font-size:15.5px;font-weight:800;letter-spacing:-.01em}
 .guide-card span.desc{font-size:13px;color:var(--muted);line-height:1.55}
