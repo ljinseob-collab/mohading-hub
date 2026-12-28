@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>모하딩 — 일상에 바로 쓰는 무료 도구 모음</title>
-<meta name="description" content="일상에 바로 쓰는 무료 도구 모음. 서울 25개 자치구 우리 동네 지원금·혜택·행사(2,698건), 상황과 예산으로 고르는 직장인 점심 메뉴 추천, 레트로 타자 게임, 도구를 만든 기록을 담은 블로그를 한 곳에서 소개합니다. 회원가입·결제 없이 무료입니다.">
+<meta name="description" content="일상에 바로 쓰는 무료 도구 모음. 생활·일상 도구(서울 25개 자치구 우리 동네 지원금·혜택·행사 2,698건, 직장인 점심 메뉴 추천, 레트로 타자 게임, 별난형 모하딩? 블로그)와 투자·데이터 도구(국내·미국 주식 매물대 스크리너, 바이낸스 알파코인 스크리너)를 한 곳에서 소개합니다. 회원가입·결제 없이 무료입니다.">
 <link rel="canonical" href="https://mohading.com/">
 <meta property="og:title" content="모하딩 — 일상에 바로 쓰는 무료 도구 모음">
-<meta property="og:description" content="우리 동네 지원금·혜택·행사 2,698건부터 점심 메뉴 추천, 레트로 타자 게임, 도구를 만들며 적은 블로그까지. 회원가입도 결제도 없이 바로 쓰는 무료 도구를 한 곳에 모았습니다.">
+<meta property="og:description" content="우리 동네 지원금·혜택·행사 2,698건부터 점심 메뉴 추천, 레트로 타자 게임, 블로그까지 생활·일상 도구와 주식·알파코인 스크리너를 한 곳에 모았습니다. 회원가입도 결제도 없이 바로 쓰는 무료 도구입니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mohading.com/">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="모하딩 — 일상에 바로 쓰는 무료 도구 모음">
-<meta name="twitter:description" content="우리 동네 지원금·혜택·행사 2,698건부터 점심 메뉴 추천, 레트로 타자 게임, 도구를 만들며 적은 블로그까지. 회원가입도 결제도 없이 바로 쓰는 무료 도구를 한 곳에 모았습니다.">
+<meta name="twitter:description" content="우리 동네 지원금·혜택·행사 2,698건부터 점심 메뉴 추천, 레트로 타자 게임, 블로그까지 생활·일상 도구와 주식·알파코인 스크리너를 한 곳에 모았습니다. 회원가입도 결제도 없이 바로 쓰는 무료 도구입니다.">
 <meta name="theme-color" content="#f5f6f8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a800'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23121820'%3EM%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -62,12 +62,16 @@
       <a class="btn ghost" href="https://notice.mohading.com/" target="_blank" rel="noopener">우리 동네 지원금·혜택·행사 ↗</a>
       <a class="btn ghost" href="https://lunch.mohading.com/" target="_blank" rel="noopener">점심 메뉴 추천 ↗</a>
       <a class="btn ghost" href="typing/">레트로 타자 게임 ↗</a>
-      <a class="btn ghost" href="https://stock.mohading.com/" target="_blank" rel="noopener">주식 스크리너 ↗</a>
-      <a class="btn ghost" href="https://alpha.mohading.com/" target="_blank" rel="noopener">알파코인 스크리너 ↗</a>
+      <a class="btn ghost" href="#invest-tools">투자·데이터 도구 보기 ↓</a>
     </div>
   </section>
 
-  <section class="cards" aria-label="도구 목록">
+  <section class="tool-group" aria-labelledby="group-life">
+    <div class="group-head">
+      <h2 class="group-title" id="group-life">생활·일상 도구</h2>
+      <p class="group-desc">지원금·혜택·행사 찾기, 점심 메뉴 고르기, 타자 연습, 도구를 만들며 적은 블로그.</p>
+    </div>
+    <div class="cards">
     <article class="card notice">
       <span class="ico" aria-hidden="true">🏛️</span>
       <h3><a class="card-link" href="https://notice.mohading.com/" target="_blank" rel="noopener">우리 동네 지원금·혜택·행사</a></h3>
@@ -99,7 +103,15 @@
       <div class="tags"><span class="tag">실전 기록</span><span class="tag">매매 일지</span><span class="tag">늬우스딩</span></div>
       <p class="go"><a href="https://mohading.tistory.com/" target="_blank" rel="noopener">mohading.tistory.com →</a></p>
     </article>
+    </div>
+  </section>
 
+  <section class="tool-group invest" id="invest-tools" aria-labelledby="group-invest">
+    <div class="group-head">
+      <h2 class="group-title" id="group-invest">투자·데이터 도구</h2>
+      <p class="group-desc">매물대·RSI·유통비율 같은 숫자 기준으로 주식과 알파코인을 거르는 스크리너.</p>
+    </div>
+    <div class="cards">
     <article class="card stock">
       <span class="ico" aria-hidden="true">📈</span>
       <h3><a class="card-link" href="https://stock.mohading.com/" target="_blank" rel="noopener">국내·미국 주식 매물대 스크리너</a></h3>
@@ -115,69 +127,101 @@
       <div class="tags"><span class="tag">유통비율</span><span class="tag">1B 환산가</span><span class="tag">⚡ 스퀴즈</span><span class="tag">📋 신규·이탈</span><span class="tag">성과 검증</span></div>
       <p class="go"><a href="https://alpha.mohading.com/" target="_blank" rel="noopener">alpha.mohading.com →</a> · <a href="alpha-guide.html">기준·사용법 가이드</a></p>
     </article>
+    </div>
   </section>
 
 
   <section class="block" id="guides">
     <h2>📚 해설·가이드 모음</h2>
-    <p>스크리너의 숫자와 기준을 계산 예시와 함께 풀어 쓴 <b>해설 13편</b>입니다. 각 도구의 기본 가이드와 함께 읽으면 화면의 배지·점수가 왜 그렇게 나왔는지 이해하기 쉽습니다. 주식·알파코인 스크리너 해설 8편, 타자·점심·동네 공지 활용법과 소개·용어 사전 5편이 있습니다.</p>
-    <div class="guide-grid">
-      <a class="guide-card" href="guides/stock-volume-profile-vwap.html">
-        <span class="tagline">01 · 매물대</span>
-        <b>매물대(POC)와 평균단가(VWAP) 읽는 법</b>
-        <span class="desc">1~5년 매물대·POC·VWAP를 숫자 예시로 직접 계산</span>
-      </a>
-      <a class="guide-card" href="guides/stock-rsi-double-bottom.html">
-        <span class="tagline">02 · RSI 쌍바닥</span>
-        <b>로스 카메론 RSI 쌍바닥·다이버전스+MACD 타점 기준</b>
-        <span class="desc">네 단계 조건과 진입·손절·목표가(손익비 1:2)</span>
-      </a>
-      <a class="guide-card" href="guides/stock-fundamentals-disclosure.html">
-        <span class="tagline">03 · 실적·공시</span>
-        <b>3년 실적·배당·공시·주요 수익원 확인하기</b>
-        <span class="desc">영업이익×10<시가총액, 실적 4색, 공시 키워드 배지</span>
-      </a>
-      <a class="guide-card" href="guides/stock-backtest-guide.html">
-        <span class="tagline">04 · 성과 검증</span>
-        <b>성과 검증 탭 승률·평균 수익률 제대로 해석하기</b>
-        <span class="desc">+N일 수익률·승률·중앙값·표본의 함정</span>
-      </a>
-      <a class="guide-card" href="guides/alpha-circulating-fdv.html">
-        <span class="tagline">01 · 유통비율·FDV</span>
-        <b>유통비율과 1B 환산 가격(FDV) 쉽게 계산하는 법</b>
-        <span class="desc">유통 25%·1B $0.20 기준과 유통량 괴리 감점</span>
-      </a>
-      <a class="guide-card" href="guides/alpha-squeeze-funding-oi.html">
-        <span class="tagline">02 · 숏스퀴즈</span>
-        <b>숏스퀴즈 신호(펀딩비·OI) 이해와 주의점</b>
-        <span class="desc">펀딩비 8시간 환산, 조건 A/B, OI 10만 달러 기준</span>
-      </a>
-      <a class="guide-card" href="guides/alpha-zombie-filter-rebrand.html">
-        <span class="tagline">03 · 점수 보정</span>
-        <b>1년+ 저거래량 좀비 감점과 재상장·리브랜딩 보정 원리</b>
-        <span class="desc">좀비 감점 −20~−6점, 최초 상장일 세 곳</span>
-      </a>
-      <a class="guide-card" href="guides/alpha-split-profit-taking.html">
-        <span class="tagline">04 · 매수·매도</span>
-        <b>원금 회수 우선·상승 구간 선제 분할 익절 원칙</b>
-        <span class="desc">분할 매수 3단계, 2배 원금 회수, 시총 40/30/30</span>
-      </a>
-      <a class="guide-card" href="guides/typing-speed-tips.html">
-        <span class="tagline">도구 · 타자</span>
-        <b>직장인 한글 타자 속도·정확도 올리는 연습법</b>
-        <span class="desc">타수·정확도 계산, 산성비 아이템, 짧은 글 5문장</span>
-      </a>
-      <a class="guide-card" href="guides/lunch-picker-guide.html">
-        <span class="tagline">도구 · 점심</span>
-        <b>점심 메뉴 고르기 기준과 식권대장·1/N 정산 활용법</b>
-        <span class="desc">가중치 뽑기, 주변 식당 공공데이터, 1/N 계산</span>
-      </a>
-      <a class="guide-card" href="notice-guide.html">
-        <span class="tagline">도구 · 동네 공지</span>
-        <b>동네 공지·혜택 모음 사용법 — 놓치면 아까운 혜택 탭과 맞춤 필터</b>
-        <span class="desc">생애주기·조건·신청 방식 칩, 금색 혜택 박스, 지도 핀 82곳</span>
-      </a>
+    <p>도구 사용법과 숫자 기준을 풀어 쓴 <b>해설 13편</b>과 도구별 기본 가이드입니다. <b>생활·동네 가이드</b>에는 지원금·혜택·행사 사용법과 점심·타자 활용법을, <b>주식·코인 데이터 가이드</b>에는 주식·알파코인 스크리너 가이드와 개별 해설 8편을 모았습니다.</p>
+
+    <div class="guide-group" id="life-guides">
+      <h3 class="guide-group-title">생활·동네 가이드</h3>
+      <div class="guide-grid">
+        <a class="guide-card" href="notice-guide.html">
+          <span class="tagline">도구 · 지원금·혜택·행사</span>
+          <b>우리 동네 지원금·혜택·행사 사용법 — 지원금·혜택 탭과 맞춤 필터</b>
+          <span class="desc">서울 25개 구 2,698건 · 지원금·혜택 / 동네소식·행사 탭, 마감 D-7·NEW 배지, 금색 혜택 박스, 지도 핀 82곳</span>
+        </a>
+        <a class="guide-card" href="lunch-guide.html">
+          <span class="tagline">도구 · 점심</span>
+          <b>직장인 점심 추천 가이드 — 상황·예산·거리로 고르기</b>
+          <span class="desc">식권대장 가맹점만 뽑기, 가중치 뽑기, 주변 식당 공공데이터, 🌞 점심 / 🌙 저녁 모드, 1/N 정산</span>
+        </a>
+        <a class="guide-card" href="guides/typing-speed-tips.html">
+          <span class="tagline">도구 · 타자</span>
+          <b>직장인 한글 타자 속도·정확도 올리는 연습법</b>
+          <span class="desc">타수·정확도 계산, 산성비 아이템, 짧은 글 5문장</span>
+        </a>
+        <a class="guide-card" href="guides/lunch-picker-guide.html">
+          <span class="tagline">해설 · 점심</span>
+          <b>점심 메뉴 고르기 기준과 식권대장·1/N 정산 활용법</b>
+          <span class="desc">가중치 뽑기, 주변 식당 공공데이터, 1/N 계산</span>
+        </a>
+      </div>
     </div>
+
+    <div class="guide-group invest" id="invest-guides">
+      <h3 class="guide-group-title">주식·코인 데이터 가이드</h3>
+      <div class="guide-grid">
+        <a class="guide-card" href="stock-guide.html">
+          <span class="tagline">도구 · 주식</span>
+          <b>주식 매물대 스크리너 사용 가이드 — 매물대·RSI·3년 실적 읽는 법</b>
+          <span class="desc">화면 구성과 프리셋 7가지, RSI 쌍바닥 타점, 성과 검증 탭, KRX 정규장 종가 기준</span>
+        </a>
+        <a class="guide-card" href="alpha-guide.html">
+          <span class="tagline">도구 · 알파코인</span>
+          <b>알파코인 스크리너 사용 가이드 — 유통비율·1B 환산가·점수 읽는 법</b>
+          <span class="desc">100점 점수 계산, ⚡ 선물 숏 스퀴즈, 📋 신규·이탈, 추천 3·급등 3·급락 3, 성과 검증</span>
+        </a>
+        <a class="guide-card" href="guides/index.html">
+          <span class="tagline">해설 모음</span>
+          <b>모하딩 해설 13편 전체 보기</b>
+          <span class="desc">주식 4편 · 알파코인 4편 · 도구·사이트 5편을 한 곳에</span>
+        </a>
+        <a class="guide-card" href="guides/stock-volume-profile-vwap.html">
+          <span class="tagline">01 · 매물대</span>
+          <b>매물대(POC)와 평균단가(VWAP) 읽는 법</b>
+          <span class="desc">1~5년 매물대·POC·VWAP를 숫자 예시로 직접 계산</span>
+        </a>
+        <a class="guide-card" href="guides/stock-rsi-double-bottom.html">
+          <span class="tagline">02 · RSI 쌍바닥</span>
+          <b>로스 카메론 RSI 쌍바닥·다이버전스+MACD 타점 기준</b>
+          <span class="desc">네 단계 조건과 진입·손절·목표가(손익비 1:2)</span>
+        </a>
+        <a class="guide-card" href="guides/stock-fundamentals-disclosure.html">
+          <span class="tagline">03 · 실적·공시</span>
+          <b>3년 실적·배당·공시·주요 수익원 확인하기</b>
+          <span class="desc">영업이익×10<시가총액, 실적 4색, 공시 키워드 배지</span>
+        </a>
+        <a class="guide-card" href="guides/stock-backtest-guide.html">
+          <span class="tagline">04 · 성과 검증</span>
+          <b>성과 검증 탭 승률·평균 수익률 제대로 해석하기</b>
+          <span class="desc">+N일 수익률·승률·중앙값·표본의 함정</span>
+        </a>
+        <a class="guide-card" href="guides/alpha-circulating-fdv.html">
+          <span class="tagline">01 · 유통비율·FDV</span>
+          <b>유통비율과 1B 환산 가격(FDV) 쉽게 계산하는 법</b>
+          <span class="desc">유통 25%·1B $0.20 기준과 유통량 괴리 감점</span>
+        </a>
+        <a class="guide-card" href="guides/alpha-squeeze-funding-oi.html">
+          <span class="tagline">02 · 숏스퀴즈</span>
+          <b>숏스퀴즈 신호(펀딩비·OI) 이해와 주의점</b>
+          <span class="desc">펀딩비 8시간 환산, 조건 A/B, OI 10만 달러 기준</span>
+        </a>
+        <a class="guide-card" href="guides/alpha-zombie-filter-rebrand.html">
+          <span class="tagline">03 · 점수 보정</span>
+          <b>1년+ 저거래량 좀비 감점과 재상장·리브랜딩 보정 원리</b>
+          <span class="desc">좀비 감점 −20~−6점, 최초 상장일 세 곳</span>
+        </a>
+        <a class="guide-card" href="guides/alpha-split-profit-taking.html">
+          <span class="tagline">04 · 매수·매도</span>
+          <b>원금 회수 우선·상승 구간 선제 분할 익절 원칙</b>
+          <span class="desc">분할 매수 3단계, 2배 원금 회수, 시총 40/30/30</span>
+        </a>
+      </div>
+    </div>
+
     <div class="btn-row">
       <a class="btn ghost" href="guides/index.html">해설 모음 전체 보기 →</a>
       <a class="btn ghost" href="glossary.html">용어 사전</a>
@@ -192,7 +236,7 @@
       <li><b>주식은 “매물대 하단 + 과매도(RSI≤35)” 또는 “🎯 RSI 쌍바닥” 프리셋으로 후보를 줄이고</b>, 상세 화면에서 <b>🎯 로스 카메론 타점</b>(진입가·손절가·목표가, 손익비 1:2)과 최근 공시·3년 실적을 확인합니다. 숫자가 좋아도 공시에 유상증자가 있으면 이야기가 달라지니까요.</li>
       <li><b>관심종목은 별(☆)로 저장해 두고 매일 같은 시간에 엽니다.</b> 알파코인 스냅샷은 6시간마다, 주식 종가는 평일 16:15 KST에 새로 들어오니 그 뒤에 열면 “오늘 새로 걸린 것”만 보면 됩니다.</li>
       <li><b>점심은 회사 근처 식당을 미리 등록해 두세요.</b> ⚙️ 식당 관리에서 단골(⭐)·식권대장(🎫)·룸(🚪)을 한 번 체크해 두면 가중치 뽑기와 필터가 바로 동작하고, 🌞 점심 / 🌙 저녁 모드로 저녁 위주 업종을 자동으로 빼 줍니다.</li>
-      <li><b>동네 혜택은 첫 화면의 💸 놓치면 아까운 혜택 탭부터 보세요.</b> 생애주기(임신/출산·영유아·청년…) · 조건·가구(누구나·신혼/다자녀·무주택…) · 신청 방식(온라인 가능·방문 필요) 칩을 누르면 바로 걸러지고, 고른 조건은 이 브라우저에 저장됩니다. 소식은 📢 동네 소식·행사 탭에서 지역(25개 구)·기관·지도 핀으로 좁힙니다.</li>
+      <li><b>동네 지원금·혜택은 첫 화면의 💸 지원금·혜택 탭부터 보세요.</b> 생애주기(임신/출산·영유아·청년…) · 조건·가구(누구나·신혼/다자녀·무주택…) · 신청 방식(온라인 가능·방문 필요) 칩을 누르면 바로 걸러지고, 고른 조건은 이 브라우저에 저장됩니다. <b>마감 D-7·NEW</b> 배지로 신청이 임박한 혜택과 새 글을 먼저 보고, 소식은 📢 동네소식·행사 탭에서 지역(25개 구)·기관·지도 핀으로 좁힙니다.</li>
       <li><b>블로그의 실전 기록과 같이 보세요.</b> 도구는 숫자만 보여 주고, 왜 그때 샀고 언제 팔았는지는 글로 남깁니다.</li>
     </ol>
   </section>
@@ -245,7 +289,7 @@
     <h2><span class="num">03</span>운영과 문의</h2>
     <p>이 사이트는 <b>누구나 무료로 쓰는 공개 도구 모음</b>입니다. 데이터 갱신은 도구마다 정해진 주기로 자동으로 돕니다 — 알파코인은 6시간마다(09:23·15:23·21:23·03:23 KST), 주식은 평일 16:15 KST(미국은 토요일 오전 확인)와 매주 토요일 가격 검증, 동네 공지는 매일 오전 7시 17분입니다. 도구는 쓰면서 불편한 점을 하나씩 고쳐 나가는 방식으로 늘고 있습니다. 제안·오류 신고·제휴 문의는 <a href="mailto:ljinseob@gmail.com">ljinseob@gmail.com</a>으로 보내 주세요.</p>
     <p class="sub">정책 문서: <a href="privacy.html">개인정보처리방침</a> · <a href="disclaimer.html">투자 유의사항 및 면책조항</a></p>
-    <p class="updated">최종 정리: 2026년 12월 26일</p>
+    <p class="updated">최종 정리: 2026년 12월 28일</p>
   </section>
 
 </main>
