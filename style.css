@@ -106,6 +106,7 @@ li{margin:.3em 0}
 .card.blog{border-top:3px solid var(--green)}
 .card.typing{border-top:3px solid var(--purple)}
 .card.notice{border-top:3px solid var(--teal)}
+.card.tax{border-top:3px solid var(--accent-2)}
 .card.stock .tag{color:var(--blue);background:var(--blue-soft);border-color:color-mix(in srgb,var(--blue) 30%,transparent)}
 .card.blog .tag{color:var(--green);background:var(--green-soft);border-color:color-mix(in srgb,var(--green) 30%,transparent)}
 .card.typing .tag{color:var(--purple);background:var(--purple-soft);border-color:color-mix(in srgb,var(--purple) 30%,transparent)}
