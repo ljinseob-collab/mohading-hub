@@ -16,7 +16,9 @@
 <meta name="twitter:title" content="모하딩 — 일상에 바로 쓰는 무료 도구 모음">
 <meta name="twitter:description" content="우리 동네 지원금·혜택·행사 2,698건부터 점심 메뉴 추천, 레트로 타자 게임, 연봉 실수령액·양도소득세 계산기, 블로그까지 생활·일상 도구와 주식·알파코인 스크리너를 한 곳에 모았습니다. 회원가입도 결제도 없이 바로 쓰는 무료 도구입니다.">
 <meta name="theme-color" content="#f5f6f8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a800'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23121820'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8762790342501585" crossorigin="anonymous"></script>
 
@@ -35,6 +37,10 @@
 <!-- 허브 슬림화(2026-12-31): 루트 허브 전용 — 첫 화면 브랜드 한 줄 + 도구 타일, 소개·안내는 하단 접힘 -->
 <style>
 .hub-top{padding:20px 0 10px}
+/* 로고(2027-01-01): 허브 헤더 마크 28px(PC)·24px(모바일) */
+.site-head .logo{display:inline-flex;align-items:center;gap:8px}
+.site-head .logo-mark{flex:0 0 auto;display:block;width:28px;height:28px;border-radius:7px}
+@media (prefers-color-scheme: dark){.site-head .logo-mark{box-shadow:0 0 0 1px rgba(255,255,255,.09)}}
 .hub-top h1{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.4;color:var(--ink)}
 .hub-group{margin-top:14px}
 .hub-group + .hub-group{margin-top:18px}
@@ -80,6 +86,7 @@
 }
 @media (max-width:520px){
   .hub-top{padding:12px 0 6px}
+  .site-head .logo-mark{width:24px;height:24px;border-radius:6px}
   .hub-top h1{font-size:15px}
   .hub-group h2{font-size:13.5px;margin-bottom:6px}
   .tile{padding:10px 10px;gap:8px;align-items:flex-start}
@@ -95,7 +102,7 @@
 
 <header class="site-head">
   <div class="wrap head-inner">
-    <a class="logo" href="/">모하딩 <span>mohading.com</span></a>
+    <a class="logo" href="/"><img class="logo-mark" src="assets/logo-mark.png" alt="" width="28" height="28" decoding="async">모하딩 <span>mohading.com</span></a>
     <nav class="site-nav" aria-label="주요 메뉴">
       <a href="/">홈</a>
       <a href="https://notice.mohading.com/" target="_blank" rel="noopener">지원금</a>
