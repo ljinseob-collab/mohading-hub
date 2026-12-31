@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>2027 연봉 실수령액 계산기 — 2026년 비교·4대보험·세금 자동 계산 | 모하딩</title>
+<meta name="description" content="2027년 연봉을 넣으면 국민연금 5.0%·건강보험 3.595%·장기요양 13.90%·고용보험 1.0%와 소득세·지방소득세를 빼 월 실수령액을 계산하고, 2026년과 항목별로 비교합니다. 식대·자가운전보조금·출산보육수당 등 비과세 급여도 반영합니다.">
+<link rel="canonical" href="https://mohading.com/tax/salary/">
+<meta property="og:title" content="2027 연봉 실수령액 계산기 — 2026년 비교 | 모하딩">
+<meta property="og:description" content="2027년 4대보험·소득세 요율로 월 실수령액을 계산하고 2026년과 항목별 증감을 비교합니다. 비과세 급여와 부양가족·자녀 수까지 반영하는 무료 계산기.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mohading.com/tax/salary/">
+<meta property="og:site_name" content="모하딩">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="2027 연봉 실수령액 계산기 — 2026년 비교 | 모하딩">
+<meta name="twitter:description" content="2027년 4대보험·소득세 요율로 월 실수령액을 계산하고 2026년과 항목별 증감을 비교합니다.">
+<meta name="theme-color" content="#f5f6f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a800'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle'%3E%F0%9F%92%BC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8762790342501585" crossorigin="anonymous"></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-15WVY98YQD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-15WVY98YQD');
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "2027년 연봉 실수령액은 2026년보다 얼마나 줄어드나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "연봉이 같으면 2027년에는 국민연금 근로자 부담률이 4.75%에서 5.0%로, 고용보험 실업급여가 0.9%에서 1.0%로, 장기요양보험이 건강보험료의 13.14%에서 13.90%로 올라 공제가 늘어납니다. 건강보험료율은 7.19%로 동결되고 근로소득 간이세액표도 그대로입니다. 연봉 5,000만 원(월 비과세 식대 20만 원, 부양가족 1명)이면 월 실수령액이 3,571,531원에서 3,556,564원으로 월 14,967원(연 179,604원) 줄어듭니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "비과세 급여에는 어떤 항목이 있고 얼마까지 비과세인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "식대는 월 20만 원, 자가운전보조금은 월 20만 원, 출산·보육수당은 6세 이하 자녀 1명당 월 20만 원, 연구보조비는 학교·연구기관 종사자에 월 20만 원까지 비과세입니다. 그 밖의 비과세 급여(국외근로소득·벽지수당 등)는 직접 입력할 수 있습니다. 비과세 급여는 소득세·지방소득세뿐 아니라 4대보험료를 매기는 과세 소득에서도 빠집니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "국민연금 보험료는 연봉이 아무리 높아도 계속 오르나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "국민연금은 기준소득월액 상한액까지만 보험료를 냅니다. 2026년 7월 1일부터 2027년 6월 30일까지 적용되는 상한액은 659만 원, 하한액은 41만 원입니다. 그래서 2027년 근로자 부담은 최대 659만 원의 5%인 329,500원에서 멈춥니다. 2027년 7월 이후 상·하한액은 아직 고시 전이라 이 기준으로 계산했습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "소득세는 어떤 표로 계산하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "소득세법 시행령 별표 2의 근로소득 간이세액표(2026년 2월 27일 개정, 2026년 3월 1일 시행)를 씁니다. 2027년 개정 간이세액표는 2026년 12월 31일 기준 아직 고시 전이라 2026년 표를 그대로 적용했습니다. 원천징수 비율은 80%·100%·120% 중 고를 수 있고, 8세 이상 20세 이하 자녀가 있으면 1명 20,830원, 2명 45,830원, 3명 이상은 45,830원에 2명 초과 1명당 33,330원을 더해 소득세에서 뺍니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "부양가족 수와 자녀 수는 실수령액에 어떻게 반영되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "부양가족 수는 본인과 배우자를 포함한 공제대상가족 수(1~11명)로, 간이세액표에서 월급여액과 가족 수에 해당하는 소득세를 찾습니다. 가족 수가 많을수록 원천징수하는 소득세가 줄어듭니다. 8세 이상 20세 이하 자녀 수를 넣으면 자녀 수별 세액공제가 소득세에서 한 번 더 빠집니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "식대 비과세 한도가 월 25만 원으로 오른다던데 적용되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "정부가 2026년 12월 29일 식대 비과세 한도를 월 20만 원에서 25만 원으로 올리는 계획을 발표했지만, 2026년 12월 31일 기준으로는 소득세법 개정 전입니다. 2027년 1월 1일 시행 소득세법에도 식대 비과세는 월 20만 원으로 적혀 있어, 이 계산기는 월 20만 원을 기준으로 계산합니다."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="logo" href="https://mohading.com/">모하딩 <span>세금 계산기</span></a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <a href="https://mohading.com/">도구 모음</a>
+      <a href="https://mohading.tistory.com/" target="_blank" rel="noopener">블로그 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <span class="eyebrow">2027년 확정 요율 기준 · 2026. 12. 31. 확인</span>
+    <h1>2027 연봉 실수령액 계산기</h1>
+    <p class="lead">연봉만 넣으면 2027년 월 실수령액과 2026년 대비 항목별 증감이 바로 나옵니다.</p>
+  </section>
+
+  <nav class="calc-links" aria-label="세금 계산기 바로가기">
+    <a class="calc-link" href="../capital-gains/">🏠 부동산 양도소득세</a>
+    <a class="calc-link on" href="./" aria-current="page">💼 연봉 실수령액 2027</a>
+  </nav>
+
+  <div class="layout">
+    <form class="card form-card" id="salForm" autocomplete="off" novalidate>
+
+      <div class="field">
+        <label class="lbl" for="sal-annual">연봉 <small>(세전 · 비과세 포함)</small></label>
+        <div class="money-row">
+          <input class="inp money" id="sal-annual" type="text" inputmode="numeric" value="50,000,000">
+          <span class="unit">원</span>
+        </div>
+        <div class="quick">
+          <button type="button" class="chip" data-add="1000000" data-target="sal-annual">+100만</button>
+          <button type="button" class="chip" data-add="10000000" data-target="sal-annual">+1,000만</button>
+          <button type="button" class="chip chip-x" data-clear="sal-annual">지우기</button>
+        </div>
+        <p class="ko" id="sal-annual-ko">5,000만 원</p>
+      </div>
+
+      <div class="field">
+        <span class="lbl" id="sal-sev-lbl">퇴직금 <small>(연봉에 포함됐나요?)</small></span>
+        <div class="seg" role="radiogroup" aria-labelledby="sal-sev-lbl" data-seg="severance">
+          <button type="button" class="seg-btn on" role="radio" aria-checked="true" data-val="excluded">별도 · 월 = 연봉÷12</button>
+          <button type="button" class="seg-btn" role="radio" aria-checked="false" data-val="included">포함 · 월 = 연봉÷13</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="check"><input type="checkbox" id="sal-diff2026"><span>2026년 연봉 다르게 넣기 <small>— 인상 전후 비교</small></span></label>
+        <div id="sal-2026-wrap" hidden>
+          <div class="money-row">
+            <input class="inp money" id="sal-annual-2026" type="text" inputmode="numeric" value="50,000,000" aria-label="2026년 연봉">
+            <span class="unit">원</span>
+          </div>
+          <div class="quick">
+            <button type="button" class="chip" data-add="1000000" data-target="sal-annual-2026">+100만</button>
+            <button type="button" class="chip" data-add="10000000" data-target="sal-annual-2026">+1,000만</button>
+            <button type="button" class="chip chip-x" data-clear="sal-annual-2026">지우기</button>
+          </div>
+          <p class="ko" id="sal-2026-ko">5,000만 원</p>
+        </div>
+      </div>
+
+      <div class="exwrap">
+        <div class="exempt-summary">
+          <span class="lbl">월 비과세액</span>
+          <span class="exempt-total" id="sal-exempt-total">200,000원</span>
+        </div>
+        <details class="help-note exempt-details" id="sal-exempt">
+          <summary>비과세 항목 선택 <em class="ex-count" id="sal-exempt-count">1개 적용</em></summary>
+          <div class="exempt-list">
+            <div class="ex-row">
+              <label class="ex-check" for="ex-meal"><input type="checkbox" id="ex-meal" checked><span>식대 <small>월 최대 20만 원</small></span></label>
+              <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-meal-amt" value="200,000" aria-label="식대 월 비과세액"><em>원</em></span>
+            </div>
+            <div class="ex-row">
+              <label class="ex-check" for="ex-car"><input type="checkbox" id="ex-car"><span>자가운전보조금 <small>월 최대 20만 원</small></span></label>
+              <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-car-amt" value="0" disabled aria-label="자가운전보조금 월 비과세액"><em>원</em></span>
+            </div>
+            <div class="ex-row">
+              <label class="ex-check" for="ex-care"><input type="checkbox" id="ex-care"><span>출산·보육수당 <small>6세 이하 자녀 1명당 20만</small></span></label>
+              <span class="ex-right">
+                <select id="ex-care-kids" aria-label="6세 이하 자녀 수"><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option></select>
+                <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-care-amt" value="0" disabled aria-label="출산·보육수당 월 비과세액"><em>원</em></span>
+              </span>
+            </div>
+            <div class="ex-row">
+              <label class="ex-check" for="ex-research"><input type="checkbox" id="ex-research"><span>연구보조비 <small>월 최대 20만 원 · 교원·연구원</small></span></label>
+              <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-research-amt" value="0" disabled aria-label="연구보조비 월 비과세액"><em>원</em></span>
+            </div>
+            <div class="ex-row">
+              <label class="ex-check" for="ex-other-amt"><span>기타 비과세 <small>직접 입력 · 국외근로·벽지수당 등</small></span></label>
+              <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-other-amt" value="0" aria-label="기타 월 비과세액"><em>원</em></span>
+            </div>
+          </div>
+          <p class="exempt-note">항목별로 법정 한도까지만 비과세됩니다. 한도를 넘게 적으면 한도액만 반영합니다.</p>
+        </details>
+      </div>
+
+      <div class="field two-col">
+        <div>
+          <label class="lbl" for="sal-dep">부양가족 수 <small>(본인 포함)</small></label>
+          <select class="inp sel" id="sal-dep">
+            <option value="1" selected>1명 (본인만)</option>
+            <option value="2">2명</option>
+            <option value="3">3명</option>
+            <option value="4">4명</option>
+            <option value="5">5명</option>
+            <option value="6">6명</option>
+            <option value="7">7명</option>
+            <option value="8">8명</option>
+            <option value="9">9명</option>
+            <option value="10">10명</option>
+            <option value="11">11명</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="sal-kids">8~20세 자녀 수 <small>(세액공제)</small></label>
+          <select class="inp sel" id="sal-kids">
+            <option value="0" selected>0명</option>
+            <option value="1">1명</option>
+            <option value="2">2명</option>
+            <option value="3">3명</option>
+            <option value="4">4명</option>
+            <option value="5">5명</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl" id="sal-pct-lbl">간이세액 비율 <small>(원천징수 선택)</small></span>
+        <div class="seg" role="radiogroup" aria-labelledby="sal-pct-lbl" data-seg="pct">
+          <button type="button" class="seg-btn" role="radio" aria-checked="false" data-val="80">80%</button>
+          <button type="button" class="seg-btn on" role="radio" aria-checked="true" data-val="100">100%</button>
+          <button type="button" class="seg-btn" role="radio" aria-checked="false" data-val="120">120%</button>
+        </div>
+      </div>
+
+      <details class="help-note">
+        <summary><span class="help-q" aria-hidden="true">?</span> 비과세·퇴직금·부양가족 입력 기준</summary>
+        <p>연봉은 비과세 수당까지 포함한 세전 총액입니다. 퇴직금 포함 연봉이면 월 급여를 연봉÷13으로 계산합니다. 부양가족 수는 본인과 배우자를 포함한 공제대상가족 수이고, 8~20세 자녀 수는 간이세액표에서 추가로 빼 주는 자녀 세액공제에만 쓰입니다.</p>
+      </details>
+    </form>
+
+    <aside class="card result-card" id="salResult" aria-live="polite"></aside>
+  </div>
+
+  <p class="cmp-note" style="margin-top:10px">참고 · 2027년 최저임금 시급 10,700원, 월 환산 2,236,300원(209시간) / 2026년 10,320원, 2,156,880원</p>
+
+  <section class="acc-wrap" aria-label="도움말과 출처">
+    <details class="acc" id="faq">
+      <summary>
+        <span class="acc-title">자주 묻는 질문 <em class="acc-count">6</em></span>
+        <span class="acc-chev" aria-hidden="true"></span>
+      </summary>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="qa">
+          <h3>2027년 연봉 실수령액은 2026년보다 얼마나 줄어드나요?</h3>
+          <p>연봉이 같으면 2027년에는 <b>국민연금 4.75% → 5.0%</b>, <b>고용보험 0.9% → 1.0%</b>, <b>장기요양 13.14% → 13.90%</b>(건강보험료 대비)가 올라 공제가 늘어납니다. 건강보험료율 7.19%와 근로소득 간이세액표는 그대로입니다. 연봉 5,000만 원(식대 20만 원, 부양가족 1명)이면 월 3,571,531원 → 3,556,564원으로 <b>월 14,967원</b> 줄어듭니다.</p>
+        </div>
+        <div class="qa">
+          <h3>비과세 급여에는 어떤 항목이 있고 얼마까지 비과세인가요?</h3>
+          <p><b>식대</b> 월 20만 원, <b>자가운전보조금</b> 월 20만 원, <b>출산·보육수당</b> 6세 이하 자녀 1명당 월 20만 원, <b>연구보조비</b> 월 20만 원(교원·연구기관 종사자)이 대표적입니다. 국외근로소득·벽지수당처럼 다른 비과세 급여는 기타에 직접 넣습니다. 비과세 급여는 소득세뿐 아니라 4대보험료를 매기는 과세 소득에서도 빠집니다.</p>
+        </div>
+        <div class="qa">
+          <h3>국민연금 보험료는 연봉이 아무리 높아도 계속 오르나요?</h3>
+          <p>아닙니다. 국민연금은 <b>기준소득월액 상한 659만 원</b>(2026. 7. 1.~2027. 6. 30. 적용)까지만 부과합니다. 2027년 근로자 부담은 최대 329,500원에서 멈춥니다. 하한은 41만 원이고, 2027년 7월 이후 상·하한은 아직 고시 전이라 이 기준으로 계산했습니다.</p>
+        </div>
+        <div class="qa">
+          <h3>소득세는 어떤 표로 계산하나요?</h3>
+          <p>소득세법 시행령 별표 2 <b>근로소득 간이세액표(2026. 2. 27. 개정·2026. 3. 1. 시행)</b>를 씁니다. 2027년 개정표는 아직 고시 전이라 그대로 적용했습니다. 원천징수 비율 80%·100%·120%를 고를 수 있고, 8세 이상 20세 이하 자녀가 있으면 1명 20,830원·2명 45,830원·3명 이상 45,830원+1명당 33,330원을 세액에서 뺍니다.</p>
+        </div>
+        <div class="qa">
+          <h3>부양가족 수와 자녀 수는 어떻게 반영되나요?</h3>
+          <p><b>부양가족 수</b>는 본인·배우자를 포함한 공제대상가족 수(1~11명)로 간이세액표의 세로줄을 고릅니다. 수가 많을수록 매달 떼는 소득세가 줄어듭니다. <b>8~20세 자녀 수</b>는 자녀 세액공제를 한 번 더 빼는 데 쓰입니다.</p>
+        </div>
+        <div class="qa">
+          <h3>식대 비과세 한도가 월 25만 원으로 오른다던데 적용되나요?</h3>
+          <p>정부가 2026년 12월 29일 식대 비과세 한도를 월 25만 원으로 올리는 계획을 발표했지만, 2026년 12월 31일 기준으로는 법 개정 전입니다. 2027년 1월 1일 시행 소득세법에도 식대 비과세는 <b>월 20만 원</b>이라 이 계산기도 20만 원 기준입니다.</p>
+        </div>
+        <p class="acc-foot">의견·오류 제보는 <a href="https://mohading.com/">모하딩 도구 모음</a>에서 받습니다.</p>
+      </div></div>
+    </details>
+
+    <details class="acc" id="sources">
+      <summary>
+        <span class="acc-title">계산 기준·2026→2027 변경 요율 출처</span>
+        <span class="acc-chev" aria-hidden="true"></span>
+      </summary>
+      <div class="acc-body"><div class="acc-inner">
+        <table class="steps" aria-label="2026년과 2027년 요율 비교">
+          <tbody>
+            <tr><th>국민연금 <small>근로자 부담</small></th><td><b>2026</b> 4.75%</td><td><b>2027</b> 5.0%</td></tr>
+            <tr><th>건강보험 <small>근로자 부담</small></th><td><b>2026</b> 3.595%</td><td><b>2027</b> 3.595%</td></tr>
+            <tr><th>장기요양 <small>건강보험료 대비</small></th><td><b>2026</b> 13.14%</td><td><b>2027</b> 13.90%</td></tr>
+            <tr><th>고용보험 <small>실업급여 근로자</small></th><td><b>2026</b> 0.9%</td><td><b>2027</b> 1.0%</td></tr>
+            <tr><th>소득세 <small>간이세액표</small></th><td><b>2026</b> 2026.2.27. 표</td><td><b>2027</b> 같은 표</td></tr>
+            <tr><th>지방소득세</th><td><b>2026</b> 소득세의 10%</td><td><b>2027</b> 소득세의 10%</td></tr>
+          </tbody>
+        </table>
+        <ul class="src-list">
+          <li>국민연금법 제88조·부칙 제4조 (법률 제20903호, 2025. 4. 2. 개정 · 2026. 1. 1. 시행) — 2026년 4.75%, 2027년 5.0% · <a href="https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=270511" target="_blank" rel="noopener">law.go.kr</a></li>
+          <li>보건복지부 「연금개혁 Q&A」 (2025. 3. 21.) — 2026년 9.5%(근로자 4.75%) → 2027년 10.0% · <a href="https://www.mohw.go.kr/menu.es?mid=a10714060000" target="_blank" rel="noopener">mohw.go.kr</a></li>
+          <li>국민연금 기준소득월액 하한액·상한액 (보건복지부고시 제2026-31호, 2026. 7. 1.~2027. 6. 30. 적용: 41만 원~659만 원) · <a href="https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000274228" target="_blank" rel="noopener">law.go.kr</a> · <a href="https://nps.or.kr/pnsinfo/ntpsklg/getOHAF0038M0.do" target="_blank" rel="noopener">국민연금공단</a></li>
+          <li>보건복지부 「2026년 건강보험료율 7.19%로 결정」 (2025. 8. 28.) · <a href="https://www.mohw.go.kr/board.es?act=view&amp;bid=0027&amp;list_no=1487279&amp;mid=a10503000000" target="_blank" rel="noopener">mohw.go.kr</a> · 국민건강보험공단 「2026년도 보험료율 인상 안내」(장기요양 0.9448%) · <a href="https://www.nhis.or.kr/nhis/etc/20251204_banner_pop01.do" target="_blank" rel="noopener">nhis.or.kr</a></li>
+          <li>건강보험정책심의위원회 2026. 9. 8. 결정 — 2027년 건강보험료율 7.19% 동결 · <a href="https://www.yna.co.kr/view/AKR20260908089851530" target="_blank" rel="noopener">연합뉴스</a></li>
+          <li>노인장기요양보험법 시행령 제4조 (대통령령 제37003호, 2026. 12. 29. 공포 · 2027. 1. 1. 시행) — 장기요양보험료율 0.9448% → 0.9994% · <a href="https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=293457" target="_blank" rel="noopener">law.go.kr</a></li>
+          <li>고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률 시행령 제12조 (대통령령 제37053호, 2026. 12. 31. 공포 · 2027. 1. 1. 시행) — 실업급여 1.8% → 2.0%(근로자 0.9% → 1.0%) · 고용노동부 보도자료 (2026. 12. 29.) · <a href="https://moel.go.kr/news/enews/report/enewsView.do?news_seq=20490" target="_blank" rel="noopener">moel.go.kr</a></li>
+          <li>소득세법 시행령 별표 2 근로소득 간이세액표 (개정 2026. 2. 27.) PDF 원문 · <a href="https://law.go.kr/LSW/flDownload.do?flSeq=162006783" target="_blank" rel="noopener">law.go.kr</a></li>
+          <li>소득세법 제12조 제3호 러목(식대 월 20만 원)·머목(보육수당 자녀 1명당 월 20만 원) (법률 제22151호, 2026. 12. 22. 공포 · 2027. 1. 1. 시행) · <a href="https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=292829" target="_blank" rel="noopener">law.go.kr</a></li>
+          <li>소득세법 시행령 제12조 제3호(자가운전보조금 월 20만 원)·제12호(연구보조비 월 20만 원) (대통령령 제36973호, 2026. 12. 29. 시행) · <a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1030574555" target="_blank" rel="noopener">law.go.kr</a></li>
+          <li>최저임금 고시 — 2026년 10,320원(고용노동부고시 제2025-47호), 2027년 10,700원·월 2,236,300원(제2026-60호, 2026. 8. 5.) · <a href="https://www.minimumwage.go.kr/" target="_blank" rel="noopener">minimumwage.go.kr</a></li>
+          <li>참고(미반영): 재정경제부 「소득세 과표구간 개편·식대 비과세 상향 발표」 (2026. 12. 29.) — 식대 25만 원·과표구간 상향은 법 개정 전 계획 · <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148978926" target="_blank" rel="noopener">korea.kr</a></li>
+        </ul>
+        <p class="acc-meta">확인일 2026. 12. 31. · 2027년 개정 간이세액표와 2027년 하반기 국민연금 상·하한은 고시 전이라 2026년 기준을 그대로 적용했습니다. 보험료·세액은 원 단위 미만 버림. 실제 금액은 회사 급여 규정·연말정산에 따라 달라질 수 있습니다.</p>
+        <p class="acc-meta">다른 도구: <a href="../capital-gains/">부동산 양도소득세 계산기</a> · <a href="https://mohading.com/">모하딩 도구 모음(mohading.com) →</a></p>
+      </div></div>
+    </details>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>모하딩 — 일상에 바로 쓰는 무료 도구 · 세금 계산기</span>
+    <span><a href="https://mohading.com/">mohading.com</a> · <a href="https://mohading.tistory.com/" target="_blank" rel="noopener">블로그 ↗</a></span>
+  </div>
+</footer>
+
+<script src="js/withholding.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/calc-salary.js"></script>
+<script src="js/salary.js"></script>
+</body>
+</html>

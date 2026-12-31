@@ -1,0 +1,275 @@
+/* 모하딩 세금 계산기 — 💼 2027 연봉 실수령액 계산기 (입력·표시)
+ * 계산은 js/calc-salary.js 의 SalaryCalc.calcSalary() 가 담당합니다. */
+(function () {
+  'use strict';
+  var C = window.SalaryCalc, UI = window.TaxUI;
+
+  var EXEMPT_ITEMS = [
+    { key: 'meal', cb: 'ex-meal', inp: 'ex-meal-amt', max: 200000 },
+    { key: 'car', cb: 'ex-car', inp: 'ex-car-amt', max: 200000 },
+    { key: 'research', cb: 'ex-research', inp: 'ex-research-amt', max: 200000 }
+  ];
+  var CARE_MAX_UNIT = 200000;
+
+  function mount() {
+    var q = function (sel) { return document.querySelector(sel); };
+    var form = q('#salForm');
+    var els = {
+      form: form,
+      annual: q('#sal-annual'), annualKo: q('#sal-annual-ko'),
+      diff2026: q('#sal-diff2026'), y2026Wrap: q('#sal-2026-wrap'),
+      annual2026: q('#sal-annual-2026'), annual2026Ko: q('#sal-2026-ko'),
+      exTotal: q('#sal-exempt-total'), exCount: q('#sal-exempt-count'),
+      exCare: q('#ex-care'), exCareKids: q('#ex-care-kids'), exCareAmt: q('#ex-care-amt'),
+      exOther: q('#ex-other-amt'),
+      dep: q('#sal-dep'), kids: q('#sal-kids'),
+      result: q('#salResult')
+    };
+    var state = { severance: 'excluded', taxPct: 100 };
+
+    /* ── 비과세 입력 ── */
+    function careMax() {
+      return CARE_MAX_UNIT * Math.max(1, Math.round(UI.parseNum(els.exCareKids.value) || 1));
+    }
+    function eachExempt(fn) {
+      EXEMPT_ITEMS.forEach(function (it) {
+        var cb = q('#' + it.cb), inp = q('#' + it.inp);
+        fn(it.key, cb, inp, it.max);
+      });
+    }
+    function readInput() {
+      var exempt = {
+        meal: 0, car: 0, research: 0,
+        careKids: Math.max(1, Math.round(UI.parseNum(els.exCareKids.value) || 1)), care: 0,
+        other: UI.parseNum(els.exOther.value)
+      };
+      eachExempt(function (key, cb, inp) {
+        if (cb.checked) exempt[key] = UI.parseNum(inp.value);
+      });
+      if (els.exCare.checked) exempt.care = UI.parseNum(els.exCareAmt.value);
+      return {
+        annual: UI.parseNum(els.annual.value),
+        annual2026: els.diff2026.checked ? UI.parseNum(els.annual2026.value) : null,
+        severanceIncluded: state.severance === 'included',
+        dependents: Math.round(UI.parseNum(els.dep.value)) || 1,
+        children8to20: Math.round(UI.parseNum(els.kids.value)) || 0,
+        taxPct: state.taxPct,
+        exempt: exempt
+      };
+    }
+
+    /* ── 금액 표시 ── */
+    function signed(n) {
+      var v = Math.round(Number(n) || 0);
+      return (v > 0 ? '+' : '') + UI.comma(v);
+    }
+    function pctText(num, den) {
+      // [475,10000] → "4.75%", [719,20000] → "3.595%"
+      var v = num / den * 100;
+      return (Math.round(v * 1000) / 1000).toString() + '%';
+    }
+    function syncKo() {
+      els.annualKo.textContent = UI.korAmount(UI.parseNum(els.annual.value));
+      if (els.diff2026.checked) els.annual2026Ko.textContent = UI.korAmount(UI.parseNum(els.annual2026.value));
+    }
+    function syncExemptUI(res) {
+      els.exTotal.textContent = UI.won(res.exempt.total);
+      var n = 0;
+      if (res.exempt.meal > 0) n++;
+      if (res.exempt.car > 0) n++;
+      if (res.exempt.care > 0) n++;
+      if (res.exempt.research > 0) n++;
+      if (res.exempt.other > 0) n++;
+      els.exCount.textContent = n ? n + '개 적용' : '적용 없음';
+    }
+    function clampExemptInputs(res) {
+      // blur 시점에 한도를 넘은 입력을 한도액으로 되돌림
+      eachExempt(function (key, cb, inp, max) {
+        var v = Math.max(0, Math.round(UI.parseNum(inp.value)));
+        if (v > max) { inp.value = UI.comma(max); }
+      });
+      if (els.exCare.checked) {
+        var mx = careMax();
+        if (UI.parseNum(els.exCareAmt.value) > mx) els.exCareAmt.value = UI.comma(mx);
+      }
+      if (UI.parseNum(els.exOther.value) < 0) els.exOther.value = '0';
+      void res;
+    }
+
+    /* ── 결과 그리기 ── */
+    function deltaCell(d, kind) {
+      var cls = 'd-flat';
+      if (d !== 0) {
+        if (kind === 'net') cls = d > 0 ? 'd-good' : 'd-bad';
+        else cls = d > 0 ? 'd-bad' : 'd-good';
+      }
+      return '<td class="d ' + cls + '">' + (d === 0 ? '0' : signed(d)) + '</td>';
+    }
+    function row(label, sub, a, b, d, kind, cls) {
+      return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th>' + label +
+        (sub ? '<small>' + sub + '</small>' : '') + '</th><td>' + UI.comma(a) + '</td><td>' + UI.comma(b) + '</td>' + deltaCell(d, kind) + '</tr>';
+    }
+
+    function render(res) {
+      var a = res.y2026, b = res.y2027, d = res.diff, inp = res.input;
+      var r26 = C.RATES[2026], r27 = C.RATES[2027];
+      var netDown = d.monthlyNet < 0;
+      var html = '';
+
+      html += '<div class="badges">';
+      html += '<span class="badge">2027년 확정 요율</span>';
+      if (inp.salaryChanged) html += '<span class="badge muted">연봉 변경 반영</span>';
+      html += '<span class="badge ' + (netDown ? 'heavy' : (d.monthlyNet > 0 ? 'ok' : 'muted')) + '">2026년 대비 월 ' + signed(d.monthlyNet) + '원</span>';
+      html += '</div>';
+
+      html += '<p class="res-label">2027년 월 예상 실수령액</p>';
+      html += '<p class="res-big">' + UI.comma(b.monthlyNet) + '<span>원</span></p>';
+      html += '<p class="res-sub">연 실수령액 <b>' + UI.won(b.annualNet) + '</b> · 2026년 대비 월 <b class="' + (netDown ? 'tx-bad' : (d.monthlyNet > 0 ? 'tx-good' : '')) + '">' + signed(d.monthlyNet) + '원</b></p>';
+
+      html += '<div class="cmp-scroll"><table class="cmp-table">';
+      html += '<caption class="sr-only">2026년과 2027년 실수령액 항목별 비교</caption>';
+      html += '<thead><tr><th scope="col">항목</th><th scope="col">2026년</th><th scope="col">2027년</th><th scope="col">증감</th></tr></thead><tbody>';
+      html += row('국민연금', pctText(r26.pension[0], r26.pension[1]) + ' → ' + pctText(r27.pension[0], r27.pension[1]), a.pension, b.pension, d.pension, 'ded');
+      html += row('건강보험', pctText(r26.health[0], r26.health[1]) + ' → ' + pctText(r27.health[0], r27.health[1]), a.health, b.health, d.health, 'ded');
+      html += row('장기요양', pctText(r26.ltc[0], r26.ltc[1]) + ' → ' + pctText(r27.ltc[0], r27.ltc[1]) + ' <i>(건보 대비)</i>', a.ltc, b.ltc, d.ltc, 'ded');
+      html += row('고용보험', pctText(r26.emp[0], r26.emp[1]) + ' → ' + pctText(r27.emp[0], r27.emp[1]), a.emp, b.emp, d.emp, 'ded');
+      html += row('소득세', '간이세액 ' + inp.taxPct + '%', a.incomeTax, b.incomeTax, d.incomeTax, 'ded');
+      html += row('지방소득세', '소득세의 10%', a.localTax, b.localTax, d.localTax, 'ded');
+      html += '<tr class="r-sub"><th>공제 합계</th><td>' + UI.comma(a.deductionTotal) + '</td><td>' + UI.comma(b.deductionTotal) + '</td>' + deltaCell(d.deductionTotal, 'ded') + '</tr>';
+      html += '<tr class="r-net"><th>월 실수령액</th><td>' + UI.comma(a.monthlyNet) + '</td><td>' + UI.comma(b.monthlyNet) + '</td>' + deltaCell(d.monthlyNet, 'net') + '</tr>';
+      html += '<tr class="r-annual"><th>연 실수령액<small>증감은 연간</small></th><td>' + UI.comma(a.annualNet) + '</td><td>' + UI.comma(b.annualNet) + '</td>' + deltaCell(d.annualNet, 'net') + '</tr>';
+      html += '</tbody></table></div>';
+
+      html += '<p class="cmp-note">월 급여(세전) ' + UI.won(b.monthlyGross) + ' · 월 비과세 ' + UI.won(b.monthlyExempt) +
+        ' · 과세 월급 ' + UI.won(b.taxable) + ' · 부양가족 ' + inp.dependents + '명' +
+        (inp.children8to20 ? ' · 8~20세 자녀 ' + inp.children8to20 + '명' : '') + '</p>';
+
+      // 한 줄 요약
+      var tip;
+      if (inp.salaryChanged) {
+        var salDiff = inp.annual2027 - inp.annual2026;
+        tip = '2026년 연봉 ' + UI.won(inp.annual2026) + ' → 2027년 연봉 ' + UI.won(inp.annual2027) +
+          ' (' + signed(salDiff) + '원)과 요율 변경을 함께 반영했습니다.';
+      } else if (d.monthlyNet < 0) {
+        tip = '연봉이 같으면 2027년에는 국민연금·고용보험·장기요양 요율이 올라 월 ' + UI.comma(-d.monthlyNet) +
+          '원(연 ' + UI.comma(-d.annualNet) + '원) 덜 받습니다.';
+      } else if (d.monthlyNet > 0) {
+        tip = '연봉이 같을 때 2027년 실수령액이 월 ' + UI.comma(d.monthlyNet) + '원 늘어납니다.';
+      } else {
+        tip = '연봉이 같으면 2027년 실수령액은 2026년과 같습니다.';
+      }
+      html += '<div class="tips"><p class="tips-lead"><span class="tips-tag">💡</span><span>' + UI.esc(tip) + '</span></p></div>';
+
+      // 참고사항
+      var notes = [];
+      if (b.pensionBase >= C.PENSION_MAX) notes.push('국민연금은 기준소득월액 상한 ' + UI.won(C.PENSION_MAX) + ' 기준으로 계산했습니다(2026.7~2027.6 적용).');
+      if (b.taxable > 0 && b.taxable < C.PENSION_MIN) notes.push('국민연금은 기준소득월액 하한 ' + UI.won(C.PENSION_MIN) + ' 기준으로 계산했습니다.');
+      if (b.taxable > 10000000) notes.push('월 급여 1,000만 원 초과 구간의 소득세는 간이세액표 제6호 공식으로 계산했습니다.');
+      if (res.exempt.total > 0) notes.push('비과세 ' + UI.won(res.exempt.total) + '을 뺀 과세 월급에 4대보험과 소득세를 적용했습니다.');
+      if (inp.severanceIncluded) notes.push('퇴직금 포함 연봉이라 월 급여를 연봉 ÷ 13으로 계산했습니다. 퇴직금은 퇴직 시 별도로 받으므로 연 실수령액에는 넣지 않았습니다.');
+      notes.push('2027년 개정 간이세액표는 아직 고시 전이라 2026. 2. 27. 개정 표를 그대로 적용했습니다.');
+      notes.push('보험료·세액은 원 단위 미만을 버림(절사)했습니다.');
+      html += '<details class="res-notes"><summary>참고사항 <em>' + notes.length + '</em></summary><ul>' +
+        notes.map(function (t) { return '<li>' + UI.esc(t) + '</li>'; }).join('') + '</ul></details>';
+
+      html += '<p class="disclaimer">모의 계산 참고용 · 실제 금액은 회사 급여 규정과 연말정산에 따라 달라질 수 있습니다</p>';
+      els.result.innerHTML = html;
+    }
+
+    var lastRes = null;
+    function update() {
+      var inp = readInput();
+      var res = C.calcSalary(inp);
+      lastRes = res;
+      syncKo();
+      syncExemptUI(res);
+      render(res);
+    }
+
+    /* ── 이벤트: 연봉 입력 ── */
+    function bindMoney(input, koFn) {
+      input.addEventListener('input', function () { UI.formatMoneyInput(input); if (koFn) koFn(); update(); });
+      input.addEventListener('blur', function () { UI.formatMoneyInput(input); if (koFn) koFn(); update(); });
+    }
+    bindMoney(els.annual, syncKo);
+    bindMoney(els.annual2026, syncKo);
+
+    form.addEventListener('click', function (e) {
+      var addBtn = e.target.closest('.chip[data-add]');
+      if (addBtn) {
+        var t = document.getElementById(addBtn.getAttribute('data-target'));
+        if (t) {
+          var v = Math.max(0, UI.parseNum(t.value) + Number(addBtn.getAttribute('data-add')));
+          t.value = v ? UI.comma(v) : '0';
+          update();
+        }
+        return;
+      }
+      var clrBtn = e.target.closest('.chip[data-clear]');
+      if (clrBtn) {
+        var t2 = document.getElementById(clrBtn.getAttribute('data-clear'));
+        if (t2) { t2.value = '0'; update(); }
+        return;
+      }
+    });
+
+    els.diff2026.addEventListener('change', function () {
+      els.y2026Wrap.hidden = !els.diff2026.checked;
+      if (els.diff2026.checked && !UI.parseNum(els.annual2026.value)) {
+        els.annual2026.value = els.annual.value;
+      }
+      update();
+    });
+
+    /* ── 이벤트: 비과세 항목 ── */
+    eachExempt(function (key, cb, inp, max) {
+      cb.addEventListener('change', function () {
+        inp.disabled = !cb.checked;
+        if (cb.checked && !UI.parseNum(inp.value)) inp.value = UI.comma(max);
+        update();
+      });
+      inp.addEventListener('input', function () { UI.formatMoneyInput(inp); update(); });
+      inp.addEventListener('blur', function () { UI.formatMoneyInput(inp); clampExemptInputs(lastRes); update(); });
+    });
+    els.exCare.addEventListener('change', function () {
+      els.exCareAmt.disabled = !els.exCare.checked;
+      if (els.exCare.checked && !UI.parseNum(els.exCareAmt.value)) els.exCareAmt.value = UI.comma(careMax());
+      update();
+    });
+    els.exCareKids.addEventListener('change', function () {
+      if (els.exCare.checked) els.exCareAmt.value = UI.comma(careMax());
+      update();
+    });
+    els.exCareAmt.addEventListener('input', function () { UI.formatMoneyInput(els.exCareAmt); update(); });
+    els.exCareAmt.addEventListener('blur', function () { UI.formatMoneyInput(els.exCareAmt); clampExemptInputs(lastRes); update(); });
+    els.exOther.addEventListener('input', function () { UI.formatMoneyInput(els.exOther); update(); });
+    els.exOther.addEventListener('blur', function () { UI.formatMoneyInput(els.exOther); update(); });
+
+    /* ── 이벤트: 세그먼트 ── */
+    form.querySelectorAll('[data-seg]').forEach(function (seg) {
+      seg.addEventListener('click', function (e) {
+        var b = e.target.closest('.seg-btn');
+        if (!b || !seg.contains(b)) return;
+        Array.prototype.forEach.call(seg.querySelectorAll('.seg-btn'), function (x) {
+          x.classList.toggle('on', x === b);
+          x.setAttribute('aria-checked', x === b ? 'true' : 'false');
+        });
+        var name = seg.getAttribute('data-seg'), val = b.getAttribute('data-val');
+        if (name === 'severance') state.severance = val;
+        if (name === 'pct') state.taxPct = Number(val) || 100;
+        update();
+      });
+    });
+
+    [els.dep, els.kids].forEach(function (x) {
+      x.addEventListener('change', update);
+    });
+
+    // 초기 표시
+    els.exOther.value = '0';
+    update();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();

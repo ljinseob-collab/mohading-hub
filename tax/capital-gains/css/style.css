@@ -256,3 +256,10 @@ button{font-family:inherit}
 .site-foot{margin-top:24px;border-top:1px solid var(--line);padding:16px 0 28px;font-size:12.4px;color:var(--muted)}
 .site-foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:center}
 .site-foot a{font-weight:700}
+
+/* ── 세금 계산기 시리즈 이동 칩 ── */
+.calc-links{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.calc-link{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink-2) !important;font-size:12.8px;font-weight:800;text-decoration:none !important;box-shadow:var(--shadow);white-space:nowrap}
+.calc-link:hover{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent) !important}
+.calc-link.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--ink) !important}
+@media (max-width:600px){ .calc-link{font-size:12px;padding:0 10px;min-height:32px} }
