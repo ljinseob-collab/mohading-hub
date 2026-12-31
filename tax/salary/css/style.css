@@ -347,3 +347,32 @@ select.inp.sel{padding:8px 10px;font-size:14px;font-weight:700;appearance:auto;-
 .sh-toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion: reduce){ .share-menu{animation:none} .sh-toast{transition:none} }
 @media (prefers-color-scheme: dark){ .sh-toast{background:#eef2f7;color:#121820} }
+
+/* ── 결과 카드: 연봉 상위 % 위치 (1층 국세청 통계 · 2층 이 계산기 입력자) ── */
+.pos-box{margin-top:11px;padding:10px 11px 9px;border:1px solid var(--line);border-radius:11px;background:var(--card-2);min-width:0}
+.pos-row{min-width:0}
+.pos-row + .pos-row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.pos-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.pos-tag{display:inline-flex;align-items:center;font-size:10.8px;font-weight:800;line-height:1.6;padding:1px 8px;border-radius:999px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pos-tag.calc{border-color:var(--line);background:var(--blue-soft);color:var(--blue)}
+.pos-val{font-size:15.5px;font-weight:850;color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pos-val.wait{color:var(--muted);font-weight:700;font-size:13px}
+.pos-sub{font-size:10.8px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:1px}
+.pos-bar{position:relative;height:7px;margin:8px 6px 0;border-radius:999px;border:1px solid var(--line);background:linear-gradient(90deg,var(--accent-2) 0%,var(--accent-soft) 55%,var(--line) 100%)}
+.pos-row[data-pos="calc"] .pos-bar{background:linear-gradient(90deg,var(--blue) 0%,var(--blue-soft) 60%,var(--line) 100%)}
+.pos-marker{position:absolute;top:50%;width:11px;height:11px;transform:translate(-50%,-50%);border-radius:50%;background:var(--ink);border:2px solid var(--card);box-shadow:0 1px 3px rgba(16,24,40,.25)}
+.pos-scale{display:flex;justify-content:space-between;margin:3px 3px 0;font-size:9.4px;color:var(--muted);font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.pos-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pos-join{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 13px;border:1px solid var(--accent-2);border-radius:999px;background:var(--accent-2);color:#1a1500;font-size:12.4px;font-weight:850;cursor:pointer;line-height:1.2;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.pos-join:hover{filter:brightness(1.04)}
+.pos-join:active{transform:translateY(1px)}
+.pos-join:disabled{opacity:.6;cursor:default}
+.pos-join:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pos-msg{font-size:10.8px;line-height:1.45;color:var(--muted);font-weight:600;min-width:0;flex:1 1 120px}
+.pos-msg.ok{color:var(--green)}
+.pos-msg.err{color:var(--red)}
+@media (max-width:600px){
+  .pos-box{padding:9px 10px 8px}
+  .pos-val{font-size:14.2px}
+  .pos-sub,.pos-msg{font-size:10.2px}
+}

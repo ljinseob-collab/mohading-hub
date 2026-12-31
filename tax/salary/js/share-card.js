@@ -25,7 +25,34 @@
     return d > 0 ? C.red : C.green;
   }
 
-  function build(res) {
+  /* 연봉 상위 % 칩 (extra: { nts:{text,pct}, calc:{text,total} }) — 없으면 그리지 않는다 */
+  function pctItems(extra) {
+    var items = [];
+    if (extra && extra.nts && extra.nts.text) {
+      items.push({ text: '국세청 통계(2024년 귀속) · ' + extra.nts.text, fg: C.accent, bg: C.accentSoft, bd: C.accentLine });
+    }
+    if (extra && extra.calc && extra.calc.text && extra.calc.total >= 30) {
+      items.push({ text: '입력자 기준 ' + extra.calc.text + ' (' + UI.comma(extra.calc.total) + '명)', fg: C.blue, bg: C.blueSoft, bd: '#c9d1ff' });
+    }
+    return items;
+  }
+  var PCT_PILL_H = 44, PCT_PILL_GAP = 12, PCT_ROW_GAP = 10, PCT_PADX = 48, PCT_FONT = 22;
+  function layoutPills(ctx, extra) {
+    var items = pctItems(extra);
+    if (!items.length) return { rows: [], height: 0, h: PCT_PILL_H, gap: PCT_PILL_GAP };
+    S.setFont(ctx, '800', PCT_FONT);
+    var rows = [], cur = [], curW = 0;
+    items.forEach(function (it) {
+      var w = Math.ceil(ctx.measureText(it.text).width) + PCT_PADX;
+      if (cur.length && curW + PCT_PILL_GAP + w > IN_W) { rows.push({ cells: cur }); cur = []; curW = 0; }
+      curW += (cur.length > 1 ? PCT_PILL_GAP : 0) + w;
+      cur.push({ it: it, w: w });
+    });
+    if (cur.length) rows.push({ cells: cur });
+    return { rows: rows, h: PCT_PILL_H, gap: PCT_PILL_GAP, height: rows.length * PCT_PILL_H + (rows.length - 1) * PCT_ROW_GAP };
+  }
+
+  function build(res, extra) {
     var inp = res.input, a = res.y2026, b = res.y2027, d = res.diff, ex = res.exempt;
 
     /* 입력 요약 한 줄 */
@@ -64,7 +91,9 @@
       var bigH = Math.round(bigSize * 1.1);
       var chipTop = bigTop + bigH + 14;
       var chipH = 62;
-      var summaryTop = chipTop + chipH + 24;
+      var pct = layoutPills(ctx, extra);
+      var pctTop = chipTop + chipH + 16;
+      var summaryTop = pctTop + (pct.height ? pct.height + 20 : 0);
       var sumLineH = 40;
       var tableTop = summaryTop + sumLines.length * sumLineH + 30;
       var theadH = 46, rowH = 60, netH = 72;
@@ -77,7 +106,8 @@
       return {
         H: H, cardBottom: cardBottom, headerTop: headerTop, labelTop: labelTop,
         bigTop: bigTop, bigSize: bigSize, bigH: bigH, bigY: bigTop + bigH / 2,
-        chipTop: chipTop, chipH: chipH, summaryTop: summaryTop, sumLineH: sumLineH, sumLines: sumLines,
+        chipTop: chipTop, chipH: chipH, pct: pct, pctTop: pctTop,
+        summaryTop: summaryTop, sumLineH: sumLineH, sumLines: sumLines,
         tableTop: tableTop, theadH: theadH, rowH: rowH, netTop: netTop, netH: netH,
         footerTop: footerTop
       };
@@ -100,6 +130,17 @@
 
       /* 변화 칩 */
       S.drawPill(ctx, IN_X, L.chipTop, chipText, chipFg, chipBg, chipBd, 28, L.chipH);
+
+      /* 연봉 상위 % 칩 (국세청 통계 기준 · 입력자 30명 이상이면 입력자 기준도) */
+      if (L.pct.height) {
+        L.pct.rows.forEach(function (row, ri) {
+          var px = IN_X, py = L.pctTop + ri * (L.pct.h + PCT_ROW_GAP);
+          row.cells.forEach(function (cell) {
+            S.drawPill(ctx, px, py, cell.it.text, cell.it.fg, cell.it.bg, cell.it.bd, PCT_FONT, L.pct.h);
+            px += cell.w + PCT_PILL_GAP;
+          });
+        });
+      }
 
       /* 입력 요약 */
       S.setFont(ctx, '600', 28);

@@ -21,6 +21,26 @@
     '</div>' +
   '</div>';
 
+  /* ── 연봉 상위 % 위치 (1층: 국세청 통계 · 2층: 이 계산기 익명 참여자 집계) ── */
+  var P = window.SalaryPercentile;
+  var PCT_API_URL = 'https://salary-percentile.ljinseob.workers.dev/';
+  var PCT_STORE_KEY = 'mohading_salary_pct_v1';
+  var PCT_MIN_TOTAL = 30;
+  var comm = { loaded: false, ok: false, total: 0, buckets: {}, busy: false, msg: '', msgKind: '' };
+
+  function storeGet() { try { return window.localStorage.getItem(PCT_STORE_KEY) || ''; } catch (e) { return ''; } }
+  function storeSet(v) { try { window.localStorage.setItem(PCT_STORE_KEY, v); } catch (e) {} }
+  /* 국세청 통계와 비교할 금액 = 총급여(연간 급여 − 비과세). 퇴직금 포함 연봉이면 월 급여×12 기준 */
+  function grossOf(res) {
+    try { return Math.max(0, Math.round(res.y2027.monthlyGross * 12 - res.exempt.total * 12)); }
+    catch (e) { return 0; }
+  }
+  function canFetch() {
+    if (typeof window.fetch !== 'function' || !P) return false;
+    if (location.protocol === 'https:') return true;
+    return /^(localhost|127\.0\.0\.1)$/.test(location.hostname);   // 로컬 테스트용 (file:// 열람은 조용히 건너뜀)
+  }
+
   function mount() {
     var q = function (sel) { return document.querySelector(sel); };
     var form = q('#salForm');
@@ -115,6 +135,128 @@
       }
       return '<td class="d ' + cls + '">' + (d === 0 ? '0' : signed(d)) + '</td>';
     }
+    /* ── 연봉 상위 % 위치 블록 ── */
+    function wonShort(n) {
+      var man = Math.round((Number(n) || 0) / 10000);
+      if (man >= 10000) {
+        var eok = Math.floor(man / 10000), rest = man % 10000;
+        return eok + '억' + (rest ? ' ' + UI.comma(rest) + '만' : '') + ' 원';
+      }
+      return UI.comma(man) + '만 원';
+    }
+    function barHtml(pct, aria) {
+      var left = Math.max(1, Math.min(99, Number(pct) || 0));
+      return '<div class="pos-bar" role="img" aria-label="' + UI.esc(aria) + '"><span class="pos-marker" style="left:' + left.toFixed(1) + '%"></span></div>' +
+        '<div class="pos-scale" aria-hidden="true"><span>상위 0%</span><span>상위 50%</span><span>상위 100%</span></div>';
+    }
+    function posHtml(res) {
+      if (!P) return '';
+      var gross = grossOf(res);
+      var nts = P.topPercent(gross);
+      var ntsText = P.pctText(nts);
+      var idx = P.bucketIndex(gross);
+      var h = '<div class="pos-box" id="salPos">';
+      // 1층: 국세청 공식 통계
+      h += '<div class="pos-row" data-pos="nts">' +
+        '<div class="pos-head"><span class="pos-tag nts">국세청 통계 기준</span><span class="pos-val" id="salPosNtsVal">' + UI.esc(ntsText) + '</span></div>' +
+        '<div class="pos-sub">' + P.YEAR + '년 귀속 · 총급여(비과세 제외) ' + UI.esc(wonShort(gross)) + ' 기준</div>' +
+        barHtml(nts, '국세청 통계 기준 ' + ntsText) +
+        '</div>';
+      // 2층: 이 계산기 입력자(익명 참여자) 기준
+      h += '<div class="pos-row" data-pos="calc">' +
+        '<div class="pos-head"><span class="pos-tag calc">이 계산기 입력자 기준</span>';
+      if (comm.ok) {
+        var hp = P.histPercent(comm.buckets, idx);
+        var total = hp ? hp.total : (comm.total || 0);
+        if (total >= PCT_MIN_TOTAL && hp && hp.pct != null) {
+          var ht = P.histText(hp.pct);
+          h += '<span class="pos-val" id="salPosCalcVal">' + UI.esc(ht) + '</span></div>' +
+            '<div class="pos-sub">' + UI.comma(total) + '명 참여 · 500만 원 단위 익명 집계</div>' +
+            barHtml(hp.pct, '이 계산기 입력자 기준 ' + ht);
+        } else if (total > 0) {
+          h += '<span class="pos-val" id="salPosCalcVal">현재 ' + UI.comma(total) + '명 참여</span></div>' +
+            '<div class="pos-sub">(30명 이상부터 상위 % 표시) · 500만 원 단위 익명 집계</div>';
+        } else {
+          h += '<span class="pos-val" id="salPosCalcVal">아직 참여자 없음</span></div>' +
+            '<div class="pos-sub">첫 번째로 참여해 보세요 · 500만 원 단위 익명 집계</div>';
+        }
+      } else {
+        h += '<span class="pos-val wait" id="salPosCalcVal">집계 준비 중</span></div>' +
+          '<div class="pos-sub">참여자가 모이면 이 계산기 입력자 기준 위치를 보여 줍니다</div>';
+      }
+      h += '</div>';
+      // 참여 버튼 — 눌렀을 때만 1회 전송(입력 중 자동 전송 없음)
+      h += '<div class="pos-act">' +
+        '<button type="button" class="pos-join" id="salPosJoin"' + (comm.busy ? ' disabled' : '') + '>' + (comm.busy ? '참여 중…' : '내 위치 비교·참여하기') + '</button>' +
+        (comm.msg ? '<span class="pos-msg ' + (comm.msgKind || '') + '" id="salPosMsg">' + UI.esc(comm.msg) + '</span>'
+          : '<span class="pos-msg" id="salPosMsg">구간만 익명 집계 · IP·정확한 금액 저장 안 함</span>') +
+        '</div>';
+      h += '</div>';
+      return h;
+    }
+    function posExtra(res) {
+      if (!P) return null;
+      var gross = grossOf(res);
+      var lab = P.label(gross);
+      var extra = { nts: { text: lab.text, pct: lab.pct } };
+      if (comm.ok && comm.total >= PCT_MIN_TOTAL) {
+        var hp = P.histPercent(comm.buckets, P.bucketIndex(gross));
+        if (hp && hp.pct != null) extra.calc = { text: P.histText(hp.pct), total: hp.total };
+      }
+      return extra;
+    }
+    function pctLoad() {
+      if (!canFetch()) return;
+      window.fetch(PCT_API_URL, { method: 'GET', cache: 'no-store', credentials: 'omit' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (j && j.ok) { comm.ok = true; comm.total = j.total || 0; comm.buckets = j.buckets || {}; }
+          else { comm.ok = false; }
+          comm.loaded = true;
+          update();
+        })
+        .catch(function () { comm.ok = false; comm.loaded = true; update(); });
+    }
+    function pctJoin() {
+      if (comm.busy || !P) return;
+      var res = lastRes || C.calcSalary(lastInp || readInput());
+      var key = P.bucketOf(grossOf(res));
+      if (storeGet() === key) {
+        comm.msg = '이미 이 기기에서 참여한 구간이에요'; comm.msgKind = 'muted';
+        update();
+        return;
+      }
+      if (!canFetch()) {
+        comm.msg = '지금은 집계 서버에 연결할 수 없어요'; comm.msgKind = 'err';
+        update();
+        return;
+      }
+      comm.busy = true; comm.msg = '참여 중…'; comm.msgKind = 'muted';
+      update();
+      window.fetch(PCT_API_URL, {
+        method: 'POST', cache: 'no-store', credentials: 'omit',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bucket: key })
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          comm.busy = false;
+          if (j && j.ok) {
+            comm.ok = true; comm.total = j.total || 0; comm.buckets = j.buckets || {};
+            comm.msg = '참여 완료 — 익명으로 구간만 집계했어요'; comm.msgKind = 'ok';
+            storeSet(key);
+          } else {
+            comm.msg = '지금은 집계 서버에 연결할 수 없어요'; comm.msgKind = 'err';
+          }
+          update();
+        })
+        .catch(function () {
+          comm.busy = false;
+          comm.msg = '지금은 집계 서버에 연결할 수 없어요'; comm.msgKind = 'err';
+          update();
+        });
+    }
+
     function row(label, sub, a, b, d, kind, cls) {
       return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th>' + label +
         (sub ? '<small>' + sub + '</small>' : '') + '</th><td>' + UI.comma(a) + '</td><td>' + UI.comma(b) + '</td>' + deltaCell(d, kind) + '</tr>';
@@ -135,6 +277,8 @@
       html += '<p class="res-label">2027년 월 예상 실수령액</p>';
       html += '<p class="res-big">' + UI.comma(b.monthlyNet) + '<span>원</span></p>';
       html += '<p class="res-sub">연 실수령액 <b>' + UI.won(b.annualNet) + '</b> · 2026년 대비 월 <b class="' + (netDown ? 'tx-bad' : (d.monthlyNet > 0 ? 'tx-good' : '')) + '">' + signed(d.monthlyNet) + '원</b></p>';
+
+      html += posHtml(res);
 
       html += '<div class="cmp-scroll"><table class="cmp-table">';
       html += '<caption class="sr-only">2026년과 2027년 실수령액 항목별 비교</caption>';
@@ -236,7 +380,7 @@
     SHARE.bindMenu(els.result, {
       buildCard: function () {
         var res = lastRes || C.calcSalary(lastInp || readInput());
-        return window.SalaryShareCard.build(res);
+        return window.SalaryShareCard.build(res, posExtra(res));
       },
       summary: shareSummary,
       filename: function () { return 'mohading-salary-card.png'; },
@@ -322,9 +466,16 @@
       x.addEventListener('change', update);
     });
 
+    // 참여 버튼(결과 카드가 다시 그려져도 살아남도록 위임)
+    els.result.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('#salPosJoin')) pctJoin();
+    });
+
     // 초기 표시
     els.exOther.value = '0';
     update();
+    pctLoad();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);

@@ -1,0 +1,13 @@
+# 모하딩 연봉 상위 % 익명 구간 집계 Worker — Cloudflare Workers + KV
+# 배포: npx wrangler deploy -c workers/salary-percentile.wrangler.toml
+# (또는 Cloudflare 대시보드 Workers & Pages → salary-percentile → Edit code)
+name = "salary-percentile"
+main = "salary-percentile.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+# KV 네임스페이스 salary-percentile-kv — 대시보드에서 만든 뒤 id를 채운다.
+# 대시보드 바인딩 이름은 반드시 STATS 로 맞출 것. (Worker 코드가 env.STATS 를 읽는다)
+[[kv_namespaces]]
+binding = "STATS"
+id = "7b27df1e6a2343be905944bcb158a435"
