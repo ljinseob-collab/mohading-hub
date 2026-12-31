@@ -34,9 +34,8 @@
 
 <!-- 허브 슬림화(2026-12-31): 루트 허브 전용 — 첫 화면 브랜드 한 줄 + 도구 타일, 소개·안내는 하단 접힘 -->
 <style>
-.hub-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:22px 0 12px}
-.hub-top h1{font-size:27px;font-weight:850;letter-spacing:-.03em;line-height:1.25}
-.hub-top p{font-size:14.5px;font-weight:600;color:var(--muted)}
+.hub-top{padding:20px 0 10px}
+.hub-top h1{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.4;color:var(--ink)}
 .hub-group{margin-top:14px}
 .hub-group + .hub-group{margin-top:18px}
 .hub-group h2{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-size:14.5px;font-weight:820;letter-spacing:-.01em;color:var(--ink)}
@@ -80,9 +79,8 @@
   .hub-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 }
 @media (max-width:520px){
-  .hub-top{padding:14px 0 8px;gap:1px;flex-direction:column}
-  .hub-top h1{font-size:22px}
-  .hub-top p{font-size:13.5px}
+  .hub-top{padding:12px 0 6px}
+  .hub-top h1{font-size:15px}
   .hub-group h2{font-size:13.5px;margin-bottom:6px}
   .tile{padding:10px 10px;gap:8px;align-items:flex-start}
   .tile-ico{width:22px;font-size:19px;padding-top:1px}
@@ -116,8 +114,7 @@
 <main class="wrap">
 
   <section class="hub-top" aria-labelledby="hub-title">
-    <h1 id="hub-title">모하딩</h1>
-    <p>일상에 바로 쓰는 무료 도구 모음</p>
+    <h1 id="hub-title">일상에 바로 쓰는 도구 모음</h1>
   </section>
 
   <section class="hub-group" aria-labelledby="group-life">
