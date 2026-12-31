@@ -47,47 +47,27 @@
     input.value = digits ? comma(Number(digits)) : '';
   }
 
-  /** 결과 공유: 모바일 공유 시트(navigator.share) → 없거나 실패하면 클립보드 복사
-   *  결과: 'shared' | 'copied' | 'cancel' | 'fail' */
-  function shareText(text, title) {
+  /** 텍스트 복사 — 공용 공유 모듈(TaxShare.copyText)에 위임, 없으면 자체 폴백 */
+  function copyText(text) {
+    if (window.TaxShare && window.TaxShare.copyText) return window.TaxShare.copyText(text);
     return new Promise(function (resolve) {
-      var nav = window.navigator || {};
-      function copyFallback() {
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.top = '-1000px';
-          ta.style.left = '-1000px';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
-          var ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-          resolve(ok ? 'copied' : 'fail');
-        } catch (e) { resolve('fail'); }
-      }
-      function copy() {
-        if (nav.clipboard && nav.clipboard.writeText) {
-          nav.clipboard.writeText(text).then(function () { resolve('copied'); }, copyFallback);
-        } else {
-          copyFallback();
-        }
-      }
-      if (typeof nav.share === 'function') {
-        try {
-          nav.share({ title: title || document.title, text: text }).then(function () { resolve('shared'); }, function (err) {
-            if (err && err.name === 'AbortError') resolve('cancel');
-            else copy();
-          });
-        } catch (e) { copy(); }
-      } else {
-        copy();
-      }
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.left = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        resolve(!!ok);
+      } catch (e) { resolve(false); }
     });
   }
 
-  window.TaxUI = { comma: comma, won: won, korAmount: korAmount, parseNum: parseNum, esc: esc, formatMoneyInput: formatMoneyInput, shareText: shareText };
+  window.TaxUI = { comma: comma, won: won, korAmount: korAmount, parseNum: parseNum, esc: esc, formatMoneyInput: formatMoneyInput, copyText: copyText };
 })();

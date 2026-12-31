@@ -4,10 +4,18 @@
  * 조정대상지역 다주택 중과(2026.5.10 재적용 · 2027~2028 한시 완화 · 부칙 특례), 단기세율, 공동명의 분산. */
 (function () {
   'use strict';
-  var C = window.TaxCalc, UI = window.TaxUI;
+  var C = window.TaxCalc, UI = window.TaxUI, SHARE = window.TaxShare;
 
   var SHARE_URL = 'https://mohading.com/tax/capital-gains/';
   var SHARE_ICON = '<svg class="sh-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>';
+  /* 결과 공유 버튼 + 팝오버(이미지 카드 공유 · 텍스트 요약 복사) */
+  var SHARE_ACTIONS_HTML = '<div class="res-actions">' +
+    '<button type="button" class="share-btn" data-share="capital-gains" aria-haspopup="true" aria-expanded="false" aria-controls="shareMenu">' + SHARE_ICON + '<span class="sh-txt">결과 공유</span></button>' +
+    '<div class="share-menu" id="shareMenu" role="menu" aria-label="결과 공유 방법" hidden>' +
+      '<button type="button" class="share-item primary" role="menuitem" data-share-action="image"><span class="si-ico" aria-hidden="true">🖼️</span><span class="si-txt"><b>이미지 카드로 공유</b><small>결과를 카드 PNG로 깔끔하게</small></span></button>' +
+      '<button type="button" class="share-item" role="menuitem" data-share-action="text"><span class="si-ico" aria-hidden="true">📋</span><span class="si-txt"><b>텍스트 요약 복사</b><small>금액 요약 + 기본 링크</small></span></button>' +
+    '</div>' +
+  '</div>';
   var TYPE_LABEL = { single: '1세대 1주택', multi: '주택 (다주택)', general: '일반 (상가·토지)', presale: '분양권' };
   var AUTOFILL_OFF = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"';
 
@@ -276,7 +284,7 @@
       if (res.notes && res.notes.length) {
         html += '<details class="res-notes"><summary>참고사항 <em>' + res.notes.length + '</em></summary><ul>' + res.notes.map(function (t) { return '<li>' + UI.esc(t) + '</li>'; }).join('') + '</ul></details>';
       }
-      html += '<div class="res-actions"><button type="button" class="share-btn" data-share="capital-gains">' + SHARE_ICON + '<span class="sh-txt">결과 공유</span></button></div>';
+      html += SHARE_ACTIONS_HTML;
       html += '<p class="disclaimer">모의 계산 참고용 · 실제 신고는 국세청 홈택스</p>';
       // 같은 내용이면 다시 그리지 않는다 — 입력칸 blur로 공유 버튼을 누른 순간 클릭이 사라지는 것을 막는다
       if (html !== lastResultHtml) { els.result.innerHTML = html; lastResultHtml = html; }
@@ -308,23 +316,13 @@
       L.push(SHARE_URL);
       return L.join('\n');
     }
-    els.result.addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('.share-btn') : null;
-      if (!btn) return;
-      var label = btn.querySelector('.sh-txt');
-      function restore() {
-        if (btn.isConnected) { btn.classList.remove('done'); if (label) label.textContent = '결과 공유'; }
-      }
-      UI.shareText(shareSummary(lastRes, lastInp), '부동산 양도소득세 계산 결과').then(function (how) {
-        if (how === 'copied') {
-          btn.classList.add('done');
-          if (label) label.textContent = '복사됨 ✓';
-          window.setTimeout(restore, 2000);
-        } else if (how === 'fail') {
-          if (label) label.textContent = '복사 실패';
-          window.setTimeout(restore, 2000);
-        }
-      });
+    // 결과 공유: 팝오버 메뉴 → 이미지 카드(PNG) 공유/저장 또는 텍스트 요약 복사
+    SHARE.bindMenu(els.result, {
+      buildCard: function () {
+        return window.GainsShareCard.build(lastRes, lastInp);
+      },
+      summary: function () { return shareSummary(lastRes, lastInp); },
+      filename: function () { return 'mohading-capital-gains-card.png'; }
     });
 
     var lastRes = null;
