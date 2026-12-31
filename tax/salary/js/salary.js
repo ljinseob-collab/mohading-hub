@@ -12,17 +12,18 @@
   var CARE_MAX_UNIT = 200000;
   var SHARE_URL = 'https://mohading.com/tax/salary/';
   var SHARE_ICON = '<svg class="sh-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>';
-  /* 결과 공유 버튼 + 팝오버(이미지 카드 공유 · 텍스트 요약 복사) */
+  /* 결과 공유 버튼 + 팝오버(피파 랭크 카드 · 실수령액 표 카드 · 텍스트 요약) */
   var SHARE_ACTIONS_HTML = '<div class="res-actions">' +
     '<button type="button" class="share-btn" data-share="salary" aria-haspopup="true" aria-expanded="false" aria-controls="shareMenu">' + SHARE_ICON + '<span class="sh-txt">결과 공유</span></button>' +
     '<div class="share-menu" id="shareMenu" role="menu" aria-label="결과 공유 방법" hidden>' +
-      '<button type="button" class="share-item primary" role="menuitem" data-share-action="image"><span class="si-ico" aria-hidden="true">🖼️</span><span class="si-txt"><b>이미지 카드로 공유</b><small>결과를 카드 PNG로 깔끔하게</small></span></button>' +
+      '<button type="button" class="share-item primary" role="menuitem" data-share-action="rank"><span class="si-ico" aria-hidden="true">⚽</span><span class="si-txt"><b>피파 랭크 카드로 공유</b><small>나이대 6칸 스탯 · 1080×1350 카드 PNG</small></span></button>' +
+      '<button type="button" class="share-item" role="menuitem" data-share-action="image"><span class="si-ico" aria-hidden="true">🖼️</span><span class="si-txt"><b>월 실수령액 표 카드로 공유</b><small>2026 vs 2027 비교표 카드 PNG</small></span></button>' +
       '<button type="button" class="share-item" role="menuitem" data-share-action="text"><span class="si-ico" aria-hidden="true">📋</span><span class="si-txt"><b>텍스트 요약 복사</b><small>금액 요약 + 기본 링크</small></span></button>' +
     '</div>' +
   '</div>';
 
-  /* ── 연봉 상위 % 위치 (1층: 국세청 통계 · 2층: 이 계산기 익명 참여자 집계) ── */
-  var P = window.SalaryPercentile;
+  /* ── 연봉 상위 % 위치 — 1층(국세청 전체 통계)은 피파 랭크 카드 안에, 2층(이 계산기 익명 참여자 집계)은 카드 아래 미니 바로 분리 ── */
+  var P = window.SalaryPercentile, AGE = window.SalaryAgePercentile;
   var PCT_API_URL = 'https://salary-percentile.ljinseob.workers.dev/';
   var PCT_STORE_KEY = 'mohading_salary_pct_v1';
   var PCT_MIN_TOTAL = 30;
@@ -149,20 +150,60 @@
       return '<div class="pos-bar" role="img" aria-label="' + UI.esc(aria) + '"><span class="pos-marker" style="left:' + left.toFixed(1) + '%"></span></div>' +
         '<div class="pos-scale" aria-hidden="true"><span>상위 0%</span><span>상위 50%</span><span>상위 100%</span></div>';
     }
+    /* ── ⚽ 피파(FC온라인) 랭크 카드 — 전체 OVR·등급 + 나이대 6칸 스탯 ── */
+    var CREST_SVG = '<svg class="rk-crest-svg" viewBox="0 0 64 76" aria-hidden="true" focusable="false">' +
+      '<defs><linearGradient id="rkCrestGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d5"/><stop offset=".5" stop-color="#f5c84c"/><stop offset="1" stop-color="#9a6f18"/></linearGradient></defs>' +
+      '<path d="M32 2.5 59 10.5V36c0 17-11.5 28.5-27 36C16.5 64.5 5 53 5 36V10.5Z" fill="#0a0c10" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="M32 8.5 53.5 15v21c0 13.5-9 22.5-21.5 29C19.5 58.5 10.5 49.5 10.5 36V15Z" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".8"/>' +
+      '<path d="M32 18.5l4.3 8.8 9.7 1.3-7.1 6.8 1.7 9.7L32 40.5l-8.6 4.6 1.7-9.7-7.1-6.8 9.7-1.3z" fill="url(#rkCrestGold)"/>' +
+      '<circle cx="18" cy="17" r="1.7" fill="currentColor"/><circle cx="46" cy="17" r="1.7" fill="currentColor"/>' +
+      '</svg>';
+    function rankModel(res) {
+      var gross = grossOf(res);
+      var monthly = gross / 12;
+      var pct = P ? P.topPercent(gross) : 100;
+      var tier = AGE ? AGE.tier(pct) : { key: 'ROOKIE', name: 'ROOKIE' };
+      var cells = AGE ? AGE.ranks(monthly) : [];
+      cells.push({ key: 'all', label: '전체', pct: pct, topText: P ? P.pctText(pct) : '', ovr: AGE ? AGE.ovr(pct) : 55 });
+      return {
+        gross: gross, monthly: monthly, pct: pct,
+        topText: P ? P.pctText(pct) : '', ovr: AGE ? AGE.ovr(pct) : 55,
+        tier: tier, cells: cells
+      };
+    }
+    function rankCellHtml(c) {
+      return '<div class="rk-stat' + (c.key === 'all' ? ' is-all' : '') + '" data-age="' + c.key + '">' +
+        '<span class="rk-s-top"><span class="rk-s-name">' + UI.esc(c.label) + '</span><span class="rk-s-pct">' + UI.esc(c.topText) + '</span></span>' +
+        '<span class="rk-s-bottom"><span class="rk-s-ovr">' + c.ovr + '</span><span class="rk-s-ovrlbl">OVR</span></span>' +
+        '</div>';
+    }
+    function rankCardHtml(res) {
+      if (!P || !AGE) return '';
+      var m = rankModel(res);
+      var h = '<div class="rk-wrap">' +
+        '<section class="rk-card" id="salRankCard" data-tier="' + m.tier.key + '" aria-label="연봉 랭크 카드 — 전체 기준 ' + UI.esc(m.topText) + ', ' + UI.esc(m.tier.name) + ' 등급">' +
+          '<div class="rk-head">' +
+            '<div class="rk-ovr-box"><span class="rk-ovr" id="salRankOvr">' + m.ovr + '</span><span class="rk-ovr-lbl">OVR</span><span class="rk-ovr-sub">전체 종합 점수</span></div>' +
+            '<div class="rk-crest">' + CREST_SVG + '<span class="rk-season">2027<small>SEASON</small></span></div>' +
+          '</div>' +
+          '<div class="rk-mid">' +
+            '<div class="rk-tier" id="salRankTier">' + UI.esc(m.tier.name) + '</div>' +
+            '<div class="rk-overall" id="salRankOverall">전체 기준 <b>' + UI.esc(m.topText) + '</b></div>' +
+            '<div class="rk-pay" id="salRankPay">연봉 ' + UI.esc(wonShort(res.input.annual2027)) + ' · 월 실수령 ' + UI.won(res.y2027.monthlyNet) + '</div>' +
+          '</div>' +
+          '<div class="rk-stats" id="salRankStats">' + m.cells.map(rankCellHtml).join('') + '</div>' +
+          '<div class="rk-foot"><span>모하딩 SALARY RANK</span><span>2024년 12월 임금근로일자리 소득 · 국세청 총급여 기준</span></div>' +
+        '</section>' +
+      '</div>';
+      return h;
+    }
+    /* 2층: 이 계산기 입력자(익명 참여자) 기준 — 랭크 카드와 섞지 않고 아래 미니 바로 분리 */
     function posHtml(res) {
       if (!P) return '';
+      void res;
       var gross = grossOf(res);
-      var nts = P.topPercent(gross);
-      var ntsText = P.pctText(nts);
       var idx = P.bucketIndex(gross);
-      var h = '<div class="pos-box" id="salPos">';
-      // 1층: 국세청 공식 통계
-      h += '<div class="pos-row" data-pos="nts">' +
-        '<div class="pos-head"><span class="pos-tag nts">국세청 통계 기준</span><span class="pos-val" id="salPosNtsVal">' + UI.esc(ntsText) + '</span></div>' +
-        '<div class="pos-sub">' + P.YEAR + '년 귀속 · 총급여(비과세 제외) ' + UI.esc(wonShort(gross)) + ' 기준</div>' +
-        barHtml(nts, '국세청 통계 기준 ' + ntsText) +
-        '</div>';
-      // 2층: 이 계산기 입력자(익명 참여자) 기준
+      var h = '<div class="pos-box pos-mini" id="salPos">';
       h += '<div class="pos-row" data-pos="calc">' +
         '<div class="pos-head"><span class="pos-tag calc">이 계산기 입력자 기준</span>';
       if (comm.ok) {
@@ -278,6 +319,7 @@
       html += '<p class="res-big">' + UI.comma(b.monthlyNet) + '<span>원</span></p>';
       html += '<p class="res-sub">연 실수령액 <b>' + UI.won(b.annualNet) + '</b> · 2026년 대비 월 <b class="' + (netDown ? 'tx-bad' : (d.monthlyNet > 0 ? 'tx-good' : '')) + '">' + signed(d.monthlyNet) + '원</b></p>';
 
+      html += rankCardHtml(res);
       html += posHtml(res);
 
       html += '<div class="cmp-scroll"><table class="cmp-table">';
@@ -378,6 +420,11 @@
     }
     // 결과 공유: 팝오버 메뉴 → 이미지 카드(PNG) 공유/저장 또는 텍스트 요약 복사
     SHARE.bindMenu(els.result, {
+      buildRankCard: function () {
+        var res = lastRes || C.calcSalary(lastInp || readInput());
+        return window.SalaryShareCard.buildRank(res);
+      },
+      rankFilename: function () { return 'mohading-salary-rank-card.png'; },
       buildCard: function () {
         var res = lastRes || C.calcSalary(lastInp || readInput());
         return window.SalaryShareCard.build(res, posExtra(res));

@@ -345,7 +345,8 @@
   /**
    * 결과 카드의 '결과 공유' 버튼 + 팝오버 메뉴 동작 연결.
    * resultEl 은 결과가 다시 그려질 때마다 innerHTML 만 바뀌는 고정 컨테이너여야 합니다.
-   * opts = { buildCard: () => HTMLCanvasElement, summary: () => string, filename: () => string, shareUrl: string }
+   * opts = { buildCard: () => HTMLCanvasElement, summary: () => string, filename: () => string, shareUrl: string,
+   *          buildRankCard?: () => HTMLCanvasElement, rankFilename?: () => string }   (buildRankCard 가 있으면 'rank' 메뉴 항목 지원)
    * shareUrl 은 이미지와 함께 보낼 페이지 기본 URL 한 줄(예: https://mohading.com/tax/salary/)
    */
   function bindMenu(resultEl, opts) {
@@ -386,8 +387,12 @@
       if (l) l.textContent = '결과 공유';
     }
 
-    function runImage() {
+    function runImage(kind) {
       if (busy) return;
+      // kind='rank' → 피파 랭크 카드(opts.buildRankCard), 그 밖에는 기본 결과 카드(opts.buildCard)
+      var builder = (kind === 'rank' && typeof opts.buildRankCard === 'function') ? opts.buildRankCard : opts.buildCard;
+      var filename = (kind === 'rank' && typeof opts.rankFilename === 'function') ? opts.rankFilename() : opts.filename();
+      if (typeof builder !== 'function') return;
       busy = true;
       close();
       var b = btnEl();
@@ -396,11 +401,11 @@
       var fontsReady = (document.fonts && document.fonts.ready)
         ? document.fonts.ready.catch(function () {}) : Promise.resolve();
       fontsReady.then(function () {
-        var canvas = opts.buildCard();
+        var canvas = builder();
         return toBlob(canvas);
       }).then(function (blob) {
         if (!blob) throw new Error('PNG blob is empty');
-        return shareOrDownload(blob, opts.filename(), opts.shareUrl || '');
+        return shareOrDownload(blob, filename, opts.shareUrl || '');
       }).then(function (how) {
         if (how === 'shared-copied') toast('이미지 공유 · 링크도 복사됨 ✓');
         else if (how === 'shared-nocopy') toast('이미지 공유됨 ✓');
@@ -448,7 +453,8 @@
       var item = t.closest('.share-item');
       if (!item) return;
       var action = item.getAttribute('data-share-action');
-      if (action === 'image') runImage();
+      if (action === 'rank') runImage('rank');
+      else if (action === 'image') runImage('image');
       else if (action === 'text') runText();
     });
   }
