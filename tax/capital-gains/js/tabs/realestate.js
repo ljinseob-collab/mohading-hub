@@ -107,7 +107,10 @@
     '',
     '    <label class="check"><input type="checkbox" id="re-basic" checked><span>양도소득 기본공제 250만 원 적용 <small>— 연 1회</small></span></label>',
     '',
-    '    <p class="form-note">필요경비에는 취득세·법무사 비용·중개보수·자본적 지출(확장·리모델링 등)을 넣습니다. 12억 원을 넘는 1세대 1주택(고가주택)은 양도차익과 장특공을 같은 비율로 안분합니다.</p>',
+    '    <details class="help-note">',
+    '      <summary><span class="help-q" aria-hidden="true">?</span> 필요경비·고가주택 안분 기준</summary>',
+    '      <p>필요경비에는 취득세·법무사 비용·중개보수·자본적 지출(확장·리모델링 등)을 넣습니다. 양도가액 12억 원을 넘는 1세대 1주택은 초과분 비율만큼 양도차익과 장특공을 안분합니다.</p>',
+    '    </details>',
     '  </form>',
     '',
     '  <aside class="card result-card" id="reResult" aria-live="polite"></aside>',
@@ -168,43 +171,43 @@
       els.holdNote.textContent = h.under1y ? '· 1년 미만' : (h.under2y ? '· 1~2년 미만' : '· 2년 이상');
     }
 
-    /* ── 절세 포인트 문구 ── */
+    /* ── 절세 포인트 문구 (짧은 한 줄 요약) ── */
     function buildTips(res, inp) {
       var tips = [];
-      var m = res.main, h = res.holding;
+      var m = res.main;
       if (m.exempt) {
-        tips.push('12억 원을 넘겨 팔면 (양도가액−12억)÷양도가액 비율만큼만 과세됩니다. 필요경비(취득세·중개보수·자본적 지출)를 빠짐없이 챙기세요.');
-        tips.push('취득 당시 조정대상지역이었다면 실제로 2년 이상 거주해야 비과세가 유지됩니다(주민등록 전입·전출 기록 기준).');
+        tips.push('12억 원 초과분 비율만 과세됩니다. 필요경비를 빠짐없이 챙기세요.');
+        tips.push('취득 당시 조정대상지역이면 2년 이상 거주해야 비과세가 유지됩니다.');
         return tips;
       }
       if (inp.type === 'single') {
         if (m.ratio != null) {
-          tips.push('1세대 1주택 장특공은 보유 연 4%(최대 40%) + 거주 연 4%(최대 40%) = 최대 80%입니다. 거주 1년마다 4%p씩 올라갑니다.');
-          if (res.residenceYears < 10) tips.push('지금 거주 ' + res.residenceYears + '년 — 10년을 채우면 장특공이 ' + ((10 - Math.min(res.residenceYears, 10)) * 4) + '%p 더 커집니다.');
+          tips.push('1세대 1주택 장특공은 보유 연 4% + 거주 연 4%, 최대 80%입니다.');
+          if (res.residenceYears < 10) tips.push('거주 ' + res.residenceYears + '년 — 10년을 채우면 장특공이 ' + ((10 - Math.min(res.residenceYears, 10)) * 4) + '%p 더 커집니다.');
         } else if (m.flatRate) {
-          tips.push('보유 2년 미만 주택은 1년 미만 70% · 1~2년 미만 60% 단기세율이 적용됩니다. 2년 이상 보유하면 기본세율(6~45%)로 내려갑니다.');
+          tips.push('2년 미만 보유는 단기세율 70%·60%가 적용됩니다. 2년 이상이면 기본세율로 내려갑니다.');
         } else {
-          tips.push('거주 요건(취득 당시 조정대상지역 → 2년 거주)을 채우지 못해 1세대 1주택 장특공(표2) 대신 일반 장특공(표1)이 적용됐습니다.');
+          tips.push('거주 요건을 못 채워 일반 장특공(표1)이 적용됐습니다.');
         }
       } else if (inp.type === 'multi') {
         if (m.addPp > 0) {
-          tips.push('조정대상지역 다주택 중과는 2026.5.10.부터 재적용 중입니다. 2027년(+5%p/+10%p)·2028년(+10%p/+15%p) 한시 완화가 있으나 장특공 배제는 그대로이고, 완화 대상 시행령은 아직 공포 전입니다.');
-          tips.push('조정대상지역 1채 + 비조정지역 1채인 2주택자라면 비조정지역 주택을 먼저 팔아 다주택자 지위를 해소해 중과를 피할 수 있습니다.');
+          tips.push('조정대상지역 다주택 중과 적용 — 장특공 배제, 2027~2028년 한시 완화(시행령 미공포).');
+          tips.push('비조정지역 주택을 먼저 팔면 다주택자 중과를 피할 수 있습니다.');
         } else if (!inp.isAdjArea) {
-          tips.push('비조정지역 주택은 다주택자도 중과 없이 기본세율과 표1 장특공(3년 6% ~ 15년 30%)이 적용됩니다.');
+          tips.push('비조정지역 주택은 다주택자도 중과 없이 기본세율과 표1 장특공이 적용됩니다.');
         } else {
-          tips.push('2026.5.9.까지 양도(또는 토지거래허가 신청·매매계약 체결 후 기한 내 양도)한 주택은 중과 배제(기본세율 + 표1 장특공)가 적용됐습니다.');
+          tips.push('2026.5.9.까지 양도분은 중과 배제(기본세율 + 표1 장특공)가 적용됐습니다.');
         }
       } else if (inp.type === 'general') {
-        if (inp.nonBusinessLand) tips.push('비사업용 토지는 장특공이 배제되고 기본세율에 +10%p(2028년 양도분부터 +20%p)가 붙습니다. 사업용 토지 요건을 확인해 보세요.');
-        else tips.push('일반 부동산은 3년 이상 보유하면 매년 2%, 최대 30%(15년) 장특공이 적용됩니다. 취득세·중개보수·자본적 지출을 필요경비에 꼭 넣으세요.');
+        if (inp.nonBusinessLand) tips.push('비사업용 토지는 장특공 배제, 기본세율 +10%p(2028년부터 +20%p)입니다.');
+        else tips.push('일반 부동산은 3년 이상 보유 시 매년 2%, 최대 30% 장특공이 적용됩니다.');
       } else if (inp.type === 'presale') {
-        tips.push('분양권은 보유기간과 관계없이 60% 단일세율(1년 미만 70%)이고 장특공이 없습니다. 1년만 넘겨도 세율이 10%p 내려갑니다.');
+        tips.push('분양권은 60% 단일세율(1년 미만 70%)이고 장특공이 없습니다.');
       }
       if (res.comparison && res.comparison.saving > 0) {
-        tips.unshift('공동명의(' + res.comparison.sharePct + '%)면 사람마다 기본공제 250만 원과 누진구간을 각각 적용받아 총 세액이 ' + UI.won(res.comparison.saving) + ' 줄어듭니다(단독명의 대비). 증여취득세·이월과세도 함께 확인하세요.');
+        tips.unshift('공동명의 ' + res.comparison.sharePct + '%로 ' + UI.won(res.comparison.saving) + ' 절감 — 기본공제·누진구간을 각각 적용받습니다.');
       }
-      if (!inp.basicDeduction) tips.push('기본공제 250만 원은 연 1회 적용됩니다. 한 해에 여러 건을 양도하면 먼저 양도한 자산부터 차감됩니다.');
+      if (!inp.basicDeduction) tips.push('기본공제 250만 원은 연 1회만 적용됩니다.');
       return tips.slice(0, 3);
     }
 
@@ -258,12 +261,16 @@
 
       var tips = buildTips(res, inp);
       if (tips.length) {
-        html += '<div class="tips"><h4>💡 절세 포인트</h4><ul>' + tips.map(function (t) { return '<li>' + UI.esc(t) + '</li>'; }).join('') + '</ul></div>';
+        html += '<div class="tips"><p class="tips-lead"><span class="tips-tag">💡 절세 포인트</span><span>' + UI.esc(tips[0]) + '</span></p>';
+        if (tips.length > 1) {
+          html += '<details class="tips-more"><summary>더 보기 +' + (tips.length - 1) + '</summary><ul>' + tips.slice(1).map(function (t) { return '<li>' + UI.esc(t) + '</li>'; }).join('') + '</ul></details>';
+        }
+        html += '</div>';
       }
       if (res.notes && res.notes.length) {
-        html += '<div class="res-notes"><ul>' + res.notes.map(function (t) { return '<li>' + UI.esc(t) + '</li>'; }).join('') + '</ul></div>';
+        html += '<details class="res-notes"><summary>참고사항 <em>' + res.notes.length + '</em></summary><ul>' + res.notes.map(function (t) { return '<li>' + UI.esc(t) + '</li>'; }).join('') + '</ul></details>';
       }
-      html += '<p class="disclaimer">모의 계산 참고용입니다. 실제 신고·납부는 국세청 홈택스 또는 세무사 상담으로 확인해 주세요. · 기준일 2026. 12. 29. 현행 세법</p>';
+      html += '<p class="disclaimer">모의 계산 참고용 · 실제 신고는 국세청 홈택스</p>';
       els.result.innerHTML = html;
     }
 

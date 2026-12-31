@@ -74,4 +74,55 @@
     var id = (location.hash || '').replace(/^#/, '');
     if (sections[id] && id !== activeId) activate(id, false);
   });
+
+  /* ── 하단 아코디언(details.acc) 부드러운 펼침·접힘 ── */
+  (function () {
+    var items = document.querySelectorAll('details.acc');
+    if (!items.length) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var DUR = 260;
+    function animate(d, open) {
+      var body = d.querySelector('.acc-body');
+      if (!body || reduce) { if (!d.dataset.anim) d.open = open; return; }
+      if (d.dataset.anim) return;
+      d.dataset.anim = '1';
+      if (open) {
+        d.open = true;
+        var h = body.scrollHeight;
+        body.style.overflow = 'hidden';
+        body.style.height = '0px';
+        body.getBoundingClientRect();
+        body.style.transition = 'height ' + DUR + 'ms ease';
+        body.style.height = h + 'px';
+        window.setTimeout(function () {
+          body.style.transition = ''; body.style.height = ''; body.style.overflow = '';
+          delete d.dataset.anim;
+        }, DUR + 30);
+      } else {
+        body.style.overflow = 'hidden';
+        body.style.height = body.scrollHeight + 'px';
+        body.getBoundingClientRect();
+        body.style.transition = 'height ' + DUR + 'ms ease';
+        body.style.height = '0px';
+        window.setTimeout(function () {
+          d.open = false;
+          body.style.transition = ''; body.style.height = ''; body.style.overflow = '';
+          delete d.dataset.anim;
+        }, DUR + 30);
+      }
+    }
+    Array.prototype.forEach.call(items, function (d) {
+      var sum = d.querySelector('summary');
+      if (!sum) return;
+      sum.addEventListener('click', function (e) {
+        e.preventDefault();
+        animate(d, !d.open);
+      });
+    });
+    // #faq · #sources 같은 해시로 들어오면 해당 아코디언을 펼쳐 보여 줍니다
+    if (location.hash) {
+      var target = document.getElementById(location.hash.slice(1));
+      if (target && target.matches && target.matches('details.acc')) target.open = true;
+    }
+  })();
 })();
