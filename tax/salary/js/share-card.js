@@ -173,5 +173,6 @@
     });
   }
 
-  window.SalaryShareCard = { build: build };
+  var SHARE_URL = 'https://mohading.com/tax/salary/';
+  window.SalaryShareCard = { build: build, shareUrl: SHARE_URL };
 })();

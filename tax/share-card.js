@@ -2,9 +2,11 @@
  *
  *  - 결과 카드 PNG(<canvas>)를 사용자가 공유를 누른 순간 브라우저 메모리에서만 그립니다.
  *    서버로 아무것도 보내지 않고, URL·og:image 에도 개인 금액을 넣지 않습니다.
- *  - image : navigator.canShare({files:[png]}) 지원 시 네이티브 공유 시트로 PNG 파일 직접 공유
- *            (Android Chrome 은 title+text 를 "제목 - 본문"으로 이어 붙이므로 파일만 넘김)
- *            미지원(PC 등) 시 PNG 즉시 다운로드 + 토스트 "이미지 저장됨 ✓"
+ *  - image : navigator.canShare({files:[png], text:shareUrl}) 지원 시 네이티브 공유 시트로
+ *            PNG 파일 + 기본 URL 1줄(text)을 함께 공유(title 는 넘기지 않음 — Android Chrome
+ *            중복 제목 버그 방지). files+text 를 못 받는 환경이면 파일만 공유하고 링크는
+ *            클립보드로 자동 복사(토스트 "이미지 공유 · 링크도 복사됨 ✓")
+ *            파일 공유 자체가 안 되는 곳(PC 등)은 PNG 다운로드 + 링크 복사(토스트 "이미지 저장 · 링크 복사됨 ✓")
  *  - text  : 중복 없는 요약 텍스트(기본 URL 포함)를 클립보드로 복사 + 토스트 "복사됨 ✓"
  *  - '결과 공유' 버튼을 누르면 작은 팝오버 메뉴(2개 항목)가 열립니다.
  */
@@ -245,27 +247,55 @@
     } catch (e) { return false; }
   }
   /**
-   * PNG 파일 공유: 파일 공유(Web Share API level 2) 지원 시 공유 시트,
-   * 미지원/실패 시 다운로드. 결과: 'shared' | 'cancel' | 'downloaded' | 'fail'
+   * PNG 파일 공유(+ 클릭 가능한 기본 URL 동봉):
+   *  1) canShare({files:[png], text:shareUrl}) → share({files:[png], text:shareUrl})  (title 없음)
+   *  2) 미지원/실패(Abort 제외) → 파일만 공유 + 링크를 클립보드에 복사
+   *  3) 파일 공유 자체가 불가(PC 등) → PNG 다운로드 + 링크 클립보드 복사
+   *  4) 취소(AbortError) → 아무 것도 하지 않음
+   * 결과: 'shared' | 'shared-copied' | 'shared-nocopy' | 'cancel'
+   *      | 'downloaded-copied' | 'downloaded' | 'fail'
+   * shareUrl 은 페이지 기본 URL 한 줄만(개인 금액·쿼리 없음).
    */
-  function shareOrDownload(blob, filename) {
+  function shareOrDownload(blob, filename, shareUrl) {
     var nav = window.navigator || {};
     var file = null;
     try { file = new File([blob], filename, { type: 'image/png' }); } catch (e) {}
+    var url = shareUrl ? String(shareUrl) : '';
+    function canShareData(data) {
+      if (typeof nav.canShare !== 'function') return false;
+      try { return !!nav.canShare(data); } catch (e) { return false; }
+    }
+    function isAbort(err) { return !!(err && err.name === 'AbortError'); }
+    function downloadWithCopy() {
+      if (!downloadBlob(blob, filename)) return Promise.resolve('fail');
+      if (!url) return Promise.resolve('downloaded');
+      return copyText(url).then(function (ok) { return ok ? 'downloaded-copied' : 'downloaded'; });
+    }
+    // 파일만 공유하고(링크는 text 로 못 넘어감) 공유가 끝나면 링크를 클립보드에도 복사
+    function shareFilesOnly() {
+      return nav.share({ files: [file] }).then(function () {
+        if (!url) return 'shared';
+        return copyText(url).then(function (ok) { return ok ? 'shared-copied' : 'shared-nocopy'; });
+      }, function (err) {
+        if (isAbort(err)) return 'cancel';
+        return downloadWithCopy();
+      });
+    }
     if (file && typeof nav.share === 'function') {
-      var can = false;
-      if (typeof nav.canShare === 'function') {
-        try { can = !!nav.canShare({ files: [file] }); } catch (e) { can = false; }
-      }
-      if (can) {
-        // title·text 를 함께 넘기면 Android Chrome 이 "제목 - 본문"으로 이어 붙이므로 파일만 넘긴다
-        return nav.share({ files: [file] }).then(function () { return 'shared'; }, function (err) {
-          if (err && err.name === 'AbortError') return 'cancel';
-          return downloadBlob(blob, filename) ? 'downloaded' : 'fail';
+      // title 은 넘기지 않는다(Android Chrome 이 "제목 - 본문"으로 이어 붙이는 중복 제목 버그 방지).
+      // text 는 개인 금액이 없는 기본 URL 한 줄만.
+      var withText = url ? { files: [file], text: url } : { files: [file] };
+      if (canShareData(withText)) {
+        return nav.share(withText).then(function () { return 'shared'; }, function (err) {
+          if (isAbort(err)) return 'cancel';
+          // files+text 조합을 거부하는 브라우저 → 파일만 공유 + 링크 클립보드 복사로 폴백
+          if (canShareData({ files: [file] })) return shareFilesOnly();
+          return downloadWithCopy();
         });
       }
+      if (canShareData({ files: [file] })) return shareFilesOnly();
     }
-    return Promise.resolve(downloadBlob(blob, filename) ? 'downloaded' : 'fail');
+    return downloadWithCopy();
   }
   /** 클립보드 복사 → Promise<boolean> */
   function copyText(text) {
@@ -315,7 +345,8 @@
   /**
    * 결과 카드의 '결과 공유' 버튼 + 팝오버 메뉴 동작 연결.
    * resultEl 은 결과가 다시 그려질 때마다 innerHTML 만 바뀌는 고정 컨테이너여야 합니다.
-   * opts = { buildCard: () => HTMLCanvasElement, summary: () => string, filename: () => string }
+   * opts = { buildCard: () => HTMLCanvasElement, summary: () => string, filename: () => string, shareUrl: string }
+   * shareUrl 은 이미지와 함께 보낼 페이지 기본 URL 한 줄(예: https://mohading.com/tax/salary/)
    */
   function bindMenu(resultEl, opts) {
     function menuEl() { return resultEl.querySelector('.share-menu'); }
@@ -369,11 +400,14 @@
         return toBlob(canvas);
       }).then(function (blob) {
         if (!blob) throw new Error('PNG blob is empty');
-        return shareOrDownload(blob, opts.filename());
+        return shareOrDownload(blob, opts.filename(), opts.shareUrl || '');
       }).then(function (how) {
-        if (how === 'downloaded') toast('이미지 저장됨 ✓');
+        if (how === 'shared-copied') toast('이미지 공유 · 링크도 복사됨 ✓');
+        else if (how === 'shared-nocopy') toast('이미지 공유됨 ✓');
+        else if (how === 'downloaded-copied') toast('이미지 저장 · 링크 복사됨 ✓');
+        else if (how === 'downloaded') toast('이미지 저장됨 ✓');
         else if (how === 'fail') toast('이미지 저장에 실패했습니다');
-        // 'shared' → 공유 시트가 열림 · 'cancel' → 사용자가 닫음 (조용히)
+        // 'shared' → 공유 시트로 이미지+링크가 함께 나감 · 'cancel' → 사용자가 닫음 (조용히)
       }).catch(function (err) {
         if (window.console) console.error(err);
         toast('이미지 카드를 만들지 못했습니다');

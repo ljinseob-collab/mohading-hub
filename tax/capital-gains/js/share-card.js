@@ -165,5 +165,6 @@
     });
   }
 
-  window.GainsShareCard = { build: build };
+  var SHARE_URL = 'https://mohading.com/tax/capital-gains/';
+  window.GainsShareCard = { build: build, shareUrl: SHARE_URL };
 })();

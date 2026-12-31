@@ -239,7 +239,8 @@
         return window.SalaryShareCard.build(res);
       },
       summary: shareSummary,
-      filename: function () { return 'mohading-salary-card.png'; }
+      filename: function () { return 'mohading-salary-card.png'; },
+      shareUrl: (window.SalaryShareCard && window.SalaryShareCard.shareUrl) || SHARE_URL
     });
 
     /* ── 이벤트: 연봉 입력 ── */

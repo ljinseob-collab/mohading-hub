@@ -322,7 +322,8 @@
         return window.GainsShareCard.build(lastRes, lastInp);
       },
       summary: function () { return shareSummary(lastRes, lastInp); },
-      filename: function () { return 'mohading-capital-gains-card.png'; }
+      filename: function () { return 'mohading-capital-gains-card.png'; },
+      shareUrl: (window.GainsShareCard && window.GainsShareCard.shareUrl) || SHARE_URL
     });
 
     var lastRes = null;
