@@ -54,7 +54,8 @@
       exCare: q('#ex-care'), exCareKids: q('#ex-care-kids'), exCareAmt: q('#ex-care-amt'),
       exOther: q('#ex-other-amt'),
       dep: q('#sal-dep'), kids: q('#sal-kids'),
-      result: q('#salResult'), main: q('#salMain'), tail: q('#salTail'), brk: q('#salBreak'), colMain: q('.col-main')
+      result: q('#salResult'), head: q('#salHead'), main: q('#salMain'), posHost: q('#salPosHost'),
+      actions: q('#salActions'), brk: q('#salBreak'), mid: q('#salMid'), foot: q('#salFoot')
     };
     var state = { severance: 'excluded', taxPct: 100 };
 
@@ -307,22 +308,30 @@
       var a = res.y2026, b = res.y2027, d = res.diff, inp = res.input;
       var r26 = C.RATES[2026], r27 = C.RATES[2027];
       var netDown = d.monthlyNet < 0;
-      var html = '';
+      /* 결과를 6개 조각으로 나눠 각 자리에 그린다(같은 조각은 내용이 같으면 다시 그리지 않음).
+       *   #salHead   — 배지 + 2027년 월 예상 실수령액 헤더        (PC 왼쪽 결과 카드 첫 조각 / 모바일 두 번째)
+       *   #salBreak  — 2026년·2027년 항목별 비교표               (PC 왼쪽 결과 카드 가운데 / 모바일 비교표 자리)
+       *   #salMid    — 💡 한 줄 요약 + 참고사항                   (PC 왼쪽 결과 카드 마지막 / 모바일 요약·참고사항 자리)
+       *   #salMain   — ⚽ 피파 랭크 카드                          (PC 오른쪽 열 단독 / 모바일 랭크 카드 자리)
+       *   #salPosHost— 이 계산기 입력자 기준 참여자 바 + #salActions 결과 공유 버튼 (PC 오른쪽 카드 / 모바일 참여자·공유 자리)
+       *   #salFoot   — 모의 계산 고지 한 줄                       (PC 오른쪽 맨 아래 / 모바일 맨 아래)
+       * 자리 이동은 CSS grid-template-areas(PC)·order(모바일)가 맡고 DOM 은 그대로 둔다(중복 렌더 없음). */
+      var headHtml = '';
 
-      html += '<div class="badges">';
-      html += '<span class="badge">2027년 확정 요율</span>';
-      if (inp.salaryChanged) html += '<span class="badge muted">연봉 변경 반영</span>';
-      html += '<span class="badge ' + (netDown ? 'heavy' : (d.monthlyNet > 0 ? 'ok' : 'muted')) + '">2026년 대비 월 ' + signed(d.monthlyNet) + '원</span>';
-      html += '</div>';
+      headHtml += '<div class="badges">';
+      headHtml += '<span class="badge">2027년 확정 요율</span>';
+      if (inp.salaryChanged) headHtml += '<span class="badge muted">연봉 변경 반영</span>';
+      headHtml += '<span class="badge ' + (netDown ? 'heavy' : (d.monthlyNet > 0 ? 'ok' : 'muted')) + '">2026년 대비 월 ' + signed(d.monthlyNet) + '원</span>';
+      headHtml += '</div>';
 
-      html += '<p class="res-label">2027년 월 예상 실수령액</p>';
-      html += '<p class="res-big">' + UI.comma(b.monthlyNet) + '<span>원</span></p>';
-      html += '<p class="res-sub">연 실수령액 <b>' + UI.won(b.annualNet) + '</b> · 2026년 대비 월 <b class="' + (netDown ? 'tx-bad' : (d.monthlyNet > 0 ? 'tx-good' : '')) + '">' + signed(d.monthlyNet) + '원</b></p>';
+      headHtml += '<p class="res-label">2027년 월 예상 실수령액</p>';
+      headHtml += '<p class="res-big">' + UI.comma(b.monthlyNet) + '<span>원</span></p>';
+      headHtml += '<p class="res-sub">연 실수령액 <b>' + UI.won(b.annualNet) + '</b> · 2026년 대비 월 <b class="' + (netDown ? 'tx-bad' : (d.monthlyNet > 0 ? 'tx-good' : '')) + '">' + signed(d.monthlyNet) + '원</b></p>';
 
-      html += rankCardHtml(res);
-      html += posHtml(res);
+      var mainHtml = rankCardHtml(res);
+      var posHostHtml = posHtml(res);
 
-      /* 항목별 비교표 — PC 에서는 입력 카드 아래 왼쪽 열(#salBreak)에 따로 놓이고, 모바일에서는 한 장의 결과 카드 안에서 참여자 바 바로 다음에 이어진다 */
+      /* 항목별 비교표 */
       var breakHtml = '<p class="break-title">2026년 · 2027년 항목별 비교</p>';
       breakHtml += '<div class="cmp-scroll"><table class="cmp-table">';
       breakHtml += '<caption class="sr-only">2026년과 2027년 실수령액 항목별 비교</caption>';
@@ -342,7 +351,7 @@
         ' · 과세 월급 ' + UI.won(b.taxable) + ' · 부양가족 ' + inp.dependents + '명' +
         (inp.children8to20 ? ' · 8~20세 자녀 ' + inp.children8to20 + '명' : '') + '</p>';
 
-      var tailHtml = '';
+      var midHtml = '';
 
       // 한 줄 요약
       var tip;
@@ -358,7 +367,7 @@
       } else {
         tip = '연봉이 같으면 2027년 실수령액은 2026년과 같습니다.';
       }
-      tailHtml += '<div class="tips"><p class="tips-lead"><span class="tips-tag">💡</span><span>' + UI.esc(tip) + '</span></p></div>';
+      midHtml += '<div class="tips"><p class="tips-lead"><span class="tips-tag">💡</span><span>' + UI.esc(tip) + '</span></p></div>';
 
       // 참고사항
       var notes = [];
@@ -369,19 +378,24 @@
       if (inp.severanceIncluded) notes.push('퇴직금 포함 연봉이라 월 급여를 연봉 ÷ 13으로 계산했습니다. 퇴직금은 퇴직 시 별도로 받으므로 연 실수령액에는 넣지 않았습니다.');
       notes.push('2027년 개정 간이세액표는 아직 고시 전이라 2026. 2. 27. 개정 표를 그대로 적용했습니다.');
       notes.push('보험료·세액은 원 단위 미만을 버림(절사)했습니다.');
-      tailHtml += '<details class="res-notes"><summary>참고사항 <em>' + notes.length + '</em></summary><ul>' +
+      midHtml += '<details class="res-notes"><summary>참고사항 <em>' + notes.length + '</em></summary><ul>' +
         notes.map(function (t) { return '<li>' + UI.esc(t) + '</li>'; }).join('') + '</ul></details>';
 
-      tailHtml += SHARE_ACTIONS_HTML;
+      var actionsHtml = SHARE_ACTIONS_HTML;
 
-      tailHtml += '<p class="disclaimer">모의 계산 참고용 · 실제 금액은 회사 급여 규정과 연말정산에 따라 달라질 수 있습니다</p>';
+      var footHtml = '<p class="disclaimer">모의 계산 참고용 · 실제 금액은 회사 급여 규정과 연말정산에 따라 달라질 수 있습니다</p>';
       // 같은 내용이면 다시 그리지 않는다 — 입력칸 blur로 공유 버튼을 누른 순간 클릭이 사라지는 것을 막는다
-      if (html !== lastMainHtml) { els.main.innerHTML = html; lastMainHtml = html; }
+      if (headHtml !== lastHeadHtml) { els.head.innerHTML = headHtml; lastHeadHtml = headHtml; }
+      if (mainHtml !== lastMainHtml) { els.main.innerHTML = mainHtml; lastMainHtml = mainHtml; }
+      if (posHostHtml !== lastPosHtml) { els.posHost.innerHTML = posHostHtml; lastPosHtml = posHostHtml; }
+      if (actionsHtml !== lastActionsHtml) { els.actions.innerHTML = actionsHtml; lastActionsHtml = actionsHtml; }
       if (breakHtml !== lastBreakHtml) { els.brk.innerHTML = breakHtml; lastBreakHtml = breakHtml; }
-      if (tailHtml !== lastTailHtml) { els.tail.innerHTML = tailHtml; lastTailHtml = tailHtml; }
+      if (midHtml !== lastMidHtml) { els.mid.innerHTML = midHtml; lastMidHtml = midHtml; }
+      if (footHtml !== lastFootHtml) { els.foot.innerHTML = footHtml; lastFootHtml = footHtml; }
     }
 
-    var lastMainHtml = '', lastBreakHtml = '', lastTailHtml = '';
+    var lastHeadHtml = '', lastMainHtml = '', lastPosHtml = '', lastActionsHtml = '';
+    var lastBreakHtml = '', lastMidHtml = '', lastFootHtml = '';
 
     var lastRes = null;
     var lastInp = null;
@@ -524,23 +538,6 @@
       var t = e.target;
       if (t && t.closest && t.closest('#salPosJoin')) pctJoin();
     });
-
-    /* 비교표(#salBreak) 자리 — PC 는 입력 카드 아래 왼쪽 열, 모바일은 결과 카드 안 참여자 바 바로 아래.
-       CSS display:contents/order 로만 옮기면 DOM 읽기 순서가 화면과 달라지므로 노드 자체를 옮겨 둔다(다시 그리지 않음) */
-    var mqNarrow = window.matchMedia ? window.matchMedia('(max-width: 880px)') : null;
-    function placeBreak() {
-      if (!els.brk) return;
-      if (mqNarrow && mqNarrow.matches) {
-        if (els.brk.parentNode !== els.result) els.result.insertBefore(els.brk, els.tail);
-      } else if (els.colMain && els.brk.parentNode !== els.colMain) {
-        els.colMain.appendChild(els.brk);
-      }
-    }
-    placeBreak();
-    if (mqNarrow) {
-      if (mqNarrow.addEventListener) mqNarrow.addEventListener('change', placeBreak);
-      else if (mqNarrow.addListener) mqNarrow.addListener(placeBreak);
-    }
 
     // 초기 표시
     els.exOther.value = '0';
