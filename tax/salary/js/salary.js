@@ -10,6 +10,8 @@
     { key: 'research', cb: 'ex-research', inp: 'ex-research-amt', max: 200000 }
   ];
   var CARE_MAX_UNIT = 200000;
+  var SHARE_URL = 'https://mohading.com/tax/salary/';
+  var SHARE_ICON = '<svg class="sh-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>';
 
   function mount() {
     var q = function (sel) { return document.querySelector(sel); };
@@ -172,19 +174,74 @@
       html += '<details class="res-notes"><summary>참고사항 <em>' + notes.length + '</em></summary><ul>' +
         notes.map(function (t) { return '<li>' + UI.esc(t) + '</li>'; }).join('') + '</ul></details>';
 
+      html += '<div class="res-actions"><button type="button" class="share-btn" data-share="salary">' + SHARE_ICON + '<span class="sh-txt">결과 공유</span></button></div>';
+
       html += '<p class="disclaimer">모의 계산 참고용 · 실제 금액은 회사 급여 규정과 연말정산에 따라 달라질 수 있습니다</p>';
-      els.result.innerHTML = html;
+      // 같은 내용이면 다시 그리지 않는다 — 입력칸 blur로 공유 버튼을 누른 순간 클릭이 사라지는 것을 막는다
+      if (html !== lastResultHtml) { els.result.innerHTML = html; lastResultHtml = html; }
     }
 
+    var lastResultHtml = '';
+
     var lastRes = null;
+    var lastInp = null;
     function update() {
       var inp = readInput();
       var res = C.calcSalary(inp);
       lastRes = res;
+      lastInp = inp;
       syncKo();
       syncExemptUI(res);
       render(res);
     }
+
+    /* ── 결과 공유 (요약 텍스트 — 금액은 URL에 넣지 않고 기본 주소만 붙인다) ── */
+    function kor(v) {
+      var n = Math.round(Number(v) || 0);
+      if (!n) return '0원';
+      return UI.korAmount(n).replace(/\s*원$/, ' 원');
+    }
+    function shareSummary() {
+      var inp = lastInp || readInput();
+      var res = lastRes || C.calcSalary(inp);
+      var a = res.y2026, b = res.y2027, d = res.diff, ri = res.input;
+      var L = [];
+      L.push('[2027 연봉 실수령액 계산 결과]');
+      var who = [ri.severanceIncluded ? '퇴직금 포함' : '퇴직금 별도'];
+      if (res.exempt.total > 0) who.push('비과세 월 ' + kor(res.exempt.total));
+      who.push('가족 ' + ri.dependents + '명');
+      if (ri.children8to20 > 0) who.push('8~20세 자녀 ' + ri.children8to20 + '명');
+      if (ri.taxPct !== 100) who.push('간이세액 ' + ri.taxPct + '%');
+      if (ri.salaryChanged) {
+        L.push('연봉 2026년 ' + kor(ri.annual2026) + ' → 2027년 ' + kor(ri.annual2027) + ' (' + who.join(' · ') + ')');
+      } else {
+        L.push('연봉 ' + kor(ri.annual2027) + ' (' + who.join(' · ') + ')');
+      }
+      L.push('2026년: 월 ' + UI.won(a.monthlyNet) + ' (연 ' + UI.won(a.annualNet) + ')');
+      L.push('2027년: 월 ' + UI.won(b.monthlyNet) + ' (연 ' + UI.won(b.annualNet) + ')');
+      if (d.monthlyNet === 0 && d.annualNet === 0) L.push('변화: 없음');
+      else L.push('변화: 월 ' + signed(d.monthlyNet) + '원 (연 ' + signed(d.annualNet) + '원)');
+      L.push(SHARE_URL);
+      return L.join('\n');
+    }
+    els.result.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.share-btn') : null;
+      if (!btn) return;
+      var label = btn.querySelector('.sh-txt');
+      function restore() {
+        if (btn.isConnected) { btn.classList.remove('done'); if (label) label.textContent = '결과 공유'; }
+      }
+      UI.shareText(shareSummary(), '2027 연봉 실수령액 계산 결과').then(function (how) {
+        if (how === 'copied') {
+          btn.classList.add('done');
+          if (label) label.textContent = '복사됨 ✓';
+          window.setTimeout(restore, 2000);
+        } else if (how === 'fail') {
+          if (label) label.textContent = '복사 실패';
+          window.setTimeout(restore, 2000);
+        }
+      });
+    });
 
     /* ── 이벤트: 연봉 입력 ── */
     function bindMoney(input, koFn) {

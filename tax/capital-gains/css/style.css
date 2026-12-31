@@ -50,7 +50,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
-html{scroll-behavior:smooth}
+/* html에 scroll-behavior:smooth를 걸면 모바일에서 키보드가 올라올 때 포커스 스크롤까지 부드럽게 애니메이션돼 늦게 따라오거나 빈 화면이 비친다 → 전역 smooth 제거(필요한 스크롤은 JS에서 옵션으로 지정) */
 body{
   margin:0;background:var(--bg);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","맑은 고딕","Noto Sans KR",Roboto,sans-serif;
@@ -129,6 +129,8 @@ button{font-family:inherit}
 
 .money-row{position:relative}
 .inp{width:100%;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;outline:none;-webkit-appearance:none;appearance:none}
+/* 포커스된 입력칸이 키보드·sticky 헤더에 가리지 않도록 스크롤 여유 확보 */
+.inp, select.inp, .date-inp{scroll-margin-top:66px;scroll-margin-bottom:18px}
 .inp:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(224,168,0,.18)}
 .inp.money{padding:8px 30px 8px 12px;font-size:17px;font-weight:800;text-align:right;letter-spacing:.01em}
 .money-row .unit{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:700;color:var(--muted);pointer-events:none}
@@ -222,6 +224,14 @@ button{font-family:inherit}
 .res-notes li{font-size:11.8px;color:var(--muted);line-height:1.55;margin:3px 0}
 
 .disclaimer{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);font-size:11.6px;color:var(--muted);line-height:1.5}
+/* ── 결과 공유 버튼 ── */
+.res-actions{display:flex;justify-content:flex-end;margin-top:11px}
+.share-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink-2);font-size:12.6px;font-weight:800;cursor:pointer;line-height:1.2;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s,color .15s}
+.share-btn:hover{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+.share-btn:active{transform:translateY(1px)}
+.share-btn:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.share-btn .sh-ico{flex:0 0 auto;display:block;width:14px;height:14px}
+.share-btn.done{border-color:var(--green-line);background:var(--green-soft);color:var(--green)}
 .res-empty{padding:26px 4px;text-align:center;color:var(--muted);font-size:13.5px}
 .res-empty-title{font-weight:800;color:var(--ink);font-size:15px;margin-bottom:4px}
 

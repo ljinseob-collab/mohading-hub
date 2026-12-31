@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <title>2027 연봉 실수령액 계산기 — 2026년 비교·4대보험·세금 자동 계산 | 모하딩</title>
 <meta name="description" content="2027년 연봉을 넣으면 국민연금 5.0%·건강보험 3.595%·장기요양 13.90%·고용보험 1.0%와 소득세·지방소득세를 빼 월 실수령액을 계산하고, 2026년과 항목별로 비교합니다. 식대·자가운전보조금·출산보육수당 등 비과세 급여도 반영합니다.">
@@ -119,7 +119,7 @@
       <div class="field">
         <label class="lbl" for="sal-annual">연봉 <small>(세전 · 비과세 포함)</small></label>
         <div class="money-row">
-          <input class="inp money" id="sal-annual" type="text" inputmode="numeric" value="50,000,000">
+          <input class="inp money" id="sal-annual" name="annual" type="text" inputmode="numeric" value="50,000,000" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-form-type="other">
           <span class="unit">원</span>
         </div>
         <div class="quick">
@@ -142,7 +142,7 @@
         <label class="check"><input type="checkbox" id="sal-diff2026"><span>2026년 연봉 다르게 넣기 <small>— 인상 전후 비교</small></span></label>
         <div id="sal-2026-wrap" hidden>
           <div class="money-row">
-            <input class="inp money" id="sal-annual-2026" type="text" inputmode="numeric" value="50,000,000" aria-label="2026년 연봉">
+            <input class="inp money" id="sal-annual-2026" name="annual2026" type="text" inputmode="numeric" value="50,000,000" aria-label="2026년 연봉" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-form-type="other">
             <span class="unit">원</span>
           </div>
           <div class="quick">
@@ -164,26 +164,26 @@
           <div class="exempt-list">
             <div class="ex-row">
               <label class="ex-check" for="ex-meal"><input type="checkbox" id="ex-meal" checked><span>식대 <small>월 최대 20만 원</small></span></label>
-              <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-meal-amt" value="200,000" aria-label="식대 월 비과세액"><em>원</em></span>
+              <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-meal-amt" name="exMeal" value="200,000" aria-label="식대 월 비과세액" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-form-type="other"><em>원</em></span>
             </div>
             <div class="ex-row">
               <label class="ex-check" for="ex-car"><input type="checkbox" id="ex-car"><span>자가운전보조금 <small>월 최대 20만 원</small></span></label>
-              <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-car-amt" value="0" disabled aria-label="자가운전보조금 월 비과세액"><em>원</em></span>
+              <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-car-amt" name="exCar" value="0" disabled aria-label="자가운전보조금 월 비과세액" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-form-type="other"><em>원</em></span>
             </div>
             <div class="ex-row">
               <label class="ex-check" for="ex-care"><input type="checkbox" id="ex-care"><span>출산·보육수당 <small>6세 이하 자녀 1명당 20만</small></span></label>
               <span class="ex-right">
                 <select id="ex-care-kids" aria-label="6세 이하 자녀 수"><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option></select>
-                <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-care-amt" value="0" disabled aria-label="출산·보육수당 월 비과세액"><em>원</em></span>
+                <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-care-amt" name="exCare" value="0" disabled aria-label="출산·보육수당 월 비과세액" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-form-type="other"><em>원</em></span>
               </span>
             </div>
             <div class="ex-row">
               <label class="ex-check" for="ex-research"><input type="checkbox" id="ex-research"><span>연구보조비 <small>월 최대 20만 원 · 교원·연구원</small></span></label>
-              <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-research-amt" value="0" disabled aria-label="연구보조비 월 비과세액"><em>원</em></span>
+              <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-research-amt" name="exResearch" value="0" disabled aria-label="연구보조비 월 비과세액" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-form-type="other"><em>원</em></span>
             </div>
             <div class="ex-row">
               <label class="ex-check" for="ex-other-amt"><span>기타 비과세 <small>직접 입력 · 국외근로·벽지수당 등</small></span></label>
-              <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-other-amt" value="0" aria-label="기타 월 비과세액"><em>원</em></span>
+              <span class="with-unit ex-amt"><input class="inp" type="text" inputmode="numeric" id="ex-other-amt" name="exOther" value="0" aria-label="기타 월 비과세액" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-form-type="other"><em>원</em></span>
             </div>
           </div>
           <p class="exempt-note">항목별로 법정 한도까지만 비과세됩니다. 한도를 넘게 적으면 한도액만 반영합니다.</p>
@@ -324,5 +324,6 @@
 <script src="js/ui.js"></script>
 <script src="js/calc-salary.js"></script>
 <script src="js/salary.js"></script>
+<script src="js/mobile.js"></script>
 </body>
 </html>

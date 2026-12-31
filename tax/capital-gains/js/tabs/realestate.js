@@ -6,6 +6,11 @@
   'use strict';
   var C = window.TaxCalc, UI = window.TaxUI;
 
+  var SHARE_URL = 'https://mohading.com/tax/capital-gains/';
+  var SHARE_ICON = '<svg class="sh-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>';
+  var TYPE_LABEL = { single: '1세대 1주택', multi: '주택 (다주택)', general: '일반 (상가·토지)', presale: '분양권' };
+  var AUTOFILL_OFF = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"';
+
   var TEMPLATE = [
     '<div class="layout">',
     '  <form class="card form-card" id="reForm" autocomplete="off" novalidate>',
@@ -24,8 +29,8 @@
     '      <div class="field">',
     '        <span class="lbl" id="re-res-lbl">거주기간 <small>(장특공 거주분·비과세 거주 요건)</small></span>',
     '        <div class="inline-inputs" role="group" aria-labelledby="re-res-lbl">',
-    '          <span class="with-unit"><input class="inp" type="number" id="re-resY" min="0" max="60" step="1" value="10" inputmode="numeric" aria-label="거주 년"><em>년</em></span>',
-    '          <span class="with-unit"><input class="inp" type="number" id="re-resM" min="0" max="11" step="1" value="0" inputmode="numeric" aria-label="거주 개월"><em>개월</em></span>',
+    '          <span class="with-unit"><input class="inp" type="number" id="re-resY" name="resYears" min="0" max="60" step="1" value="10" inputmode="numeric" aria-label="거주 년" enterkeyhint="done"><em>년</em></span>',
+    '          <span class="with-unit"><input class="inp" type="number" id="re-resM" name="resMonths" min="0" max="11" step="1" value="0" inputmode="numeric" aria-label="거주 개월" enterkeyhint="done"><em>개월</em></span>',
     '        </div>',
     '      </div>',
     '    </div>',
@@ -48,7 +53,7 @@
     '    <div class="field">',
     '      <label class="lbl" for="re-sale">양도가액</label>',
     '      <div class="money-row">',
-    '        <input class="inp money" id="re-sale" type="text" inputmode="numeric" value="1,500,000,000">',
+    '        <input class="inp money" id="re-sale" name="salePrice" type="text" inputmode="numeric" value="1,500,000,000" ' + AUTOFILL_OFF + ' enterkeyhint="done">',
     '        <span class="unit">원</span>',
     '      </div>',
     '      <div class="quick">',
@@ -62,7 +67,7 @@
     '    <div class="field">',
     '      <label class="lbl" for="re-acq">취득가액</label>',
     '      <div class="money-row">',
-    '        <input class="inp money" id="re-acq" type="text" inputmode="numeric" value="800,000,000">',
+    '        <input class="inp money" id="re-acq" name="acqPrice" type="text" inputmode="numeric" value="800,000,000" ' + AUTOFILL_OFF + ' enterkeyhint="done">',
     '        <span class="unit">원</span>',
     '      </div>',
     '      <div class="quick">',
@@ -76,7 +81,7 @@
     '    <div class="field">',
     '      <label class="lbl" for="re-exp">필요경비 <small>(취득세·중개보수·자본적 지출)</small></label>',
     '      <div class="money-row">',
-    '        <input class="inp money" id="re-exp" type="text" inputmode="numeric" value="30,000,000">',
+    '        <input class="inp money" id="re-exp" name="expenses" type="text" inputmode="numeric" value="30,000,000" ' + AUTOFILL_OFF + ' enterkeyhint="done">',
     '        <span class="unit">원</span>',
     '      </div>',
     '      <div class="quick">',
@@ -101,7 +106,7 @@
     '        <button type="button" class="seg-btn" role="radio" aria-checked="false" data-val="custom">직접 입력</button>',
     '      </div>',
     '      <div class="share-custom" id="re-shareCustom" hidden>',
-    '        <span class="with-unit"><input class="inp" type="number" id="re-share" min="1" max="100" step="1" value="100" inputmode="numeric" aria-label="지분율 %"><em>%</em></span>',
+    '        <span class="with-unit"><input class="inp" type="number" id="re-share" name="sharePct" min="1" max="100" step="1" value="100" inputmode="numeric" aria-label="지분율 %" enterkeyhint="done"><em>%</em></span>',
     '      </div>',
     '    </div>',
     '',
@@ -214,7 +219,8 @@
     /* ── 결과 그리기 ── */
     function renderResult(res, inp) {
       if (!res.valid) {
-        els.result.innerHTML = '<div class="res-empty"><p class="res-empty-title">날짜를 확인해 주세요</p><p>' + UI.esc(res.holding.label) + '</p></div>';
+        var empty = '<div class="res-empty"><p class="res-empty-title">날짜를 확인해 주세요</p><p>' + UI.esc(res.holding.label) + '</p></div>';
+        if (empty !== lastResultHtml) { els.result.innerHTML = empty; lastResultHtml = empty; }
         return;
       }
       var m = res.main;
@@ -270,13 +276,64 @@
       if (res.notes && res.notes.length) {
         html += '<details class="res-notes"><summary>참고사항 <em>' + res.notes.length + '</em></summary><ul>' + res.notes.map(function (t) { return '<li>' + UI.esc(t) + '</li>'; }).join('') + '</ul></details>';
       }
+      html += '<div class="res-actions"><button type="button" class="share-btn" data-share="capital-gains">' + SHARE_ICON + '<span class="sh-txt">결과 공유</span></button></div>';
       html += '<p class="disclaimer">모의 계산 참고용 · 실제 신고는 국세청 홈택스</p>';
-      els.result.innerHTML = html;
+      // 같은 내용이면 다시 그리지 않는다 — 입력칸 blur로 공유 버튼을 누른 순간 클릭이 사라지는 것을 막는다
+      if (html !== lastResultHtml) { els.result.innerHTML = html; lastResultHtml = html; }
     }
+    var lastResultHtml = '';
 
+    /* ── 결과 공유 (요약 텍스트 — 금액은 URL에 넣지 않고 기본 주소만 붙인다) ── */
+    function kor(v) {
+      var n = Math.round(Number(v) || 0);
+      if (!n) return '0원';
+      return UI.korAmount(n).replace(/\s*원$/, ' 원');
+    }
+    function shareSummary(res, inp) {
+      var m = res.main;
+      var L = [];
+      L.push('[부동산 양도소득세 계산 결과]');
+      var typeTxt = TYPE_LABEL[inp.type] || inp.type;
+      if (inp.type === 'multi') typeTxt += (inp.houseCount >= 3 ? ' · 3주택 이상' : ' · 2주택') + (inp.isAdjArea ? ' · 조정대상지역' : ' · 비조정지역');
+      L.push('유형: ' + typeTxt + ' (양도 ' + kor(inp.salePrice) + ' · 취득 ' + kor(inp.acqPrice) + ' · 경비 ' + kor(inp.expenses) + ')');
+      if (res.sharePct < 100) L.push('지분: 본인 ' + res.sharePct + '% 기준 (공동명의)');
+      L.push('보유 ' + res.holding.label + ' · 양도차익 ' + kor(m.gainTotal));
+      if (m.exempt) {
+        L.push('예상 납부세액: 0원 (1세대 1주택 비과세)');
+      } else if (m.totalTax > 0) {
+        L.push('예상 납부세액: ' + UI.won(m.totalTax) + ' (양도세 ' + UI.comma(m.incomeTax) + ' + 지방세 ' + UI.comma(m.localTax) + ')');
+      } else {
+        L.push('예상 납부세액: 0원 (양도차익 없음)');
+      }
+      L.push(SHARE_URL);
+      return L.join('\n');
+    }
+    els.result.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.share-btn') : null;
+      if (!btn) return;
+      var label = btn.querySelector('.sh-txt');
+      function restore() {
+        if (btn.isConnected) { btn.classList.remove('done'); if (label) label.textContent = '결과 공유'; }
+      }
+      UI.shareText(shareSummary(lastRes, lastInp), '부동산 양도소득세 계산 결과').then(function (how) {
+        if (how === 'copied') {
+          btn.classList.add('done');
+          if (label) label.textContent = '복사됨 ✓';
+          window.setTimeout(restore, 2000);
+        } else if (how === 'fail') {
+          if (label) label.textContent = '복사 실패';
+          window.setTimeout(restore, 2000);
+        }
+      });
+    });
+
+    var lastRes = null;
+    var lastInp = null;
     function update() {
       var inp = readInput();
       var res = C.calcRealEstate(inp);
+      lastRes = res;
+      lastInp = inp;
       syncHolding(res.holding);
       renderResult(res, inp);
     }
