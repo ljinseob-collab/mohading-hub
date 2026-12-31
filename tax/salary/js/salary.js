@@ -54,7 +54,7 @@
       exCare: q('#ex-care'), exCareKids: q('#ex-care-kids'), exCareAmt: q('#ex-care-amt'),
       exOther: q('#ex-other-amt'),
       dep: q('#sal-dep'), kids: q('#sal-kids'),
-      result: q('#salResult')
+      result: q('#salResult'), main: q('#salMain'), tail: q('#salTail'), brk: q('#salBreak'), colMain: q('.col-main')
     };
     var state = { severance: 'excluded', taxPct: 100 };
 
@@ -322,23 +322,27 @@
       html += rankCardHtml(res);
       html += posHtml(res);
 
-      html += '<div class="cmp-scroll"><table class="cmp-table">';
-      html += '<caption class="sr-only">2026년과 2027년 실수령액 항목별 비교</caption>';
-      html += '<thead><tr><th scope="col">항목</th><th scope="col">2026년</th><th scope="col">2027년</th><th scope="col">증감</th></tr></thead><tbody>';
-      html += row('국민연금', pctText(r26.pension[0], r26.pension[1]) + ' → ' + pctText(r27.pension[0], r27.pension[1]), a.pension, b.pension, d.pension, 'ded');
-      html += row('건강보험', pctText(r26.health[0], r26.health[1]) + ' → ' + pctText(r27.health[0], r27.health[1]), a.health, b.health, d.health, 'ded');
-      html += row('장기요양', pctText(r26.ltc[0], r26.ltc[1]) + ' → ' + pctText(r27.ltc[0], r27.ltc[1]) + ' <i>(건보 대비)</i>', a.ltc, b.ltc, d.ltc, 'ded');
-      html += row('고용보험', pctText(r26.emp[0], r26.emp[1]) + ' → ' + pctText(r27.emp[0], r27.emp[1]), a.emp, b.emp, d.emp, 'ded');
-      html += row('소득세', '간이세액 ' + inp.taxPct + '%', a.incomeTax, b.incomeTax, d.incomeTax, 'ded');
-      html += row('지방소득세', '소득세의 10%', a.localTax, b.localTax, d.localTax, 'ded');
-      html += '<tr class="r-sub"><th>공제 합계</th><td>' + UI.comma(a.deductionTotal) + '</td><td>' + UI.comma(b.deductionTotal) + '</td>' + deltaCell(d.deductionTotal, 'ded') + '</tr>';
-      html += '<tr class="r-net"><th>월 실수령액</th><td>' + UI.comma(a.monthlyNet) + '</td><td>' + UI.comma(b.monthlyNet) + '</td>' + deltaCell(d.monthlyNet, 'net') + '</tr>';
-      html += '<tr class="r-annual"><th>연 실수령액<small>증감은 연간</small></th><td>' + UI.comma(a.annualNet) + '</td><td>' + UI.comma(b.annualNet) + '</td>' + deltaCell(d.annualNet, 'net') + '</tr>';
-      html += '</tbody></table></div>';
+      /* 항목별 비교표 — PC 에서는 입력 카드 아래 왼쪽 열(#salBreak)에 따로 놓이고, 모바일에서는 한 장의 결과 카드 안에서 참여자 바 바로 다음에 이어진다 */
+      var breakHtml = '<p class="break-title">2026년 · 2027년 항목별 비교</p>';
+      breakHtml += '<div class="cmp-scroll"><table class="cmp-table">';
+      breakHtml += '<caption class="sr-only">2026년과 2027년 실수령액 항목별 비교</caption>';
+      breakHtml += '<thead><tr><th scope="col">항목</th><th scope="col">2026년</th><th scope="col">2027년</th><th scope="col">증감</th></tr></thead><tbody>';
+      breakHtml += row('국민연금', pctText(r26.pension[0], r26.pension[1]) + ' → ' + pctText(r27.pension[0], r27.pension[1]), a.pension, b.pension, d.pension, 'ded');
+      breakHtml += row('건강보험', pctText(r26.health[0], r26.health[1]) + ' → ' + pctText(r27.health[0], r27.health[1]), a.health, b.health, d.health, 'ded');
+      breakHtml += row('장기요양', pctText(r26.ltc[0], r26.ltc[1]) + ' → ' + pctText(r27.ltc[0], r27.ltc[1]) + ' <i>(건보 대비)</i>', a.ltc, b.ltc, d.ltc, 'ded');
+      breakHtml += row('고용보험', pctText(r26.emp[0], r26.emp[1]) + ' → ' + pctText(r27.emp[0], r27.emp[1]), a.emp, b.emp, d.emp, 'ded');
+      breakHtml += row('소득세', '간이세액 ' + inp.taxPct + '%', a.incomeTax, b.incomeTax, d.incomeTax, 'ded');
+      breakHtml += row('지방소득세', '소득세의 10%', a.localTax, b.localTax, d.localTax, 'ded');
+      breakHtml += '<tr class="r-sub"><th>공제 합계</th><td>' + UI.comma(a.deductionTotal) + '</td><td>' + UI.comma(b.deductionTotal) + '</td>' + deltaCell(d.deductionTotal, 'ded') + '</tr>';
+      breakHtml += '<tr class="r-net"><th>월 실수령액</th><td>' + UI.comma(a.monthlyNet) + '</td><td>' + UI.comma(b.monthlyNet) + '</td>' + deltaCell(d.monthlyNet, 'net') + '</tr>';
+      breakHtml += '<tr class="r-annual"><th>연 실수령액<small>증감은 연간</small></th><td>' + UI.comma(a.annualNet) + '</td><td>' + UI.comma(b.annualNet) + '</td>' + deltaCell(d.annualNet, 'net') + '</tr>';
+      breakHtml += '</tbody></table></div>';
 
-      html += '<p class="cmp-note">월 급여(세전) ' + UI.won(b.monthlyGross) + ' · 월 비과세 ' + UI.won(b.monthlyExempt) +
+      breakHtml += '<p class="cmp-note">월 급여(세전) ' + UI.won(b.monthlyGross) + ' · 월 비과세 ' + UI.won(b.monthlyExempt) +
         ' · 과세 월급 ' + UI.won(b.taxable) + ' · 부양가족 ' + inp.dependents + '명' +
         (inp.children8to20 ? ' · 8~20세 자녀 ' + inp.children8to20 + '명' : '') + '</p>';
+
+      var tailHtml = '';
 
       // 한 줄 요약
       var tip;
@@ -354,7 +358,7 @@
       } else {
         tip = '연봉이 같으면 2027년 실수령액은 2026년과 같습니다.';
       }
-      html += '<div class="tips"><p class="tips-lead"><span class="tips-tag">💡</span><span>' + UI.esc(tip) + '</span></p></div>';
+      tailHtml += '<div class="tips"><p class="tips-lead"><span class="tips-tag">💡</span><span>' + UI.esc(tip) + '</span></p></div>';
 
       // 참고사항
       var notes = [];
@@ -365,17 +369,19 @@
       if (inp.severanceIncluded) notes.push('퇴직금 포함 연봉이라 월 급여를 연봉 ÷ 13으로 계산했습니다. 퇴직금은 퇴직 시 별도로 받으므로 연 실수령액에는 넣지 않았습니다.');
       notes.push('2027년 개정 간이세액표는 아직 고시 전이라 2026. 2. 27. 개정 표를 그대로 적용했습니다.');
       notes.push('보험료·세액은 원 단위 미만을 버림(절사)했습니다.');
-      html += '<details class="res-notes"><summary>참고사항 <em>' + notes.length + '</em></summary><ul>' +
+      tailHtml += '<details class="res-notes"><summary>참고사항 <em>' + notes.length + '</em></summary><ul>' +
         notes.map(function (t) { return '<li>' + UI.esc(t) + '</li>'; }).join('') + '</ul></details>';
 
-      html += SHARE_ACTIONS_HTML;
+      tailHtml += SHARE_ACTIONS_HTML;
 
-      html += '<p class="disclaimer">모의 계산 참고용 · 실제 금액은 회사 급여 규정과 연말정산에 따라 달라질 수 있습니다</p>';
+      tailHtml += '<p class="disclaimer">모의 계산 참고용 · 실제 금액은 회사 급여 규정과 연말정산에 따라 달라질 수 있습니다</p>';
       // 같은 내용이면 다시 그리지 않는다 — 입력칸 blur로 공유 버튼을 누른 순간 클릭이 사라지는 것을 막는다
-      if (html !== lastResultHtml) { els.result.innerHTML = html; lastResultHtml = html; }
+      if (html !== lastMainHtml) { els.main.innerHTML = html; lastMainHtml = html; }
+      if (breakHtml !== lastBreakHtml) { els.brk.innerHTML = breakHtml; lastBreakHtml = breakHtml; }
+      if (tailHtml !== lastTailHtml) { els.tail.innerHTML = tailHtml; lastTailHtml = tailHtml; }
     }
 
-    var lastResultHtml = '';
+    var lastMainHtml = '', lastBreakHtml = '', lastTailHtml = '';
 
     var lastRes = null;
     var lastInp = null;
@@ -518,6 +524,23 @@
       var t = e.target;
       if (t && t.closest && t.closest('#salPosJoin')) pctJoin();
     });
+
+    /* 비교표(#salBreak) 자리 — PC 는 입력 카드 아래 왼쪽 열, 모바일은 결과 카드 안 참여자 바 바로 아래.
+       CSS display:contents/order 로만 옮기면 DOM 읽기 순서가 화면과 달라지므로 노드 자체를 옮겨 둔다(다시 그리지 않음) */
+    var mqNarrow = window.matchMedia ? window.matchMedia('(max-width: 880px)') : null;
+    function placeBreak() {
+      if (!els.brk) return;
+      if (mqNarrow && mqNarrow.matches) {
+        if (els.brk.parentNode !== els.result) els.result.insertBefore(els.brk, els.tail);
+      } else if (els.colMain && els.brk.parentNode !== els.colMain) {
+        els.colMain.appendChild(els.brk);
+      }
+    }
+    placeBreak();
+    if (mqNarrow) {
+      if (mqNarrow.addEventListener) mqNarrow.addEventListener('change', placeBreak);
+      else if (mqNarrow.addListener) mqNarrow.addListener(placeBreak);
+    }
 
     // 초기 표시
     els.exOther.value = '0';

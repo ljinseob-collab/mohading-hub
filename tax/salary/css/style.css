@@ -104,9 +104,38 @@ button{font-family:inherit}
 .module-head p{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:1px}
 @media (max-width:600px){ .module-head h2{font-size:18px} }
 
-/* ── 레이아웃 ── */
-.layout{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr);gap:14px;align-items:start}
-@media (max-width:880px){ .layout{grid-template-columns:minmax(0,1fr)} }
+/* ── 레이아웃 ──
+ * PC(>880px): 왼쪽 열 = 입력 카드 + 항목별 비교표(#salBreak), 오른쪽 열 = 결과 카드(금액·랭크 카드·참여자·요약·참고사항·공유).
+ *   두 열을 같은 높이로 맞춰(stretch) 입력 카드 아래 빈 공간을 없앤다.
+ * 모바일(<=880px): .col-main 과 #salResult 를 display:contents 로 풀어 기존과 같은 세로 순서
+ *   (입력 → 월 실수령액 → 랭크 카드 → 참여자 → 비교표 → 요약·참고사항 → 공유)로 쌓고,
+ *   #salMain + #salBreak + #salTail 을 이어 붙여 한 장의 결과 카드처럼 보이게 한다. */
+.layout{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr);gap:14px;align-items:stretch}
+.col-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.col-main .form-card{flex:0 0 auto}
+.break-card{flex:1 1 auto;min-width:0}
+.break-title{display:flex;align-items:center;gap:6px;font-size:13.2px;font-weight:800;color:var(--ink);letter-spacing:-.01em;line-height:1.35}
+.break-title::before{content:'';flex:0 0 auto;width:3px;height:13px;border-radius:2px;background:var(--accent-2)}
+@media (min-width:881px){ .break-card .cmp-scroll{margin-top:7px} }
+@media (max-width:880px){
+  .layout{display:flex;flex-direction:column;gap:14px}
+  .col-main,#salResult{display:contents}
+  #salForm{order:1}
+  #salMain{order:2}
+  #salBreak{order:3}
+  #salTail{order:4}
+  .break-title{display:none}
+  #salMain,#salBreak,#salTail{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-top:0;border-bottom:0;border-radius:0;min-width:0}
+  #salMain{border-top:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;padding:16px 16px 0;box-shadow:var(--shadow)}
+  #salBreak,#salTail{margin-top:-14px}
+  #salBreak{padding:0 16px;box-shadow:none}
+  #salTail{border-bottom:1px solid var(--line);border-radius:0 0 var(--radius) var(--radius);padding:0 16px 15px;box-shadow:none}
+}
+@media (max-width:600px){
+  #salMain{padding:13px 13px 0;border-radius:13px 13px 0 0}
+  #salBreak{padding:0 13px}
+  #salTail{padding:0 13px 15px;border-radius:0 0 13px 13px}
+}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);min-width:0}
 @media (max-width:600px){ .card{padding:13px;border-radius:13px} }
 
